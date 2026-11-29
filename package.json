@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "pretest": "npm run build",
     "test": "node --test test/*.test.js",
     "test:update": "node scripts/paper-figures.mjs > test/golden/paper-figures.txt && echo 'golden transcript updated \u2014 explain the diff in your PR'",
     "start": "node server/index.js",
