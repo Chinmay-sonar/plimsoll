@@ -636,16 +636,37 @@ break-even and vary the workload instead (§5.1). A reader who finds that
 unconvincing should prefer the book's method, and the calculator reports monthly
 totals alongside the per-token figure for that reason.
 
-Two further notes on provenance. The book is published by Baseten Books, the
-publishing arm of an inference provider; that does not make its engineering wrong,
-and the technical passages cited here are mechanism rather than marketing, but this
-paper holds that the interest of a source should be stated wherever it is cited
-(§10), and it would be inconsistent to apply that only to sources it disagrees with.
-And it does not use the word *goodput* at all — the term proposed in §12.4 is not
-borrowed from it — though its account of NVIDIA Dynamo's "SLA-based planner operating
-on user-defined TTFT and TPS constraints" (p. 111) is the same idea under another
-name, and is evidence that capacity is in practice sized against latency objectives
-rather than raw throughput.
+One terminological note, because it bears on §12.4. The book does not use the word
+*goodput*, so the term proposed there is not borrowed from it — but its account of
+NVIDIA Dynamo's "SLA-based planner operating on user-defined TTFT and TPS constraints"
+(p. 111) is the same idea under another name, and is good evidence that capacity is in
+practice sized against latency objectives rather than raw throughput.
+
+**Where the two divide, and what this paper adds.** The book is an optimisation
+manual: it tells a team that has decided to serve its own models how to do it well,
+and it is deeper and more current than this paper on every serving mechanism —
+disaggregation, speculative decoding, expert parallelism, cache-aware routing. It is
+deliberately not a costing instrument. It declines to derive a per-token price for
+dedicated capacity at all (p. 202), reports no break-even, names no target
+utilisation, and prices neither power, amortisation nor idle capacity.
+
+This paper is the other half. It asks whether to serve your own models, which the
+book answers qualitatively — switch "only once there is a clear and immediate
+business need" (p. 27), and before product-market fit "it's not worth spending time
+or money on doing your own inference" (p. 31) — and quantitatively in one place
+only: "open models are often at least 80 percent less expensive at scale" (p. 12),
+a figure given without a workload, a volume, a model or a derivation.
+
+That claim is the natural test of everything assembled here, and it is offered as an
+open question rather than a rebuttal: at what volume, on which model, at what
+workload shape does an eighty percent saving hold? §5.1 suggests the honest answer
+is that it depends on shape by a factor of three and a half, and §5 that the
+loaded figure is dearer than renting for every model priced. Where the two works
+agree is more interesting than where they differ — both place the threshold at
+scale, and the book's disaggregation gate of a hundred million to a billion tokens a
+day (p. 149) is the same order as the volumes at which self-hosting begins to pay
+here. A reader should take the mechanisms from the book and the thresholds from
+this paper, and distrust any single number either offers without a workload attached.
 
 **Not read, and therefore not characterised.** While preparing this paper the author
 became aware of *Peak Inference: Infra Economics of AI Inference* (Thiyagarajan and Ambati), a book covering adjacent ground — memory bandwidth as the binding constraint, batch size as an economic lever, context length and KV cache cost, tensor-parallelism economics, and hosted-versus-self-hosted comparison.
