@@ -13,14 +13,22 @@ Expect an acknowledgement within a week.
 
 ## Scope
 
-This is a static calculator with a small read-only server. It holds no user
-accounts, no user data and no secrets, and it writes nothing per request. The
-realistic surface is:
+This is a static calculator with a small server. It holds no user accounts and no
+passwords, and it writes nothing to disk per request.
+
+One endpoint accepts a value from the public: `POST /api/subscribe` takes an email
+address and forwards it to a hosted mailing list. It is never written to this
+service's filesystem — which is ephemeral anyway — never logged, and never echoed
+back in a response or an error. If no list is configured the endpoint refuses the
+request rather than accepting an address it cannot keep. The realistic surface is:
 
 * The server fetches third-party JSON (LiteLLM, Vast.ai, OpenRouter) and serves a
   normalised form of it. Anything that turns a malicious upstream response into
   code execution or a cross-site scripting vector is in scope.
 * Dependency vulnerabilities reachable from the served application.
+* `POST /api/subscribe`: anything that turns a submitted address into injection
+  against the upstream list provider, or that could cause an address to be logged,
+  stored or disclosed.
 * The GitHub Actions workflows, which hold `contents: write` and commit data
   snapshots to the default branch.
 

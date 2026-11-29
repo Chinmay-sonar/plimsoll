@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Decide from './Decide.jsx'
 import Chain from './Chain.jsx'
 import Paper from './Paper.jsx'
+import Subscribe from './Subscribe.jsx'
 
 // Nav is grouped, not a flat row of seven: the two calculators are the product,
 // everything else is reference material you consult and leave.
@@ -87,6 +88,7 @@ export default function App() {
       {view === 'paper' && <Paper />}
 
         <Caveats history={history} gpuFeed={gpuFeed} />
+        <Subscribe />
         <footer>
           Beta · all figures directional · every number traces to your inputs or a dated feed.
           Not financial advice. Built by{' '}
@@ -94,6 +96,7 @@ export default function App() {
           {' · '}<a href="https://x.com/Hari_AiPm" target="_blank" rel="noopener noreferrer">X</a>
           {' · '}<a href="https://www.linkedin.com/in/haripm4ai/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           {' · '}<a href="https://github.com/brettleehari/tokencalci" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+          {' · '}<a href="/feed.json">Price feed</a>
         </footer>
       </main>
     </>

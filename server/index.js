@@ -8,6 +8,8 @@ import { getSnapshot } from './openrouter.js'
 import { computeDecision, computeCompare, catalog, frontier, sources, openrouter, gpus, providers, precisions, API_INDEX } from './api.js'
 import { analytics, snapshot, startAnalyticsLog } from './analytics.js'
 import { statsPage } from './stats-page.js'
+import { priceFeed } from './feed.js'
+import { subscribe, subscribeConfigured } from './subscribe.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -16,6 +18,7 @@ const PORT = process.env.PORT || 3001
 // Public read-only API — allow any origin so other agents/services can call it.
 // Count every surface, including the markdown and API ones no script tag can see.
 app.use(analytics)
+app.use(express.json({ limit: '4kb' }))
 
 app.use('/api', (req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*')
@@ -87,6 +90,26 @@ app.get('/api/prices', async (_req, res) => {
     res.status(500).json({ error: err.message })
   }
 })
+
+// Price movements as a JSON Feed. No account, no tracking — the dataset is the
+// reason to follow this project, and it should be followable without one.
+app.get('/feed.json', async (_req, res) => {
+  try {
+    res.type('application/feed+json; charset=utf-8')
+    res.set('Cache-Control', 'public, max-age=3600')
+    res.json(await priceFeed())
+  } catch (err) { res.status(500).json({ error: err.message }) }
+})
+
+// Optional signup. Forwarded to a hosted list, never stored here — this filesystem is
+// ephemeral, and an address written to it would be lost on the next deploy.
+app.post('/api/subscribe', subscribe)
+app.get('/api/subscribe', (_req, res) => res.json({
+  configured: subscribeConfigured(),
+  method: 'POST',
+  body: { email: 'you@example.com' },
+  note: 'Optional. Nothing on this site is gated behind it — the calculator, the data and the paper are open to everyone.'
+}))
 
 // Serve SKILL.md for agent discovery.
 app.get('/SKILL.md', (_req, res) => res.sendFile(join(__dirname, '..', 'SKILL.md')))

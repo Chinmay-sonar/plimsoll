@@ -948,3 +948,35 @@
   .par-stats { grid-template-columns: repeat(2, 1fr); }
   .par-table td:first-child, .par-table td:nth-child(2) { width: auto; }
 }
+
+/* ---------- optional signup ----------
+   Styled as a quiet block rather than a banner: it is an offer, not a toll gate, and
+   it sits after the answer the visitor actually came for. */
+.sub {
+  margin: 34px 0 10px; padding: 22px 24px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.sub-copy h2 { margin: 0 0 8px; font-size: 16px; font-weight: 640; letter-spacing: -0.01em; }
+.sub-copy p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.65; color: var(--muted); max-width: 72ch; }
+.sub-open { font-size: 12.5px !important; color: var(--muted2) !important; }
+.sub-open a { color: var(--accent); text-decoration: none; }
+.sub-open a:hover { text-decoration: underline; }
+
+.sub-form { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.sub-form input {
+  flex: 1 1 260px; min-width: 0; font: inherit; font-size: 14px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px;
+}
+.sub-form input:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.sub-form button {
+  flex: none; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  color: #fff; background: var(--accent); border: 0; border-radius: 9px; padding: 9px 18px;
+}
+.sub-form button:hover { filter: brightness(1.06); }
+.sub-form button:disabled { opacity: .6; cursor: default; }
+
+.sub-done { margin: 14px 0 0; font-size: 13.5px; font-weight: 600; color: var(--good); }
+.sub-error { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--bad); }
