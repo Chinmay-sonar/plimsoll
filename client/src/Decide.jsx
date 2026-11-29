@@ -381,7 +381,7 @@ export default function Decide({ onNavigate, feed, gpuFeed, history, orInfo }) {
               <input type="checkbox" checked={sovereign} onChange={(ev) => setSovereign(ev.target.checked)} />
               My data must stay in-house (sovereignty / compliance)
             </label>
-            <span className="ws-hint">Removes the API option by policy and adds HA redundancy.</span>
+            <span className="ws-hint">Removes the API option by policy and adds HA redundancy. Without it the fleet carries no spare — and at roughly one failure per 50,000 GPU-hours, an 8-GPU node-year passes that mark.</span>
             {sovereign && (
               <div className="sov-intercept">
                 <b>You just chose the {isFinite(e.ratio) ? `${e.ratio.toFixed(0)}×` : 'most expensive'} rung. Was it the one you needed?</b>

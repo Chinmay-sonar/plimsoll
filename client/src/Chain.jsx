@@ -75,9 +75,9 @@ const BLOCKS = [
     tag: 'counterintuitive',
     line: 'Splitting a model costs more than you think.',
     what: 'Tensor parallelism to split a model across GPUs, pipeline parallelism to split it across stages, expert parallelism for mixture-of-experts — plus the collective communication that stitches them back together on every layer.',
-    why: 'The most misunderstood block in the chain. Adding GPUs does not add throughput. Measured: Qwen3 30B-A3B on one H100 serves 3,900 tok/s; Llama 70B on eight serves 2,800. You split a model to make it FIT, not to make it FAST. To serve more tokens you deploy another full replica and pay for it again.',
+    why: 'The most misunderstood block in the chain. Splitting a model across GPUs does make each user\'s tokens arrive faster — decode is bandwidth-bound, and the weight read is shared — but aggregate throughput scales far less than the GPU count, so serving more traffic still means another replica. Measured: Qwen3 30B-A3B on one H100 serves 3,900 tok/s; Llama 70B on eight serves 2,800. You split a model to make it FIT, not to make it FAST. To serve more tokens you deploy another full replica and pay for it again.',
     evidence: '8 GPUs ≈ 1 GPU',
-    evidenceNote: 'capacity, not speed',
+    evidenceNote: 'capacity ≫ speed',
     inherit: 'The provider eats the parallelism tax across all their customers at once.',
     own: 'You pay it alone. A model needing four GPUs to fit costs roughly 4× for the same tokens.',
     live: 'tpt'

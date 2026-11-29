@@ -108,7 +108,13 @@ export const PRECISION_SPEEDUP = { fp16: 1.0, fp8: 2.0, int4: 3.0 }
 // Eight GPUs do not deliver eight times the tokens. They deliver roughly what
 // one would, because tensor-parallel decode pays communication on every layer
 // and that cost cancels the added bandwidth. TENSOR PARALLELISM BUYS CAPACITY,
-// NOT SPEED — you split a model across GPUs to make it fit, not to make it fast.
+// NOT SPEED — at the fleet level. Narrowed after reading Kiely, Inference
+// Engineering (2026) p144-145: tensor parallelism DOES make per-user decode faster,
+// because the weight read is shared across GPUs and decode is bandwidth-bound. What
+// this constant asserts is the weaker, fleet-level claim: AGGREGATE tokens/sec do not
+// scale with tensor-parallel degree, which that text attributes to expert parallelism
+// instead (p143). It remains an assumption, not a measurement — scripts/benchmark-tp.mjs
+// is the experiment that would settle it.
 //
 // This is the mechanism behind the structural gap. If a dense 70B needs eight
 // GPUs to fit, you rent eight and get the throughput of about one. A neocloud
