@@ -1,14 +1,14 @@
 {
-  "fetchedAt": "2026-11-22",
+  "fetchedAt": "2026-11-29",
   "source": "OpenRouter public API (https://openrouter.ai/api/v1)",
   "refreshDays": 7,
   "note": "Weekly batch. The server only reads this file; it never calls OpenRouter on the request path.",
   "counts": {
-    "models": 476,
-    "providers": 123,
+    "models": 475,
+    "providers": 124,
     "catalogMatched": 32,
     "catalogTotal": 55,
-    "mixedPrecisionModels": 15
+    "mixedPrecisionModels": 14
   },
   "providers": [
     {
@@ -34,15 +34,13 @@
       "termsUrl": "https://ionstream.ai/terms-and-conditions/"
     },
     {
-      "name": "Morph",
-      "slug": "morph",
-      "headquarters": "US",
-      "datacenters": [
-        "US"
-      ],
+      "name": "Reka",
+      "slug": "reka",
+      "headquarters": null,
+      "datacenters": [],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://morphllm.com/privacy",
-      "termsUrl": "https://www.morphllm.com/privacy/tos"
+      "privacyPolicyUrl": "https://reka.ai/legal/privacy-policy",
+      "termsUrl": "https://reka.ai/legal/terms-of-use"
     },
     {
       "name": "Moonshot AI",
@@ -56,35 +54,6 @@
       "termsUrl": "https://platform.moonshot.ai/docs/agreement/modeluse"
     },
     {
-      "name": "Arcee AI",
-      "slug": "arcee-ai",
-      "headquarters": "US",
-      "datacenters": [
-        "US"
-      ],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": null,
-      "termsUrl": null
-    },
-    {
-      "name": "VoyageAI by MongoDB",
-      "slug": "voyageai",
-      "headquarters": null,
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.voyageai.com/privacy",
-      "termsUrl": "https://www.voyageai.com/tos"
-    },
-    {
-      "name": "Deepgram",
-      "slug": "deepgram",
-      "headquarters": null,
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://deepgram.com/privacy",
-      "termsUrl": "https://deepgram.com/terms"
-    },
-    {
       "name": "Recursive",
       "slug": "recursive",
       "headquarters": "US",
@@ -94,31 +63,13 @@
       "termsUrl": "https://recursive.com/legal/terms-of-use"
     },
     {
-      "name": "AI21",
-      "slug": "ai21",
-      "headquarters": "IL",
-      "datacenters": null,
-      "statusPageUrl": "https://status.ai21.com/",
-      "privacyPolicyUrl": "https://www.ai21.com/privacy-policy/",
-      "termsUrl": "https://www.ai21.com/terms-of-service/"
-    },
-    {
-      "name": "Black Forest Labs",
-      "slug": "black-forest-labs",
-      "headquarters": null,
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://bfl.ai/legal/privacy-policy",
-      "termsUrl": "https://bfl.ai/legal/terms-of-service"
-    },
-    {
-      "name": "Io Net",
-      "slug": "io-net",
+      "name": "Novita",
+      "slug": "novita",
       "headquarters": "US",
-      "datacenters": [],
-      "statusPageUrl": "https://status.io.net/",
-      "privacyPolicyUrl": "https://io.net/privacy",
-      "termsUrl": "https://io.net/terms"
+      "datacenters": null,
+      "statusPageUrl": "https://status.novita.ai/",
+      "privacyPolicyUrl": "https://novita.ai/legal/privacy-policy",
+      "termsUrl": "https://novita.ai/legal/terms-of-service"
     },
     {
       "name": "Claude Platform on AWS",
@@ -169,13 +120,15 @@
       "termsUrl": "https://doubleword.ai/terms-of-service"
     },
     {
-      "name": "Mistral",
-      "slug": "mistral",
-      "headquarters": "FR",
-      "datacenters": null,
-      "statusPageUrl": "https://status.mistral.ai/",
-      "privacyPolicyUrl": "https://mistral.ai/terms/#privacy-policy",
-      "termsUrl": "https://mistral.ai/terms/#terms-of-use"
+      "name": "Arcee AI",
+      "slug": "arcee-ai",
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": null,
+      "termsUrl": null
     },
     {
       "name": "Particle AI",
@@ -207,24 +160,6 @@
       "termsUrl": "https://www.darkbloom.dev/terms.html"
     },
     {
-      "name": "Perplexity",
-      "slug": "perplexity",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.perplexity.ai/",
-      "privacyPolicyUrl": "https://www.perplexity.ai/hub/legal/privacy-policy",
-      "termsUrl": "https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service"
-    },
-    {
-      "name": "SambaNova",
-      "slug": "sambanova",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.sambanova.ai/",
-      "privacyPolicyUrl": "https://sambanova.ai/privacy-policy",
-      "termsUrl": "https://sambanova.ai/terms-and-conditions"
-    },
-    {
       "name": "Sail Research",
       "slug": "sail-research",
       "headquarters": "US",
@@ -241,6 +176,17 @@
       "statusPageUrl": null,
       "privacyPolicyUrl": null,
       "termsUrl": "https://openrouter.ai/terms/stealth"
+    },
+    {
+      "name": "Pareto Inference",
+      "slug": "pareto-inference",
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://paretoinference.com/privacy",
+      "termsUrl": "https://paretoinference.com/terms"
     },
     {
       "name": "Switchpoint",
@@ -280,35 +226,13 @@
       "termsUrl": null
     },
     {
-      "name": "Tencent",
-      "slug": "tencent",
-      "headquarters": "CN",
-      "datacenters": [
-        "SG"
-      ],
-      "statusPageUrl": "https://status.tencentcloud.com",
-      "privacyPolicyUrl": "https://www.tencentcloud.com/en/document/product/1300/78952",
-      "termsUrl": "https://www.tencentcloud.com/en/document/product/301/78869"
-    },
-    {
-      "name": "Amazon Nova",
-      "slug": "amazon-nova",
+      "name": "Perplexity",
+      "slug": "perplexity",
       "headquarters": "US",
-      "datacenters": [
-        "US"
-      ],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": null,
-      "termsUrl": null
-    },
-    {
-      "name": "Cosine",
-      "slug": "cosine",
-      "headquarters": null,
       "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": null,
-      "termsUrl": null
+      "statusPageUrl": "https://status.perplexity.ai/",
+      "privacyPolicyUrl": "https://www.perplexity.ai/hub/legal/privacy-policy",
+      "termsUrl": "https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service"
     },
     {
       "name": "Sourceful",
@@ -320,15 +244,6 @@
       "termsUrl": "https://www.sourceful.com/legal/spring-terms-of-use"
     },
     {
-      "name": "Krea",
-      "slug": "krea",
-      "headquarters": "US",
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.krea.ai/privacy-policy",
-      "termsUrl": "https://www.krea.ai/terms"
-    },
-    {
       "name": "Mara",
       "slug": "mara",
       "headquarters": "US",
@@ -338,6 +253,17 @@
       "statusPageUrl": null,
       "privacyPolicyUrl": "https://www.mara.com/mara-legals/ai-policies#cloud-pp",
       "termsUrl": "https://www.mara.com/mara-legals/ai-policies#cloud-toc"
+    },
+    {
+      "name": "Amazon Nova",
+      "slug": "amazon-nova",
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": null,
+      "termsUrl": null
     },
     {
       "name": "KT",
@@ -360,6 +286,15 @@
       "termsUrl": "https://groq.com/terms-of-use/"
     },
     {
+      "name": "AI21",
+      "slug": "ai21",
+      "headquarters": "IL",
+      "datacenters": null,
+      "statusPageUrl": "https://status.ai21.com/",
+      "privacyPolicyUrl": "https://www.ai21.com/privacy-policy/",
+      "termsUrl": "https://www.ai21.com/terms-of-service/"
+    },
+    {
       "name": "PrimaLabs",
       "slug": "primalabs",
       "headquarters": "US",
@@ -367,15 +302,6 @@
       "statusPageUrl": "https://status.primalabs.ai/",
       "privacyPolicyUrl": "https://www.primalabs.ai/privacy",
       "termsUrl": "https://www.primalabs.ai/terms"
-    },
-    {
-      "name": "Amazon Bedrock",
-      "slug": "amazon-bedrock",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://health.aws.amazon.com/health/status",
-      "privacyPolicyUrl": "https://aws.amazon.com/privacy",
-      "termsUrl": "https://aws.amazon.com/service-terms/"
     },
     {
       "name": "Crucible",
@@ -407,13 +333,15 @@
       "termsUrl": "https://mancer.tech/terms"
     },
     {
-      "name": "Recraft",
-      "slug": "recraft",
-      "headquarters": null,
-      "datacenters": [],
+      "name": "Venice",
+      "slug": "venice",
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.recraft.ai/legal/privacy",
-      "termsUrl": "https://www.recraft.ai/legal/developer-terms"
+      "privacyPolicyUrl": "https://venice.ai/legal/privacy-policy",
+      "termsUrl": "https://venice.ai/legal/tos"
     },
     {
       "name": "River",
@@ -426,6 +354,15 @@
       "statusPageUrl": null,
       "privacyPolicyUrl": "https://river.ai/privacy-policy",
       "termsUrl": "https://console.river.ai/terms"
+    },
+    {
+      "name": "Recraft",
+      "slug": "recraft",
+      "headquarters": null,
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.recraft.ai/legal/privacy",
+      "termsUrl": "https://www.recraft.ai/legal/developer-terms"
     },
     {
       "name": "ModelRun",
@@ -473,24 +410,6 @@
       "termsUrl": "https://www.minimax.io/platform/protocol/terms-of-service"
     },
     {
-      "name": "Perceptron",
-      "slug": "perceptron",
-      "headquarters": "US",
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.perceptron.inc/privacy-policy",
-      "termsUrl": "https://www.perceptron.inc/terms-of-use"
-    },
-    {
-      "name": "Poolside",
-      "slug": "poolside",
-      "headquarters": null,
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://poolside.ai/legal/privacy",
-      "termsUrl": "http://poolside.ai/legal"
-    },
-    {
       "name": "CoreWeave",
       "slug": "coreweave",
       "headquarters": "US",
@@ -502,24 +421,6 @@
       "termsUrl": "https://docs.coreweave.com/policies/terms-of-service"
     },
     {
-      "name": "Runway",
-      "slug": "runway",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.runwayml.com",
-      "privacyPolicyUrl": "https://runwayml.com/privacy-policy",
-      "termsUrl": "https://runwayml.com/terms-of-use"
-    },
-    {
-      "name": "BaseTen",
-      "slug": "baseten",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.baseten.co/",
-      "privacyPolicyUrl": "https://www.baseten.co/privacy-policy",
-      "termsUrl": "https://www.baseten.co/terms-and-conditions"
-    },
-    {
       "name": "Modular",
       "slug": "modular",
       "headquarters": "US",
@@ -529,15 +430,6 @@
       "statusPageUrl": null,
       "privacyPolicyUrl": "https://www.runmodelrun.com/privacy-policy.html",
       "termsUrl": "https://www.runmodelrun.com/TOS.html"
-    },
-    {
-      "name": "Cloudflare",
-      "slug": "cloudflare",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://www.cloudflarestatus.com/",
-      "privacyPolicyUrl": "https://developers.cloudflare.com/workers-ai/privacy",
-      "termsUrl": "https://www.cloudflare.com/service-specific-terms-developer-platform/#developer-platform-terms"
     },
     {
       "name": "Ambient",
@@ -578,33 +470,6 @@
       "termsUrl": "https://www.inceptron.io/termsofservice"
     },
     {
-      "name": "Thinking Machines",
-      "slug": "thinkingmachines",
-      "headquarters": null,
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://thinkingmachines.ai/legal/tml-free-research-api-tier-privacy-notice.pdf",
-      "termsUrl": "https://thinkingmachines.ai/legal/tml-free-research-api-tier-terms-of-service.pdf"
-    },
-    {
-      "name": "Upstage",
-      "slug": "upstage",
-      "headquarters": null,
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.upstage.ai/privacy-policy",
-      "termsUrl": "https://www.upstage.ai/terms-of-service"
-    },
-    {
-      "name": "Cohere",
-      "slug": "cohere",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.cohere.ai/",
-      "privacyPolicyUrl": "https://cohere.com/privacy",
-      "termsUrl": "https://cohere.com/terms-of-use"
-    },
-    {
       "name": "Nex AGI",
       "slug": "nex-agi",
       "headquarters": "CN",
@@ -616,24 +481,6 @@
       "termsUrl": null
     },
     {
-      "name": "Reka",
-      "slug": "reka",
-      "headquarters": null,
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://reka.ai/legal/privacy-policy",
-      "termsUrl": "https://reka.ai/legal/terms-of-use"
-    },
-    {
-      "name": "Crusoe",
-      "slug": "crusoe",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.crusoecloud.com/",
-      "privacyPolicyUrl": "https://legal.crusoe.ai/open-router#cloud-privacy-policy",
-      "termsUrl": "https://legal.crusoe.ai/open-router#managed-inference-tos-open-router"
-    },
-    {
       "name": "DeepSeek",
       "slug": "deepseek",
       "headquarters": "CN",
@@ -641,6 +488,17 @@
       "statusPageUrl": "https://status.deepseek.com/",
       "privacyPolicyUrl": "https://chat.deepseek.com/downloads/DeepSeek%20Privacy%20Policy.html",
       "termsUrl": "https://chat.deepseek.com/downloads/DeepSeek%20Terms%20of%20Use.html"
+    },
+    {
+      "name": "NextBit",
+      "slug": "nextbit",
+      "headquarters": "ES",
+      "datacenters": [
+        "ES"
+      ],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.nextbit256.com/docs/privacy-policy",
+      "termsUrl": "https://www.nextbit256.com/docs/terms-of-service"
     },
     {
       "name": "Parallel",
@@ -666,15 +524,15 @@
       "termsUrl": "https://platform.xiaomimimo.com/#/docs/terms/user-agreement"
     },
     {
-      "name": "NextBit",
-      "slug": "nextbit",
-      "headquarters": "ES",
+      "name": "Tencent",
+      "slug": "tencent",
+      "headquarters": "CN",
       "datacenters": [
-        "ES"
+        "SG"
       ],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.nextbit256.com/docs/privacy-policy",
-      "termsUrl": "https://www.nextbit256.com/docs/terms-of-service"
+      "statusPageUrl": "https://status.tencentcloud.com",
+      "privacyPolicyUrl": "https://www.tencentcloud.com/en/document/product/1300/78952",
+      "termsUrl": "https://www.tencentcloud.com/en/document/product/301/78869"
     },
     {
       "name": "Speechify",
@@ -704,17 +562,6 @@
       "termsUrl": "https://www.databricks.com/terms-of-use"
     },
     {
-      "name": "Nvidia",
-      "slug": "nvidia",
-      "headquarters": "US",
-      "datacenters": [
-        "US"
-      ],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.nvidia.com/en-us/about-nvidia/privacy-policy/",
-      "termsUrl": "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf"
-    },
-    {
       "name": "Featherless",
       "slug": "featherless",
       "headquarters": "US",
@@ -735,13 +582,24 @@
       "termsUrl": null
     },
     {
-      "name": "Relace",
-      "slug": "relace",
+      "name": "Nvidia",
+      "slug": "nvidia",
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.nvidia.com/en-us/about-nvidia/privacy-policy/",
+      "termsUrl": "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf"
+    },
+    {
+      "name": "TypeSafe",
+      "slug": "typesafe",
       "headquarters": null,
-      "datacenters": [],
-      "statusPageUrl": "https://status.relace.ai",
-      "privacyPolicyUrl": "https://www.relace.ai/privacy-policy",
-      "termsUrl": "https://www.relace.ai/terms-of-use"
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://typesafe.ai/legal/privacy-policy",
+      "termsUrl": "https://typesafe.ai/legal/terms"
     },
     {
       "name": "Avian",
@@ -764,15 +622,6 @@
       "termsUrl": "https://www.clarifai.com/company/terms"
     },
     {
-      "name": "DeepInfra",
-      "slug": "deepinfra",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.deepinfra.com/",
-      "privacyPolicyUrl": "https://deepinfra.com/privacy",
-      "termsUrl": "https://deepinfra.com/terms"
-    },
-    {
       "name": "Near AI",
       "slug": "near-ai",
       "headquarters": null,
@@ -780,17 +629,6 @@
       "statusPageUrl": null,
       "privacyPolicyUrl": "https://near.ai/privacy-policy",
       "termsUrl": "https://near.ai/terms-of-service"
-    },
-    {
-      "name": "Z.AI",
-      "slug": "z-ai",
-      "headquarters": "SG",
-      "datacenters": [
-        "SG"
-      ],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://chat.z.ai/legal-agreement/privacy-policy",
-      "termsUrl": "https://chat.z.ai/legal-agreement/terms-of-service"
     },
     {
       "name": "Quiver",
@@ -811,51 +649,24 @@
       "termsUrl": "https://www.streamlake.ai/document/DOC/mgkchnd89grpt1961fw"
     },
     {
-      "name": "AssemblyAI",
-      "slug": "assemblyai",
-      "headquarters": null,
+      "name": "Z.AI",
+      "slug": "z-ai",
+      "headquarters": "SG",
       "datacenters": [
-        "US"
+        "SG"
       ],
-      "statusPageUrl": "https://status.assemblyai.com",
-      "privacyPolicyUrl": "https://www.assemblyai.com/legal/privacy-policy",
-      "termsUrl": "https://www.assemblyai.com/legal/terms-of-service"
-    },
-    {
-      "name": "TypeSafe",
-      "slug": "typesafe",
-      "headquarters": null,
-      "datacenters": null,
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://typesafe.ai/legal/privacy-policy",
-      "termsUrl": "https://typesafe.ai/legal/terms"
+      "privacyPolicyUrl": "https://chat.z.ai/legal-agreement/privacy-policy",
+      "termsUrl": "https://chat.z.ai/legal-agreement/terms-of-service"
     },
     {
-      "name": "Fish Audio",
-      "slug": "fish-audio",
-      "headquarters": null,
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://fish.audio/privacy",
-      "termsUrl": "https://fish.audio/terms"
-    },
-    {
-      "name": "Sakana AI",
-      "slug": "sakana",
-      "headquarters": null,
+      "name": "AionLabs",
+      "slug": "aion-labs",
+      "headquarters": "IL",
       "datacenters": [],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://console.sakana.ai/privacy-policy",
-      "termsUrl": "https://console.sakana.ai/terms-of-service"
-    },
-    {
-      "name": "HeyGen",
-      "slug": "heygen",
-      "headquarters": "US",
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.heygen.com/privacy",
-      "termsUrl": "https://www.heygen.com/terms"
+      "privacyPolicyUrl": "https://www.aionlabs.ai/privacy-policy/",
+      "termsUrl": "https://www.aionlabs.ai/terms/"
     },
     {
       "name": "AkashML",
@@ -887,27 +698,6 @@
       "termsUrl": "https://unbiased.ai/terms/"
     },
     {
-      "name": "Alibaba",
-      "slug": "alibaba",
-      "headquarters": "SG",
-      "datacenters": [
-        "SG",
-        "CN"
-      ],
-      "statusPageUrl": "https://status.alibabacloud.com/",
-      "privacyPolicyUrl": "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy",
-      "termsUrl": "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0"
-    },
-    {
-      "name": "Inflection",
-      "slug": "inflection",
-      "headquarters": null,
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://inflection.ai/privacy-policy",
-      "termsUrl": "https://developers.inflection.ai/tos"
-    },
-    {
       "name": "ScaleDown",
       "slug": "scaledown",
       "headquarters": null,
@@ -924,15 +714,6 @@
       "statusPageUrl": null,
       "privacyPolicyUrl": "https://www.wafer.ai/privacy-policy",
       "termsUrl": "https://www.wafer.ai/terms"
-    },
-    {
-      "name": "xAI",
-      "slug": "xai",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.x.ai/",
-      "privacyPolicyUrl": "https://x.ai/legal/privacy-policy",
-      "termsUrl": "https://x.ai/legal/terms-of-service-enterprise"
     },
     {
       "name": "Respan",
@@ -953,51 +734,58 @@
       "termsUrl": "https://www.openinference.ai/terms"
     },
     {
-      "name": "Nebius",
-      "slug": "nebius",
-      "headquarters": "NL",
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://docs.nebius.com/legal/studio/privacy/",
-      "termsUrl": "https://docs.nebius.com/legal/studio/terms-of-use/"
-    },
-    {
-      "name": "Azure",
-      "slug": "azure",
+      "name": "xAI",
+      "slug": "xai",
       "headquarters": "US",
       "datacenters": null,
-      "statusPageUrl": "https://status.azure.com/",
-      "privacyPolicyUrl": "https://www.microsoft.com/licensing/terms/product/PrivacyandSecurityTerms/MCA",
-      "termsUrl": "https://learn.microsoft.com/en-us/legal/ai-code-of-conduct"
+      "statusPageUrl": "https://status.x.ai/",
+      "privacyPolicyUrl": "https://x.ai/legal/privacy-policy",
+      "termsUrl": "https://x.ai/legal/terms-of-service-enterprise"
     },
     {
-      "name": "GMICloud",
-      "slug": "gmicloud",
-      "headquarters": "US",
-      "datacenters": [
-        "US"
-      ],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://docs.gmicloud.ai/privacy",
-      "termsUrl": "https://www.gmicloud.ai/terms-and-conditions"
-    },
-    {
-      "name": "PrimeIntellect",
-      "slug": "primeintellect",
+      "name": "Fish Audio",
+      "slug": "fish-audio",
       "headquarters": null,
       "datacenters": null,
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.primeintellect.ai/privacy-policy",
-      "termsUrl": "https://www.primeintellect.ai/terms-of-service"
+      "privacyPolicyUrl": "https://fish.audio/privacy",
+      "termsUrl": "https://fish.audio/terms"
     },
     {
-      "name": "Liquid",
-      "slug": "liquid",
+      "name": "Upstage",
+      "slug": "upstage",
       "headquarters": null,
-      "datacenters": null,
+      "datacenters": [],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.liquid.ai/privacy-policy",
-      "termsUrl": "https://www.liquid.ai/terms-conditions"
+      "privacyPolicyUrl": "https://www.upstage.ai/privacy-policy",
+      "termsUrl": "https://www.upstage.ai/terms-of-service"
+    },
+    {
+      "name": "Sakana AI",
+      "slug": "sakana",
+      "headquarters": null,
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://console.sakana.ai/privacy-policy",
+      "termsUrl": "https://console.sakana.ai/terms-of-service"
+    },
+    {
+      "name": "Mistral",
+      "slug": "mistral",
+      "headquarters": "FR",
+      "datacenters": null,
+      "statusPageUrl": "https://status.mistral.ai/",
+      "privacyPolicyUrl": "https://mistral.ai/terms/#privacy-policy",
+      "termsUrl": "https://mistral.ai/terms/#terms-of-use"
+    },
+    {
+      "name": "HeyGen",
+      "slug": "heygen",
+      "headquarters": "US",
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.heygen.com/privacy",
+      "termsUrl": "https://www.heygen.com/terms"
     },
     {
       "name": "Seed",
@@ -1018,49 +806,22 @@
       "termsUrl": "https://elevenlabs.io/terms-of-use"
     },
     {
-      "name": "Parasail",
-      "slug": "parasail",
+      "name": "Liquid",
+      "slug": "liquid",
+      "headquarters": null,
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.liquid.ai/privacy-policy",
+      "termsUrl": "https://www.liquid.ai/terms-conditions"
+    },
+    {
+      "name": "AtlasCloud",
+      "slug": "atlas-cloud",
       "headquarters": "US",
       "datacenters": null,
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.parasail.io/legal/privacy-policy",
-      "termsUrl": "https://parasail.io/legal/terms-of-service"
-    },
-    {
-      "name": "AionLabs",
-      "slug": "aion-labs",
-      "headquarters": "IL",
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.aionlabs.ai/privacy-policy/",
-      "termsUrl": "https://www.aionlabs.ai/terms/"
-    },
-    {
-      "name": "Cerebras",
-      "slug": "cerebras",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.cerebras.ai/",
-      "privacyPolicyUrl": "https://www.cerebras.ai/privacy-policy",
-      "termsUrl": "https://www.cerebras.ai/terms-of-service"
-    },
-    {
-      "name": "InferenceNet",
-      "slug": "inference-net",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.inference.net",
-      "privacyPolicyUrl": "https://inference.net/privacy-policy",
-      "termsUrl": "https://inference.net/terms-of-service"
-    },
-    {
-      "name": "Meta",
-      "slug": "meta",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.facebook.com/privacy/policy/",
-      "termsUrl": "https://ai.developer.meta.com/legal/terms-of-service"
+      "privacyPolicyUrl": "https://www.atlascloud.ai/privacy",
+      "termsUrl": null
     },
     {
       "name": "FakeProvider",
@@ -1081,24 +842,172 @@
       "termsUrl": "https://redpill.ai/terms"
     },
     {
-      "name": "AtlasCloud",
-      "slug": "atlas-cloud",
+      "name": "Anthropic",
+      "slug": "anthropic",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.anthropic.com/",
+      "privacyPolicyUrl": "https://www.anthropic.com/legal/privacy",
+      "termsUrl": "https://www.anthropic.com/legal/commercial-terms"
+    },
+    {
+      "name": "OpenAI",
+      "slug": "openai",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.openai.com/",
+      "privacyPolicyUrl": "https://openai.com/policies/privacy-policy/",
+      "termsUrl": "https://openai.com/policies/row-terms-of-use/"
+    },
+    {
+      "name": "Google AI Studio",
+      "slug": "google-ai-studio",
       "headquarters": "US",
       "datacenters": null,
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.atlascloud.ai/privacy",
-      "termsUrl": null
+      "privacyPolicyUrl": "https://cloud.google.com/terms/cloud-privacy-notice",
+      "termsUrl": "https://cloud.google.com/terms/"
     },
     {
-      "name": "SiliconFlow",
-      "slug": "siliconflow",
+      "name": "Inception",
+      "slug": "inception",
+      "headquarters": null,
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.inceptionlabs.ai/terms#privacy-policy",
+      "termsUrl": "https://www.inceptionlabs.ai/terms"
+    },
+    {
+      "name": "Friendli",
+      "slug": "friendli",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.friendli.ai/",
+      "privacyPolicyUrl": "https://friendli.ai/privacypolicy",
+      "termsUrl": "https://friendli.ai/terms-of-service"
+    },
+    {
+      "name": "Ant Digital",
+      "slug": "antdigital",
       "headquarters": "SG",
       "datacenters": [
-        "US"
+        "SG",
+        "MY"
       ],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://docs.siliconflow.com/en/legals/privacy-policy",
-      "termsUrl": "https://docs.siliconflow.com/en/legals/terms-of-service"
+      "privacyPolicyUrl": "https://maas-global.oss-ap-southeast-1.aliyuncs.com/Privacy%20Policy%20Legal.pdf",
+      "termsUrl": "https://maas-global.oss-ap-southeast-1.aliyuncs.com/Terms%20of%20Service.pdf"
+    },
+    {
+      "name": "DigitalOcean",
+      "slug": "digitalocean",
+      "headquarters": "US",
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.digitalocean.com/legal/privacy-policy",
+      "termsUrl": "https://www.digitalocean.com/legal/terms-of-service-agreement"
+    },
+    {
+      "name": "Krea",
+      "slug": "krea",
+      "headquarters": "US",
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.krea.ai/privacy-policy",
+      "termsUrl": "https://www.krea.ai/terms"
+    },
+    {
+      "name": "Poolside",
+      "slug": "poolside",
+      "headquarters": null,
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://poolside.ai/legal/privacy",
+      "termsUrl": "http://poolside.ai/legal"
+    },
+    {
+      "name": "Alibaba",
+      "slug": "alibaba",
+      "headquarters": "SG",
+      "datacenters": [
+        "SG",
+        "CN"
+      ],
+      "statusPageUrl": "https://status.alibabacloud.com/",
+      "privacyPolicyUrl": "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy",
+      "termsUrl": "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0"
+    },
+    {
+      "name": "Meta",
+      "slug": "meta",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.facebook.com/privacy/policy/",
+      "termsUrl": "https://ai.developer.meta.com/legal/terms-of-service"
+    },
+    {
+      "name": "Azure",
+      "slug": "azure",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.azure.com/",
+      "privacyPolicyUrl": "https://www.microsoft.com/licensing/terms/product/PrivacyandSecurityTerms/MCA",
+      "termsUrl": "https://learn.microsoft.com/en-us/legal/ai-code-of-conduct"
+    },
+    {
+      "name": "Amazon Bedrock",
+      "slug": "amazon-bedrock",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://health.aws.amazon.com/health/status",
+      "privacyPolicyUrl": "https://aws.amazon.com/privacy",
+      "termsUrl": "https://aws.amazon.com/service-terms/"
+    },
+    {
+      "name": "Cohere",
+      "slug": "cohere",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.cohere.ai/",
+      "privacyPolicyUrl": "https://cohere.com/privacy",
+      "termsUrl": "https://cohere.com/terms-of-use"
+    },
+    {
+      "name": "VoyageAI by MongoDB",
+      "slug": "voyageai",
+      "headquarters": null,
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.voyageai.com/privacy",
+      "termsUrl": "https://www.voyageai.com/tos"
+    },
+    {
+      "name": "Black Forest Labs",
+      "slug": "black-forest-labs",
+      "headquarters": null,
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://bfl.ai/legal/privacy-policy",
+      "termsUrl": "https://bfl.ai/legal/terms-of-service"
+    },
+    {
+      "name": "Runway",
+      "slug": "runway",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.runwayml.com",
+      "privacyPolicyUrl": "https://runwayml.com/privacy-policy",
+      "termsUrl": "https://runwayml.com/terms-of-use"
+    },
+    {
+      "name": "Deepgram",
+      "slug": "deepgram",
+      "headquarters": null,
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://deepgram.com/privacy",
+      "termsUrl": "https://deepgram.com/terms"
     },
     {
       "name": "StepFun",
@@ -1112,60 +1021,89 @@
       "termsUrl": "https://platform.stepfun.ai/docs/en/agreement/userservice"
     },
     {
-      "name": "Anthropic",
-      "slug": "anthropic",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.anthropic.com/",
-      "privacyPolicyUrl": "https://www.anthropic.com/legal/privacy",
-      "termsUrl": "https://www.anthropic.com/legal/commercial-terms"
-    },
-    {
-      "name": "Chutes",
-      "slug": "chutes",
-      "headquarters": "US",
+      "name": "Thinking Machines",
+      "slug": "thinkingmachines",
+      "headquarters": null,
       "datacenters": null,
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://chutes.ai/privacy",
-      "termsUrl": "https://chutes.ai/tos"
+      "privacyPolicyUrl": "https://thinkingmachines.ai/legal/tml-free-research-api-tier-privacy-notice.pdf",
+      "termsUrl": "https://thinkingmachines.ai/legal/tml-free-research-api-tier-terms-of-service.pdf"
     },
     {
-      "name": "OpenAI",
-      "slug": "openai",
+      "name": "Perceptron",
+      "slug": "perceptron",
       "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.openai.com/",
-      "privacyPolicyUrl": "https://openai.com/policies/privacy-policy/",
-      "termsUrl": "https://openai.com/policies/row-terms-of-use/"
+      "datacenters": [],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.perceptron.inc/privacy-policy",
+      "termsUrl": "https://www.perceptron.inc/terms-of-use"
     },
     {
-      "name": "Venice",
-      "slug": "venice",
+      "name": "Inflection",
+      "slug": "inflection",
+      "headquarters": null,
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://inflection.ai/privacy-policy",
+      "termsUrl": "https://developers.inflection.ai/tos"
+    },
+    {
+      "name": "AssemblyAI",
+      "slug": "assemblyai",
+      "headquarters": null,
+      "datacenters": [
+        "US"
+      ],
+      "statusPageUrl": "https://status.assemblyai.com",
+      "privacyPolicyUrl": "https://www.assemblyai.com/legal/privacy-policy",
+      "termsUrl": "https://www.assemblyai.com/legal/terms-of-service"
+    },
+    {
+      "name": "Relace",
+      "slug": "relace",
+      "headquarters": null,
+      "datacenters": [],
+      "statusPageUrl": "https://status.relace.ai/",
+      "privacyPolicyUrl": "https://relace.ai/legal/privacy-policy",
+      "termsUrl": "https://relace.ai/legal/terms-of-use"
+    },
+    {
+      "name": "Morph",
+      "slug": "morph",
       "headquarters": "US",
       "datacenters": [
         "US"
       ],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://venice.ai/legal/privacy-policy",
-      "termsUrl": "https://venice.ai/legal/tos"
+      "privacyPolicyUrl": "https://morphllm.com/privacy",
+      "termsUrl": "https://www.morphllm.com/privacy/tos"
     },
     {
-      "name": "Novita",
-      "slug": "novita",
-      "headquarters": "US",
-      "datacenters": null,
-      "statusPageUrl": "https://status.novita.ai/",
-      "privacyPolicyUrl": "https://novita.ai/legal/privacy-policy",
-      "termsUrl": "https://novita.ai/legal/terms-of-service"
-    },
-    {
-      "name": "Google AI Studio",
-      "slug": "google-ai-studio",
-      "headquarters": "US",
+      "name": "PrimeIntellect",
+      "slug": "primeintellect",
+      "headquarters": null,
       "datacenters": null,
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://cloud.google.com/terms/cloud-privacy-notice",
-      "termsUrl": "https://cloud.google.com/terms/"
+      "privacyPolicyUrl": "https://www.primeintellect.ai/privacy-policy",
+      "termsUrl": "https://www.primeintellect.ai/terms-of-service"
+    },
+    {
+      "name": "Cosine",
+      "slug": "cosine",
+      "headquarters": null,
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": null,
+      "termsUrl": null
+    },
+    {
+      "name": "Cerebras",
+      "slug": "cerebras",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.cerebras.ai/",
+      "privacyPolicyUrl": "https://www.cerebras.ai/privacy-policy",
+      "termsUrl": "https://www.cerebras.ai/terms-of-service"
     },
     {
       "name": "Together",
@@ -1177,15 +1115,6 @@
       "termsUrl": "https://www.together.ai/terms-of-service"
     },
     {
-      "name": "Inception",
-      "slug": "inception",
-      "headquarters": null,
-      "datacenters": null,
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.inceptionlabs.ai/terms#privacy-policy",
-      "termsUrl": "https://www.inceptionlabs.ai/terms"
-    },
-    {
       "name": "Fireworks",
       "slug": "fireworks",
       "headquarters": "US",
@@ -1195,34 +1124,116 @@
       "termsUrl": "https://fireworks.ai/terms-of-service"
     },
     {
-      "name": "Friendli",
-      "slug": "friendli",
+      "name": "BaseTen",
+      "slug": "baseten",
       "headquarters": "US",
       "datacenters": null,
-      "statusPageUrl": "https://status.friendli.ai/",
-      "privacyPolicyUrl": "https://friendli.ai/privacypolicy",
-      "termsUrl": "https://friendli.ai/terms-of-service"
+      "statusPageUrl": "https://status.baseten.co/",
+      "privacyPolicyUrl": "https://www.baseten.co/privacy-policy",
+      "termsUrl": "https://www.baseten.co/terms-and-conditions"
     },
     {
-      "name": "DigitalOcean",
-      "slug": "digitalocean",
+      "name": "DeepInfra",
+      "slug": "deepinfra",
       "headquarters": "US",
-      "datacenters": [],
-      "statusPageUrl": null,
-      "privacyPolicyUrl": "https://www.digitalocean.com/legal/privacy-policy",
-      "termsUrl": "https://www.digitalocean.com/legal/terms-of-service-agreement"
+      "datacenters": null,
+      "statusPageUrl": "https://status.deepinfra.com/",
+      "privacyPolicyUrl": "https://deepinfra.com/privacy",
+      "termsUrl": "https://deepinfra.com/terms"
     },
     {
-      "name": "Ant Digital",
-      "slug": "antdigital",
-      "headquarters": "SG",
+      "name": "Parasail",
+      "slug": "parasail",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://www.parasail.io/legal/privacy-policy",
+      "termsUrl": "https://parasail.io/legal/terms-of-service"
+    },
+    {
+      "name": "SambaNova",
+      "slug": "sambanova",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.sambanova.ai/",
+      "privacyPolicyUrl": "https://sambanova.ai/privacy-policy",
+      "termsUrl": "https://sambanova.ai/terms-and-conditions"
+    },
+    {
+      "name": "Nebius",
+      "slug": "nebius",
+      "headquarters": "NL",
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://docs.nebius.com/legal/studio/privacy/",
+      "termsUrl": "https://docs.nebius.com/legal/studio/terms-of-use/"
+    },
+    {
+      "name": "Chutes",
+      "slug": "chutes",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://chutes.ai/privacy",
+      "termsUrl": "https://chutes.ai/tos"
+    },
+    {
+      "name": "GMICloud",
+      "slug": "gmicloud",
+      "headquarters": "US",
       "datacenters": [
-        "SG",
-        "MY"
+        "US"
       ],
       "statusPageUrl": null,
-      "privacyPolicyUrl": "https://maas-global.oss-ap-southeast-1.aliyuncs.com/Privacy%20Policy%20Legal.pdf",
-      "termsUrl": "https://maas-global.oss-ap-southeast-1.aliyuncs.com/Terms%20of%20Service.pdf"
+      "privacyPolicyUrl": "https://docs.gmicloud.ai/privacy",
+      "termsUrl": "https://www.gmicloud.ai/terms-and-conditions"
+    },
+    {
+      "name": "SiliconFlow",
+      "slug": "siliconflow",
+      "headquarters": "SG",
+      "datacenters": [
+        "US"
+      ],
+      "statusPageUrl": null,
+      "privacyPolicyUrl": "https://docs.siliconflow.com/en/legals/privacy-policy",
+      "termsUrl": "https://docs.siliconflow.com/en/legals/terms-of-service"
+    },
+    {
+      "name": "Crusoe",
+      "slug": "crusoe",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.crusoecloud.com/",
+      "privacyPolicyUrl": "https://legal.crusoe.ai/open-router#cloud-privacy-policy",
+      "termsUrl": "https://legal.crusoe.ai/open-router#managed-inference-tos-open-router"
+    },
+    {
+      "name": "Cloudflare",
+      "slug": "cloudflare",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://www.cloudflarestatus.com/",
+      "privacyPolicyUrl": "https://developers.cloudflare.com/workers-ai/privacy",
+      "termsUrl": "https://www.cloudflare.com/service-specific-terms-developer-platform/#developer-platform-terms"
+    },
+    {
+      "name": "Io Net",
+      "slug": "io-net",
+      "headquarters": "US",
+      "datacenters": [],
+      "statusPageUrl": "https://status.io.net/",
+      "privacyPolicyUrl": "https://io.net/privacy",
+      "termsUrl": "https://io.net/terms"
+    },
+    {
+      "name": "InferenceNet",
+      "slug": "inference-net",
+      "headquarters": "US",
+      "datacenters": null,
+      "statusPageUrl": "https://status.inference.net",
+      "privacyPolicyUrl": "https://inference.net/privacy-policy",
+      "termsUrl": "https://inference.net/terms-of-service"
     }
   ],
   "endpoints": {
@@ -1233,10 +1244,10 @@
           "provider": "Baidu",
           "quantization": "fp8",
           "contextLength": 1048576,
-          "in": 0.66079,
-          "out": 1.32158,
-          "uptime30m": 96.66666666666667,
-          "uptime1d": 99.51388888888889,
+          "in": 0.20787,
+          "out": 0.41574,
+          "uptime30m": 100,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1245,8 +1256,8 @@
           "provider": "StreamLake",
           "quantization": "fp8",
           "contextLength": 1024000,
-          "in": 0.662244,
-          "out": 1.324488,
+          "in": 0.2088,
+          "out": 0.4176,
           "uptime30m": 100,
           "uptime1d": 100,
           "throughput30m": null,
@@ -1257,8 +1268,8 @@
           "provider": "Relace",
           "quantization": "fp4",
           "contextLength": 1048576,
-          "in": 0.9,
-          "out": 1.5,
+          "in": 0.89,
+          "out": 1.5069,
           "uptime30m": 100,
           "uptime1d": 100,
           "throughput30m": null,
@@ -1272,7 +1283,7 @@
           "in": 0.9,
           "out": 1.7,
           "uptime30m": 100,
-          "uptime1d": 99.72222222222223,
+          "uptime1d": 99.58333333333333,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1284,19 +1295,7 @@
           "in": 1.04,
           "out": 2.08,
           "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": -2
-        },
-        {
-          "provider": "DigitalOcean",
-          "quantization": "unknown",
-          "contextLength": 1048576,
-          "in": 1.044,
-          "out": 2.088,
-          "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 98.96907216494846,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1308,7 +1307,7 @@
           "in": 1.28,
           "out": 2.56,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 93.53197674418605,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1320,7 +1319,7 @@
           "in": 1.3,
           "out": 2.6,
           "uptime30m": 100,
-          "uptime1d": 99.92690058479532,
+          "uptime1d": 99.92581602373886,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1331,8 +1330,8 @@
           "contextLength": 1000000,
           "in": 1.416,
           "out": 2.832,
-          "uptime30m": 100,
-          "uptime1d": 99.9137187230371,
+          "uptime30m": null,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1343,7 +1342,7 @@
           "contextLength": 1000000,
           "in": 1.56,
           "out": 3.12,
-          "uptime30m": 100,
+          "uptime30m": null,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -1355,11 +1354,11 @@
           "contextLength": 1000000,
           "in": 1.65,
           "out": 3.301,
-          "uptime30m": 66.66666666666666,
-          "uptime1d": 98.0246913580247,
+          "uptime30m": 100,
+          "uptime1d": 99.44852941176471,
           "throughput30m": null,
           "latency30m": null,
-          "status": -2
+          "status": 0
         },
         {
           "provider": "Azure",
@@ -1367,11 +1366,11 @@
           "contextLength": 1048576,
           "in": 1.91,
           "out": 3.83,
-          "uptime30m": 75,
-          "uptime1d": 99.08326967150497,
+          "uptime30m": 100,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
-          "status": -2
+          "status": 0
         },
         {
           "provider": "DeepInfra",
@@ -1380,7 +1379,7 @@
           "in": 1.95,
           "out": 3.9,
           "uptime30m": 100,
-          "uptime1d": 98.52941176470588,
+          "uptime1d": 99.29859719438878,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1395,35 +1394,23 @@
           },
           "fp4": {
             "providers": 1,
-            "medianIn": 0.9,
-            "medianOut": 1.5
+            "medianIn": 0.89,
+            "medianOut": 1.5069
           },
           "unknown": {
-            "providers": 3,
-            "medianIn": 1.65,
-            "medianOut": 3.301
+            "providers": 2,
+            "medianIn": 1.7799999999999998,
+            "medianOut": 3.5655
           }
         },
         "distinctPrecisions": 2,
         "mixed": true,
-        "unknownProviders": 3
+        "unknownProviders": 2
       }
     },
     "kimi-k2.6": {
       "orId": "moonshotai/kimi-k2.6",
       "providers": [
-        {
-          "provider": "Baidu",
-          "quantization": "fp4",
-          "contextLength": 262144,
-          "in": 0.3895,
-          "out": 1.64,
-          "uptime30m": 100,
-          "uptime1d": 99.92937853107344,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
         {
           "provider": "Chutes",
           "quantization": "int4",
@@ -1431,19 +1418,7 @@
           "in": 0.39,
           "out": 1.8,
           "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "Inceptron",
-          "quantization": "int4",
-          "contextLength": 262144,
-          "in": 0.5648,
-          "out": 2.788,
-          "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.73262032085562,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1467,7 +1442,7 @@
           "in": 0.5985,
           "out": 2.52,
           "uptime30m": 100,
-          "uptime1d": 98.79032258064517,
+          "uptime1d": 99.48453608247422,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1485,13 +1460,25 @@
           "status": 0
         },
         {
+          "provider": "Inceptron",
+          "quantization": "int4",
+          "contextLength": 262144,
+          "in": 0.6045,
+          "out": 3.384,
+          "uptime30m": 100,
+          "uptime1d": 100,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
+        {
           "provider": "CoreWeave",
           "quantization": "fp4",
           "contextLength": 262144,
           "in": 0.65,
           "out": 3.41,
           "uptime30m": 100,
-          "uptime1d": 98.52255054432348,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1503,7 +1490,7 @@
           "in": 0.7,
           "out": 3.5,
           "uptime30m": 100,
-          "uptime1d": 99.43622269203665,
+          "uptime1d": 99.58333333333333,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1515,7 +1502,7 @@
           "in": 0.75,
           "out": 3.5,
           "uptime30m": 100,
-          "uptime1d": 99.3421052631579,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1527,7 +1514,7 @@
           "in": 0.75,
           "out": 3.5,
           "uptime30m": null,
-          "uptime1d": 91.83673469387756,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1557,25 +1544,13 @@
           "status": 0
         },
         {
-          "provider": "Novita",
-          "quantization": "unknown",
-          "contextLength": 262144,
-          "in": 0.8,
-          "out": 3.4,
-          "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
           "provider": "Moonshot AI",
           "quantization": "unknown",
           "contextLength": 262144,
           "in": 0.95,
           "out": 4,
           "uptime30m": 100,
-          "uptime1d": 98.93692416725727,
+          "uptime1d": 99.58041958041957,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1587,7 +1562,7 @@
           "in": 1.125,
           "out": 5.25,
           "uptime30m": 100,
-          "uptime1d": 98.51485148514851,
+          "uptime1d": 99.65753424657534,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1596,14 +1571,14 @@
       "quantization": {
         "byPrecision": {
           "fp4": {
-            "providers": 9,
-            "medianIn": 0.65,
-            "medianOut": 3.41
+            "providers": 8,
+            "medianIn": 0.7,
+            "medianOut": 3.455
           },
           "unknown": {
-            "providers": 3,
-            "medianIn": 0.8,
-            "medianOut": 3.4
+            "providers": 2,
+            "medianIn": 0.76,
+            "medianOut": 3.2
           },
           "fp8": {
             "providers": 2,
@@ -1618,12 +1593,24 @@
         },
         "distinctPrecisions": 3,
         "mixed": true,
-        "unknownProviders": 3
+        "unknownProviders": 2
       }
     },
     "glm-5.2": {
       "orId": "z-ai/glm-5.2",
       "providers": [
+        {
+          "provider": "Relace",
+          "quantization": "fp4",
+          "contextLength": 1048576,
+          "in": 0.0069,
+          "out": 2.61,
+          "uptime30m": 100,
+          "uptime1d": 100,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
         {
           "provider": "Wafer",
           "quantization": "fp4",
@@ -1643,7 +1630,7 @@
           "in": 0.189,
           "out": 0.594,
           "uptime30m": 100,
-          "uptime1d": 99.51388888888889,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1673,18 +1660,6 @@
           "status": 0
         },
         {
-          "provider": "Relace",
-          "quantization": "fp4",
-          "contextLength": 1048576,
-          "in": 0.31,
-          "out": 2.4,
-          "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
           "provider": "DeepInfra",
           "quantization": "fp4",
           "contextLength": 1048576,
@@ -1703,19 +1678,7 @@
           "in": 0.5625,
           "out": 1.8,
           "uptime30m": 100,
-          "uptime1d": 99.56616052060737,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "Ambient",
-          "quantization": "fp8",
-          "contextLength": 202752,
-          "in": 0.6,
-          "out": 2,
-          "uptime30m": 100,
-          "uptime1d": 95.21800281293952,
+          "uptime1d": 98.60681114551083,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1727,7 +1690,7 @@
           "in": 0.62,
           "out": 2.42,
           "uptime30m": 100,
-          "uptime1d": 97.17114568599717,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1739,7 +1702,7 @@
           "in": 0.643,
           "out": 1.978,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.92673992673993,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1751,7 +1714,7 @@
           "in": 0.651,
           "out": 2.046,
           "uptime30m": 100,
-          "uptime1d": 99.58333333333333,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1775,6 +1738,18 @@
           "in": 0.77,
           "out": 2.42,
           "uptime30m": 100,
+          "uptime1d": 99.20724801812004,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
+        {
+          "provider": "Featherless",
+          "quantization": "unknown",
+          "contextLength": 262144,
+          "in": 0.84,
+          "out": 2.64,
+          "uptime30m": null,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -1786,8 +1761,8 @@
           "contextLength": 1048576,
           "in": 0.84375,
           "out": 2.7,
-          "uptime30m": 88.88888888888889,
-          "uptime1d": 98.77675840978594,
+          "uptime30m": 100,
+          "uptime1d": 91.90207156308851,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1810,7 +1785,7 @@
           "contextLength": 1000000,
           "in": 1.12,
           "out": 3.52,
-          "uptime30m": 100,
+          "uptime30m": null,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -1823,7 +1798,7 @@
           "in": 1.4,
           "out": 4.4,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.65277777777779,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1907,7 +1882,7 @@
           "in": 1.4,
           "out": 4.4,
           "uptime30m": 100,
-          "uptime1d": 99.5016611295681,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1919,7 +1894,7 @@
           "in": 1.4,
           "out": 4.4,
           "uptime30m": 100,
-          "uptime1d": 99.91749174917491,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -1961,18 +1936,6 @@
           "status": 0
         },
         {
-          "provider": "Baidu",
-          "quantization": "fp4",
-          "contextLength": 1048576,
-          "in": 2.25,
-          "out": 7.88,
-          "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
           "provider": "Alibaba",
           "quantization": "fp8",
           "contextLength": 1000000,
@@ -1988,24 +1951,24 @@
       "quantization": {
         "byPrecision": {
           "fp4": {
-            "providers": 10,
-            "medianIn": 0.59125,
-            "medianOut": 3.5500000000000003
+            "providers": 9,
+            "medianIn": 0.5625,
+            "medianOut": 2.7
           },
           "fp8": {
-            "providers": 15,
-            "medianIn": 1.12,
-            "medianOut": 3.52
+            "providers": 14,
+            "medianIn": 1.26,
+            "medianOut": 3.96
           },
           "unknown": {
-            "providers": 5,
+            "providers": 6,
             "medianIn": 1.4,
             "medianOut": 4.4
           }
         },
         "distinctPrecisions": 2,
         "mixed": true,
-        "unknownProviders": 5
+        "unknownProviders": 6
       }
     },
     "mistral-large-3": {
@@ -2058,8 +2021,8 @@
           "contextLength": 262144,
           "in": 0.3,
           "out": 1,
-          "uptime30m": 100,
-          "uptime1d": 97.42574257425743,
+          "uptime30m": 66.66666666666666,
+          "uptime1d": 94.0677966101695,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2070,11 +2033,11 @@
           "contextLength": 256000,
           "in": 0.35,
           "out": 1.5,
-          "uptime30m": 100,
-          "uptime1d": 95.45454545454545,
+          "uptime30m": 46.15384615384615,
+          "uptime1d": 89.88015978695073,
           "throughput30m": null,
           "latency30m": null,
-          "status": 0
+          "status": -5
         }
       ],
       "quantization": {
@@ -2105,7 +2068,7 @@
           "in": 0.224,
           "out": 0.88,
           "uptime30m": null,
-          "uptime1d": 100,
+          "uptime1d": 99.88738738738738,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2117,7 +2080,7 @@
           "in": 0.23,
           "out": 0.96,
           "uptime30m": 100,
-          "uptime1d": 97.16713881019831,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2128,8 +2091,8 @@
           "contextLength": 524288,
           "in": 0.28,
           "out": 1.1,
-          "uptime30m": 96.29629629629629,
-          "uptime1d": 99.77029096477796,
+          "uptime30m": 100,
+          "uptime1d": 94.57202505219206,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2141,7 +2104,7 @@
           "in": 0.3,
           "out": 1.2,
           "uptime30m": 100,
-          "uptime1d": 98.68095630667766,
+          "uptime1d": 99.67132292522597,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2153,7 +2116,7 @@
           "in": 0.3,
           "out": 1.2,
           "uptime30m": 100,
-          "uptime1d": 99.64463397299218,
+          "uptime1d": 99.63570127504553,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2165,19 +2128,7 @@
           "in": 0.45,
           "out": 1.8,
           "uptime30m": 100,
-          "uptime1d": 99.25,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "Featherless",
-          "quantization": "fp8",
-          "contextLength": 262144,
-          "in": 0.55,
-          "out": 2.2,
-          "uptime30m": null,
-          "uptime1d": 96.72131147540983,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2186,7 +2137,7 @@
       "quantization": {
         "byPrecision": {
           "fp8": {
-            "providers": 6,
+            "providers": 5,
             "medianIn": 0.3,
             "medianOut": 1.2
           },
@@ -2208,7 +2159,7 @@
           "provider": "Relace",
           "quantization": "fp4",
           "contextLength": 1048576,
-          "in": 0.0138,
+          "in": 0.0148,
           "out": 0.45,
           "uptime30m": 100,
           "uptime1d": 100,
@@ -2220,10 +2171,10 @@
           "provider": "Baidu",
           "quantization": "fp8",
           "contextLength": 1048576,
-          "in": 0.01456,
-          "out": 0.02912,
+          "in": 0.01568,
+          "out": 0.03136,
           "uptime30m": 100,
-          "uptime1d": 99.65277777777779,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2247,7 +2198,7 @@
           "in": 0.07,
           "out": 0.14,
           "uptime30m": 100,
-          "uptime1d": 99.30555555555556,
+          "uptime1d": 96.66666666666667,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2271,7 +2222,7 @@
           "in": 0.09,
           "out": 0.18,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.93055555555556,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2295,7 +2246,7 @@
           "in": 0.13,
           "out": 0.28,
           "uptime30m": 100,
-          "uptime1d": 99.51388888888889,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2307,7 +2258,7 @@
           "in": 0.135,
           "out": 0.27,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.86111111111111,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2319,7 +2270,19 @@
           "in": 0.138,
           "out": 0.275,
           "uptime30m": 100,
-          "uptime1d": 99.86111111111111,
+          "uptime1d": 100,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
+        {
+          "provider": "Featherless",
+          "quantization": "fp8",
+          "contextLength": 262144,
+          "in": 0.14,
+          "out": 0.28,
+          "uptime30m": 100,
+          "uptime1d": 93.81443298969072,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2331,7 +2294,7 @@
           "in": 0.14,
           "out": 0.28,
           "uptime30m": 100,
-          "uptime1d": 99.58333333333333,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2343,7 +2306,7 @@
           "in": 0.18,
           "out": 0.5,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.63963963963964,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2365,13 +2328,13 @@
         "byPrecision": {
           "fp4": {
             "providers": 1,
-            "medianIn": 0.0138,
+            "medianIn": 0.0148,
             "medianOut": 0.45
           },
           "fp8": {
-            "providers": 8,
-            "medianIn": 0.11,
-            "medianOut": 0.225
+            "providers": 9,
+            "medianIn": 0.13,
+            "medianOut": 0.27
           },
           "unknown": {
             "providers": 4,
@@ -2393,7 +2356,7 @@
           "contextLength": 163840,
           "in": 0.256,
           "out": 0.712,
-          "uptime30m": null,
+          "uptime30m": 100,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -2406,7 +2369,7 @@
           "in": 0.2574,
           "out": 1.0287,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.93055555555556,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2417,8 +2380,8 @@
           "contextLength": 163840,
           "in": 0.32,
           "out": 0.89,
-          "uptime30m": 96.66666666666667,
-          "uptime1d": 99.23558026407228,
+          "uptime30m": 100,
+          "uptime1d": 98.74476987447699,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2451,8 +2414,8 @@
           "contextLength": 262144,
           "in": 0.06,
           "out": 0.32,
-          "uptime30m": null,
-          "uptime1d": 0,
+          "uptime30m": 100,
+          "uptime1d": 66.66666666666666,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2464,19 +2427,7 @@
           "in": 0.075,
           "out": 0.4,
           "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "DekaLLM",
-          "quantization": "fp8",
-          "contextLength": 262144,
-          "in": 0.08,
-          "out": 0.45,
-          "uptime30m": null,
-          "uptime1d": 51.85185185185185,
+          "uptime1d": 99.9275887038378,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2488,7 +2439,7 @@
           "in": 0.1125,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 99.54853273137697,
+          "uptime1d": 97.61904761904762,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2500,15 +2451,10 @@
             "providers": 3,
             "medianIn": 0.075,
             "medianOut": 0.4
-          },
-          "fp8": {
-            "providers": 1,
-            "medianIn": 0.08,
-            "medianOut": 0.45
           }
         },
-        "distinctPrecisions": 2,
-        "mixed": true,
+        "distinctPrecisions": 1,
+        "mixed": false,
         "unknownProviders": 0
       }
     },
@@ -2522,7 +2468,7 @@
           "in": 0.03,
           "out": 0.15,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 98.32869080779945,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2546,22 +2492,10 @@
           "in": 0.03,
           "out": 0.17,
           "uptime30m": 100,
-          "uptime1d": 96.94444444444444,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
-        },
-        {
-          "provider": "DekaLLM",
-          "quantization": "bf16",
-          "contextLength": 131072,
-          "in": 0.03,
-          "out": 0.18,
-          "uptime30m": 20.689655172413794,
-          "uptime1d": 72.79411764705883,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": -5
         },
         {
           "provider": "AkashML",
@@ -2570,7 +2504,7 @@
           "in": 0.03,
           "out": 0.187,
           "uptime30m": 100,
-          "uptime1d": 99.79166666666667,
+          "uptime1d": 99.93055555555556,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2582,7 +2516,7 @@
           "in": 0.037,
           "out": 0.17,
           "uptime30m": 100,
-          "uptime1d": 77.56944444444444,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2617,8 +2551,8 @@
           "contextLength": 131072,
           "in": 0.085,
           "out": 0.375,
-          "uptime30m": 100,
-          "uptime1d": 99.25373134328358,
+          "uptime30m": null,
+          "uptime1d": 99.6415770609319,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2654,7 +2588,7 @@
           "in": 0.1,
           "out": 0.5,
           "uptime30m": 100,
-          "uptime1d": 99.21190893169877,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2678,19 +2612,7 @@
           "in": 0.14,
           "out": 0.95,
           "uptime30m": 100,
-          "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "Fireworks",
-          "quantization": "unknown",
-          "contextLength": 131072,
-          "in": 0.15,
-          "out": 0.6,
-          "uptime30m": null,
-          "uptime1d": 71.71717171717171,
+          "uptime1d": 99.40758293838863,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2702,7 +2624,7 @@
           "in": 0.15,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.66358284272498,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2714,7 +2636,7 @@
           "in": 0.15,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 99.56331877729258,
+          "uptime1d": 99.58734525447042,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2726,7 +2648,7 @@
           "in": 0.15,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.14728682170542,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2738,7 +2660,7 @@
           "in": 0.15,
           "out": 0.6,
           "uptime30m": null,
-          "uptime1d": 95.0354609929078,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2749,11 +2671,11 @@
           "contextLength": 131072,
           "in": 0.15,
           "out": 0.6,
-          "uptime30m": 100,
-          "uptime1d": 97.70833333333333,
+          "uptime30m": 96.66666666666667,
+          "uptime1d": 90.06849315068493,
           "throughput30m": null,
           "latency30m": null,
-          "status": 0
+          "status": -2
         },
         {
           "provider": "Groq",
@@ -2762,7 +2684,7 @@
           "in": 0.15,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 99.93055555555556,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2773,7 +2695,7 @@
           "contextLength": 131072,
           "in": 0.15,
           "out": 0.75,
-          "uptime30m": null,
+          "uptime30m": 100,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -2783,10 +2705,10 @@
           "provider": "PrimeIntellect",
           "quantization": "fp4",
           "contextLength": 131072,
-          "in": 0.325,
-          "out": 0.696,
-          "uptime30m": 92,
-          "uptime1d": 96.8944099378882,
+          "in": 0.323,
+          "out": 0.692,
+          "uptime30m": 100,
+          "uptime1d": 99.15014164305948,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2812,12 +2734,12 @@
             "medianOut": 0.5
           },
           "full": {
-            "providers": 4,
-            "medianIn": 0.0435,
-            "medianOut": 0.215
+            "providers": 3,
+            "medianIn": 0.05,
+            "medianOut": 0.25
           },
           "unknown": {
-            "providers": 8,
+            "providers": 7,
             "medianIn": 0.15,
             "medianOut": 0.6
           },
@@ -2829,7 +2751,7 @@
         },
         "distinctPrecisions": 3,
         "mixed": true,
-        "unknownProviders": 8
+        "unknownProviders": 7
       }
     },
     "qwen3-next-80b": {
@@ -2854,7 +2776,7 @@
           "in": 0.09,
           "out": 1.1,
           "uptime30m": 100,
-          "uptime1d": 99.83700081499592,
+          "uptime1d": 99.49348769898697,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2878,7 +2800,7 @@
           "in": 0.135,
           "out": 1.65,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.78323699421965,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -2977,7 +2899,7 @@
           "in": 0.36,
           "out": 0.4,
           "uptime30m": 100,
-          "uptime1d": 99.21372408863473,
+          "uptime1d": 99.32330827067669,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3006,7 +2928,7 @@
           "in": 0.1,
           "out": 0.32,
           "uptime30m": 100,
-          "uptime1d": 98.22443181818183,
+          "uptime1d": 96.85534591194968,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3018,7 +2940,7 @@
           "in": 0.2,
           "out": 0.52,
           "uptime30m": 100,
-          "uptime1d": 99.16608756080612,
+          "uptime1d": 99.70652971386647,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3030,7 +2952,7 @@
           "in": 0.22,
           "out": 0.5,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.93055555555556,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3041,8 +2963,8 @@
           "contextLength": 24000,
           "in": 0.293,
           "out": 2.253,
-          "uptime30m": 100,
-          "uptime1d": 99.63369963369964,
+          "uptime30m": 96.66666666666667,
+          "uptime1d": 99.65277777777779,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3066,7 +2988,7 @@
           "in": 0.71,
           "out": 0.71,
           "uptime30m": 100,
-          "uptime1d": 97.60869565217392,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3117,7 +3039,7 @@
           "in": 0.1,
           "out": 0.34,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.93055555555556,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3129,7 +3051,7 @@
           "in": 0.1,
           "out": 0.34,
           "uptime30m": 100,
-          "uptime1d": 92.36111111111111,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3141,7 +3063,7 @@
           "in": 0.12,
           "out": 0.36,
           "uptime30m": 100,
-          "uptime1d": 99.93055555555556,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3152,8 +3074,20 @@
           "contextLength": 131072,
           "in": 0.12,
           "out": 0.37,
-          "uptime30m": 96.66666666666667,
-          "uptime1d": 99.27325581395348,
+          "uptime30m": 100,
+          "uptime1d": 100,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
+        {
+          "provider": "PrimeIntellect",
+          "quantization": "fp8",
+          "contextLength": 262144,
+          "in": 0.121,
+          "out": 0.203,
+          "uptime30m": 90,
+          "uptime1d": 99.09470752089136,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3176,11 +3110,11 @@
           "contextLength": 262144,
           "in": 0.135,
           "out": 0.51,
-          "uptime30m": 93.33333333333333,
-          "uptime1d": 95.13888888888889,
+          "uptime30m": 100,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
-          "status": -2
+          "status": 0
         },
         {
           "provider": "Crusoe",
@@ -3189,7 +3123,7 @@
           "in": 0.14,
           "out": 0.4,
           "uptime30m": 100,
-          "uptime1d": 99.86111111111111,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3202,18 +3136,6 @@
           "out": 0.4,
           "uptime30m": 100,
           "uptime1d": 100,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "Novita",
-          "quantization": "bf16",
-          "contextLength": 262144,
-          "in": 0.14,
-          "out": 0.4,
-          "uptime30m": 100,
-          "uptime1d": 99.86091794158554,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3243,25 +3165,13 @@
           "status": 0
         },
         {
-          "provider": "PrimeIntellect",
-          "quantization": "fp8",
-          "contextLength": 262144,
-          "in": 0.2,
-          "out": 0.335,
-          "uptime30m": 100,
-          "uptime1d": 99.75747776879548,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
           "provider": "DeepInfra",
           "quantization": "fp8",
           "contextLength": 262144,
           "in": 0.2,
           "out": 0.4,
           "uptime30m": 100,
-          "uptime1d": 99.92977528089888,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3273,7 +3183,7 @@
           "in": 0.3,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 99.92952783650459,
+          "uptime1d": 98.89830508474576,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3285,7 +3195,7 @@
           "in": 0.34,
           "out": 0.1,
           "uptime30m": 100,
-          "uptime1d": 99.26650366748166,
+          "uptime1d": 99.40520446096654,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3296,11 +3206,11 @@
           "contextLength": 131072,
           "in": 0.38,
           "out": 1.15,
-          "uptime30m": 100,
-          "uptime1d": 97.77195281782438,
+          "uptime30m": 73.68421052631578,
+          "uptime1d": 94.15204678362574,
           "throughput30m": null,
           "latency30m": null,
-          "status": 0
+          "status": -5
         },
         {
           "provider": "ModelRun",
@@ -3321,7 +3231,7 @@
           "in": 0.75,
           "out": 1,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 91.70506912442397,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3339,14 +3249,14 @@
             "medianIn": 0.1225,
             "medianOut": 0.365
           },
-          "full": {
-            "providers": 2,
-            "medianIn": 0.14,
-            "medianOut": 0.4
-          },
           "fp8": {
             "providers": 6,
-            "medianIn": 0.2,
+            "medianIn": 0.18,
+            "medianOut": 0.4
+          },
+          "full": {
+            "providers": 1,
+            "medianIn": 0.14,
             "medianOut": 0.4
           }
         },
@@ -3360,7 +3270,7 @@
       "providers": [
         {
           "provider": "Darkbloom",
-          "quantization": "fp8",
+          "quantization": "fp4",
           "contextLength": 131072,
           "in": 0.017,
           "out": 0.085,
@@ -3377,7 +3287,7 @@
           "in": 0.018,
           "out": 0.09,
           "uptime30m": 100,
-          "uptime1d": 99.79166666666667,
+          "uptime1d": 99.93041057759221,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3389,7 +3299,7 @@
           "in": 0.024,
           "out": 0.112,
           "uptime30m": null,
-          "uptime1d": 0,
+          "uptime1d": 85.29411764705883,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3401,7 +3311,7 @@
           "in": 0.03,
           "out": 0.13,
           "uptime30m": 100,
-          "uptime1d": 97.01388888888889,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3412,8 +3322,8 @@
           "contextLength": 131072,
           "in": 0.03,
           "out": 0.14,
-          "uptime30m": 100,
-          "uptime1d": 99.45750452079565,
+          "uptime30m": 95.83333333333334,
+          "uptime1d": 99.56896551724138,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3425,7 +3335,7 @@
           "in": 0.03,
           "out": 0.15,
           "uptime30m": 100,
-          "uptime1d": 99.90310077519379,
+          "uptime1d": 99.61880559085134,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3437,7 +3347,7 @@
           "in": 0.04,
           "out": 0.18,
           "uptime30m": 100,
-          "uptime1d": 95.58011049723757,
+          "uptime1d": 93.37349397590361,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3461,7 +3371,7 @@
           "in": 0.07,
           "out": 0.15,
           "uptime30m": 100,
-          "uptime1d": 99.03691813804173,
+          "uptime1d": 99.93041057759221,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3473,7 +3383,7 @@
           "in": 0.075,
           "out": 0.3,
           "uptime30m": 100,
-          "uptime1d": 99.51388888888889,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3482,10 +3392,10 @@
           "provider": "PrimeIntellect",
           "quantization": "fp4",
           "contextLength": 131072,
-          "in": 0.197,
-          "out": 0.295,
-          "uptime30m": 92.3076923076923,
-          "uptime1d": 96.09704641350211,
+          "in": 0.195,
+          "out": 0.293,
+          "uptime30m": 100,
+          "uptime1d": 99.8220640569395,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3493,20 +3403,20 @@
       ],
       "quantization": {
         "byPrecision": {
-          "fp8": {
-            "providers": 2,
-            "medianIn": 0.0285,
-            "medianOut": 0.1325
-          },
           "fp4": {
-            "providers": 4,
+            "providers": 5,
             "medianIn": 0.03,
-            "medianOut": 0.14
+            "medianOut": 0.13
           },
           "full": {
             "providers": 2,
             "medianIn": 0.027,
             "medianOut": 0.126
+          },
+          "fp8": {
+            "providers": 1,
+            "medianIn": 0.04,
+            "medianOut": 0.18
           },
           "unknown": {
             "providers": 3,
@@ -3528,7 +3438,7 @@
           "contextLength": 65536,
           "in": 2,
           "out": 6,
-          "uptime30m": 100,
+          "uptime30m": null,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -3540,7 +3450,7 @@
           "contextLength": 65536,
           "in": 2.2,
           "out": 6.6,
-          "uptime30m": 100,
+          "uptime30m": null,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -3569,7 +3479,7 @@
           "contextLength": 327680,
           "in": 0.08,
           "out": 0.24,
-          "uptime30m": null,
+          "uptime30m": 100,
           "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
@@ -3582,7 +3492,7 @@
           "in": 0.1,
           "out": 0.3,
           "uptime30m": 100,
-          "uptime1d": 99.929676511955,
+          "uptime1d": 99.85559566787003,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3594,7 +3504,7 @@
           "in": 0.15,
           "out": 0.45,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.92957746478874,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3623,7 +3533,7 @@
           "in": 0.064,
           "out": 0.224,
           "uptime30m": null,
-          "uptime1d": 96.55172413793103,
+          "uptime1d": 80,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3635,7 +3545,7 @@
           "in": 0.08,
           "out": 0.28,
           "uptime30m": 100,
-          "uptime1d": 99.36842105263159,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3647,7 +3557,7 @@
           "in": 0.12,
           "out": 0.42,
           "uptime30m": 100,
-          "uptime1d": 99.71969166082691,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3659,7 +3569,7 @@
           "in": 0.14,
           "out": 0.4,
           "uptime30m": 100,
-          "uptime1d": 97.80521262002743,
+          "uptime1d": 99.43319838056681,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3671,7 +3581,7 @@
           "in": 0.14,
           "out": 0.57,
           "uptime30m": 100,
-          "uptime1d": 98.22161422708618,
+          "uptime1d": 99.80934223069589,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3741,7 +3651,7 @@
           "in": 0.08,
           "out": 0.16,
           "uptime30m": 100,
-          "uptime1d": 99.93045897079277,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3752,8 +3662,8 @@
           "contextLength": 131072,
           "in": 0.08,
           "out": 0.35,
-          "uptime30m": 95.65217391304348,
-          "uptime1d": 98.92550143266476,
+          "uptime30m": 100,
+          "uptime1d": 99.09596662030597,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3765,7 +3675,7 @@
           "in": 0.08,
           "out": 0.45,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.79166666666667,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3777,7 +3687,7 @@
           "in": 0.1,
           "out": 0.3,
           "uptime30m": 100,
-          "uptime1d": 99.28622412562456,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3788,8 +3698,8 @@
           "contextLength": 131072,
           "in": 0.12,
           "out": 0.24,
-          "uptime30m": 96.15384615384616,
-          "uptime1d": 99.67558799675588,
+          "uptime30m": 100,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3818,7 +3728,7 @@
           "in": 0.15,
           "out": 0.6,
           "uptime30m": 100,
-          "uptime1d": 97.59615384615384,
+          "uptime1d": 99.17355371900827,
           "throughput30m": null,
           "latency30m": null,
           "status": -2
@@ -3853,13 +3763,25 @@
           "status": 0
         },
         {
+          "provider": "Venice",
+          "quantization": "fp8",
+          "contextLength": 256000,
+          "in": 0.075,
+          "out": 0.2,
+          "uptime30m": 100,
+          "uptime1d": 100,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
+        {
           "provider": "DeepInfra",
           "quantization": "fp8",
           "contextLength": 128000,
           "in": 0.075,
           "out": 0.2,
           "uptime30m": 100,
-          "uptime1d": 99.21985815602838,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3871,19 +3793,7 @@
           "in": 0.09,
           "out": 0.3,
           "uptime30m": 100,
-          "uptime1d": 97.9009235936188,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "Venice",
-          "quantization": "fp8",
-          "contextLength": 256000,
-          "in": 0.09375,
-          "out": 0.25,
-          "uptime30m": 100,
-          "uptime1d": 98.83636363636363,
+          "uptime1d": 98.3883964544722,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3895,7 +3805,7 @@
           "in": 0.1125,
           "out": 0.3,
           "uptime30m": 100,
-          "uptime1d": 99.86101459346769,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -3905,8 +3815,8 @@
         "byPrecision": {
           "fp8": {
             "providers": 4,
-            "medianIn": 0.084375,
-            "medianOut": 0.225
+            "medianIn": 0.075,
+            "medianOut": 0.2
           },
           "full": {
             "providers": 1,
@@ -3982,7 +3892,7 @@
           "in": 0.18,
           "out": 0.75,
           "uptime30m": 100,
-          "uptime1d": 99.00908340214698,
+          "uptime1d": 99.16201117318437,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4011,7 +3921,7 @@
           "in": 0.056,
           "out": 0.112,
           "uptime30m": null,
-          "uptime1d": 100,
+          "uptime1d": null,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4052,7 +3962,7 @@
           "in": 0.04,
           "out": 0.12,
           "uptime30m": null,
-          "uptime1d": 0,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4063,8 +3973,8 @@
           "contextLength": 131072,
           "in": 0.05,
           "out": 0.15,
-          "uptime30m": 100,
-          "uptime1d": 99.92841803865426,
+          "uptime30m": 93.33333333333333,
+          "uptime1d": 99.51388888888889,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4076,7 +3986,7 @@
           "in": 0.075,
           "out": 0.225,
           "uptime30m": 100,
-          "uptime1d": 99.40677966101696,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4117,24 +4027,12 @@
       "providers": [
         {
           "provider": "Io Net",
-          "quantization": "fp16",
-          "contextLength": 128000,
+          "quantization": "fp8",
+          "contextLength": 131072,
           "in": 0.01656,
           "out": 0.0216,
           "uptime30m": 100,
           "uptime1d": 99.86111111111111,
-          "throughput30m": null,
-          "latency30m": null,
-          "status": 0
-        },
-        {
-          "provider": "DekaLLM",
-          "quantization": "fp8",
-          "contextLength": 131072,
-          "in": 0.018,
-          "out": 0.03,
-          "uptime30m": 93.33333333333333,
-          "uptime1d": 98.78397711015737,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4145,8 +4043,8 @@
           "contextLength": 131072,
           "in": 0.0232,
           "out": 0.024,
-          "uptime30m": null,
-          "uptime1d": 98.11320754716981,
+          "uptime30m": 100,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4164,13 +4062,25 @@
           "status": 0
         },
         {
+          "provider": "NextBit",
+          "quantization": "int4",
+          "contextLength": 131072,
+          "in": 0.03,
+          "out": 0.03,
+          "uptime30m": 100,
+          "uptime1d": 99.93055555555556,
+          "throughput30m": null,
+          "latency30m": null,
+          "status": 0
+        },
+        {
           "provider": "Parasail",
           "quantization": "fp8",
           "contextLength": 131072,
           "in": 0.03,
           "out": 0.03,
-          "uptime30m": null,
-          "uptime1d": 82.38341968911918,
+          "uptime30m": 100,
+          "uptime1d": 79.6008869179601,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4190,14 +4100,14 @@
       ],
       "quantization": {
         "byPrecision": {
-          "full": {
-            "providers": 1,
-            "medianIn": 0.01656,
-            "medianOut": 0.0216
-          },
           "fp8": {
             "providers": 4,
             "medianIn": 0.026099999999999998,
+            "medianOut": 0.027
+          },
+          "fp4": {
+            "providers": 1,
+            "medianIn": 0.03,
             "medianOut": 0.03
           },
           "unknown": {
@@ -4257,7 +4167,7 @@
           "in": 0.22,
           "out": 0.22,
           "uptime30m": 100,
-          "uptime1d": 97.01388888888889,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4295,8 +4205,8 @@
           "contextLength": 131072,
           "in": 0.05,
           "out": 0.33,
-          "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime30m": 93.33333333333333,
+          "uptime1d": 98.52424455375967,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4325,7 +4235,7 @@
           "in": 0.04,
           "out": 0.05,
           "uptime30m": 100,
-          "uptime1d": 99.7411561691113,
+          "uptime1d": 98.9121338912134,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4337,7 +4247,7 @@
           "in": 0.04,
           "out": 0.08,
           "uptime30m": null,
-          "uptime1d": null,
+          "uptime1d": 100,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4349,7 +4259,7 @@
           "in": 0.05,
           "out": 0.1,
           "uptime30m": 100,
-          "uptime1d": 100,
+          "uptime1d": 99.63833634719711,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4361,7 +4271,7 @@
           "in": 0.075,
           "out": 0.15,
           "uptime30m": 100,
-          "uptime1d": 95.94594594594594,
+          "uptime1d": 99.45945945945947,
           "throughput30m": null,
           "latency30m": null,
           "status": 0
@@ -4394,9 +4304,9 @@
         "text"
       ],
       "pricing": {
-        "in": 0.62,
-        "out": 2.42,
-        "cacheRead": 0.14
+        "in": 0.007,
+        "out": 6.8,
+        "cacheRead": 0.006
       },
       "created": 1781631930
     },
@@ -4432,8 +4342,8 @@
         "text"
       ],
       "pricing": {
-        "in": 0.9,
-        "out": 1.5,
+        "in": 0.89,
+        "out": 1.5069,
         "cacheRead": 0.2
       },
       "created": 1777000679
@@ -4563,9 +4473,9 @@
         "text"
       ],
       "pricing": {
-        "in": 0.09,
-        "out": 0.36,
-        "cacheRead": null
+        "in": 0.05,
+        "out": 0.25,
+        "cacheRead": 0.05
       },
       "created": 1754414231
     },
@@ -4769,8 +4679,8 @@
       ],
       "pricing": {
         "in": 0.08,
-        "out": 0.45,
-        "cacheRead": 0.04
+        "out": 0.16,
+        "cacheRead": null
       },
       "created": 1741756359
     },
@@ -4822,9 +4732,9 @@
         "text"
       ],
       "pricing": {
-        "in": 0.71,
-        "out": 0.71,
-        "cacheRead": 0.71
+        "in": 0.59,
+        "out": 0.79,
+        "cacheRead": 0.295
       },
       "created": 1733506137
     },
@@ -4930,9 +4840,9 @@
         "text"
       ],
       "pricing": {
-        "in": 0.02,
-        "out": 0.04,
-        "cacheRead": null
+        "in": 0.05,
+        "out": 0.08,
+        "cacheRead": 0.025
       },
       "created": 1721692800
     },

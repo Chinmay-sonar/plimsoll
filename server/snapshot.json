@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-22",
+  "asOf": "2026-11-29",
   "source": "LiteLLM model_prices_and_context_window.json — offline fallback subset",
   "note": "Served only when the live feed is unreachable. Refreshed weekly by .github/workflows/refresh-data.yml.",
   "prices": {
