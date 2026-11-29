@@ -11,9 +11,9 @@ Set CHROME to override the browser binary.
 """
 import os
 import re
+import sys
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -21,7 +21,10 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs" / "from-free-weights-to-reliable-tokens.md"
+# Any markdown file may be passed; the paper is the default.
+COMPACT = "--compact" in sys.argv
+_arg = next((a for a in sys.argv[1:] if not a.startswith("-")), None)
+SRC = (ROOT / _arg).resolve() if _arg else ROOT / "docs" / "from-free-weights-to-reliable-tokens.md"
 OUT = SRC.with_suffix(".pdf")
 
 AUTHOR = "Hariprasad Sudharshan"
@@ -39,6 +42,22 @@ CHROME_CANDIDATES = [
     "chromium-browser",
 ]
 
+COMPACT_CSS = """
+/* Short-document mode: the paper's typography is set for 33 pages and wastes most of
+   a side on a two-page handout. Same family, tighter frame. */
+@page { margin: 15mm 16mm 15mm 16mm; }
+body { font-size: 10pt; line-height: 1.38; }
+h1 { font-size: 20pt; margin: 0 0 2mm; }
+h1 + h3 { font-size: 11.5pt; margin: 0 8mm 3mm; }
+h1 + h3 + p { font-size: 9.5pt; margin-bottom: 2mm; }
+h2 { font-size: 12.5pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 2mm; }
+table { font-size: 9pt; margin: 2mm 0 3mm; }
+th, td { padding: 1mm 1.4mm; }
+hr { margin: 3mm 0; }
+ul, ol { margin: 0 0 2mm; }
+"""
+
 CSS = """
 @page {
   size: A4;
@@ -50,7 +69,7 @@ CSS = """
     color: #555;
   }
   @top-right {
-    content: "From Free Weights to Reliable Tokens";
+    content: var(--running-title);
     font-family: Georgia, 'Times New Roman', serif;
     font-style: italic;
     font-size: 8.5pt;
@@ -219,7 +238,7 @@ def build_html(md_text):
         f"<title>{title}</title>"
         f'<meta name="author" content="{AUTHOR}">'
         f'<meta name="keywords" content="{KEYWORDS}">'
-        f"<style>{CSS}</style></head><body>{body}</body></html>"
+        f"<style>:root{{--running-title:\"{title}\";}}{CSS}{COMPACT_CSS if COMPACT else ''}</style></head><body>{body}</body></html>"
     )
     return title, html
 

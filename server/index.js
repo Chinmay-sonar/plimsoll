@@ -131,6 +131,15 @@ app.get('/paper.pdf', (_req, res) => {
   res.sendFile(join(__dirname, '..', 'docs', 'from-free-weights-to-reliable-tokens.pdf'))
 })
 
+// The two-page version, for the person approving the budget rather than building it.
+// Sent to subscribers, and served openly: a document that gets forwarded internally
+// is worth more than one held back to collect an address.
+app.get('/whitepaper.pdf', (_req, res) => {
+  res.type('application/pdf')
+  res.setHeader('Content-Disposition', 'inline; filename="tokencalci-whitepaper.pdf"')
+  res.sendFile(join(__dirname, '..', 'docs', 'whitepaper.pdf'))
+})
+
 // The canvas is the paper's decomposition in a form usable without the paper.
 // Served as a document so it can be linked, printed and copied.
 app.get('/canvas.md', (_req, res) => {
