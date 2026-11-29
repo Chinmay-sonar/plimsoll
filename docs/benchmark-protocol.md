@@ -43,6 +43,52 @@ the operator-visible control is how many requests are in flight. That is also th
 quantity the cost model derives from arrival rate, which makes the measurement
 usable without a translation step.
 
+## What a practitioner text says we are still getting wrong
+
+The harness was written before reading *Inference Engineering* (Kiely, Baseten Books, 2026), reference [18] in the paper. Several of its
+benchmarking instructions are not satisfied by the current sweep, and they are listed
+here rather than quietly fixed, because the harness has not yet been run and this is
+the cheapest moment to decide which of them to adopt.
+
+**Repeat each cell.** "When in doubt, run a benchmark multiple times and average the
+results" (p. 114). The sweep currently takes one pass per operating point, so a
+thermal excursion or a noisy neighbour on a rented box is indistinguishable from a
+result.
+
+**The prompt contents matter, not only their length.** Request contents affect "cache
+hit rate and draft token acceptance" (p. 113). A sweep that reuses one prompt is
+measuring a near-total prefix-cache hit; one that uses random tokens measures a near-
+total miss. Neither is production, and the current harness does not say which it is
+doing. This is the most consequential omission, because prefix caching is precisely
+where §5.1 of the paper has just been shown to be too generous.
+
+**Arrival pattern is a variable.** "Jitter traffic to mimic real usage" (p. 113).
+Fixed closed-loop concurrency is a different workload from Poisson arrivals at the
+same mean, and it hides queueing entirely.
+
+**Sampling parameters belong in the record.** Temperature and reasoning effort should
+be "set to their anticipated production values" (p. 113); reasoning effort changes the
+distribution of output length, not just its mean.
+
+**Long context is its own regime.** "Send very large input sequences to test your
+inference service against long context requests" (p. 141), past 32K, 64K and 128K. The
+default sweep tops out far below that, so it never reaches the regime where attention
+dominates VRAM.
+
+**Pin the whole dependency tree, not just the engine.** CUDA, cuDNN, driver, torch and
+system packages (p. 181–182) — and note that a cached TensorRT-LLM engine only runs on
+"exactly the GPU type, CUDA version, and software dependencies as the environment that
+the engine was built in" (p. 190). The harness records driver and engine version only.
+
+**Change one thing at a time.** "Only change one variable at a time to ensure that you
+are getting clear results" (p. 114). A tensor-parallelism × concurrency grid varies
+two, which is defensible for mapping a surface but weakens attribution; a fixed
+concurrency baseline along the parallelism axis would be cleaner.
+
+Two of these are cheap and will be adopted before the first paid run: repeating each
+cell, and declaring the prompt-contents regime explicitly. The rest are recorded as
+known limitations of whatever the first sweep produces.
+
 ## What is recorded
 
 A throughput number without its configuration is close to meaningless, which is the

@@ -94,7 +94,7 @@ Several hundred gigabytes of floating-point parameters under a permissive licenc
 **Layer 2 — Precision.** *Quantisation, calibration, conversion.*
 Converting fp16 weights to fp8 or fp4 so they read faster and occupy less memory; calibrating against real data so the reduced numeric range preserves behaviour; converting into the format the serving engine expects.
 *Why it resists:* the throughput gain is a configuration flag; preserving model quality is the skill. Precision also moves a model across the memory boundary that determines how many GPUs are required at all.
-**Evidence:** fp8 approximately 2.0×, fp4 approximately 3.0× throughput on identical hardware [2]. Precision changes required fleet size for **18 of 55** catalogue models relative to evaluating everything at fp16 (§8).
+**Evidence, and a dispute.** fp8 approximately 2.0×, fp4 approximately 3.0× throughput on identical hardware [2] — these are the ratios this tool fits, and they come from one published run. A practitioner text puts the realised gain far lower: halving precision doubles the arithmetic available in theory, but "working with quantized data does introduce overhead, so it's not linearly twice as fast to go from 16 to 8 bits. In practice, quantization down a single level of precision generally offers 30 to 50 percent better performance for LLMs" [18, p. 120], with a further deduction for the block scale factors microscaling formats must store [18, p. 124]. If that is right, this tool overstates the fp8 gain by roughly a third and the fp4 gain by more. The two sources are not reconciled here, and §6's unrun experiment would settle it; both figures are reported so a reader can see the spread rather than inherit one of them. Precision changes required fleet size for **18 of 55** catalogue models relative to evaluating everything at fp16 (§8).
 **Rented:** providers select and validate a precision per model. **Owned:** you select, you calibrate, and you own the quality regression.
 
 **Layer 3 — KV cache.** *The memory that determines concurrency.*
@@ -119,7 +119,7 @@ Attention implementations that never materialise the full matrix, fused matrix m
 
 **Layer 6 — Parallelism.** *The counterintuitive layer.*
 Tensor parallelism to divide a model across GPUs, pipeline parallelism across stages, expert parallelism for mixture-of-experts architectures, and the collective communication that reassembles them on every layer.
-*Why it resists:* adding GPUs does not add throughput. A model is divided across devices to make it *fit*, not to make it *fast*. Serving more tokens requires deploying an additional full replica. See §6, where this claim is examined and found to be a modelling assumption rather than a measurement.
+*Why it resists:* the *minimum* GPU count is a memory-fit calculation, and above that minimum the decision is a performance one this tool does not model. Dividing a model across devices does make per-user decode faster — tensor parallelism shares the cost of reading weights across GPUs, and decode is bandwidth-bound — but aggregate tokens per second scale sub-linearly with it, and serving materially more traffic still means another full replica. See §6, where the claim is examined, found to be a modelling assumption rather than a measurement, and narrowed against [18].
 **Rented:** the provider amortises the parallelism cost across all customers. **Owned:** you bear it alone.
 
 **Layer 7 — Fleet.** *Replicas, autoscaling, routing.*
@@ -243,6 +243,8 @@ At 200,000 requests per day of 2,000 input and 500 output tokens, business-hours
 
 **Bare compute** is the GPU line alone at full utilisation, with no personnel, overhead or idle time. **Loaded** is the amount actually payable.
 
+*A caveat on the int4 rows.* Two models above are priced at the integer precision their providers most commonly serve. That is what the feed observes, but it is not a recommendation: integer formats "are not suitable for quality-sensitive workloads due to their lack of dynamic range" [18, p. 124], and the production standard for quantisation is "zero perceptible quality loss" measured against the original precision [18, p. 128]. This tool prices throughput and memory; it does not price the quality a precision costs, and a reader choosing a serving precision from this table alone would be using it for something it does not measure.
+
 ![For each of five models, two points on a scale of multiples of the API price: bare compute, below 1.0 in every case, and fully loaded cost, above 1.0 in every case.](figures/figure-bare-vs-loaded.svg)
 
 **Figure 4: The silicon is cheap; the gap is operational.** Bare compute and fully loaded self-host cost for the five models in the table above, as multiples of the neocloud API price. Every bare-compute point lies left of parity and every loaded point lies right of it. The distance between the two is not hardware: it is capacity provisioned for peak and idle off-peak (layer 7), and demand a single tenant cannot pool (layer 9). Generated from the table above by `scripts/make-paper-charts.mjs`.
@@ -276,7 +278,7 @@ The table above answers one workload. Reporting a single break-even from a singl
 
 *Prefill is cheap; decode is not.* Prefill processes a prompt in parallel and is compute-bound; decode emits one token at a time and is bandwidth-bound. The "work per billable token" column is the decode-equivalent load a fleet actually carries. A RAG request that is 94% prompt costs a fraction of a reasoning request of the same token count that is 73% generation.
 
-*Prefix reuse is available to both sides.* An agent resending a system prompt and conversation history every turn is not re-prefilling it if the serving stack keeps the prefix — a flag in vLLM or SGLang, and a self-hoster's hit rate is not diluted across tenants the way a provider's is. Earlier drafts credited caching only to the API side, which was a one-sided ledger.
+*Prefix reuse is available to both sides, but probably not equally.* An agent resending a system prompt and conversation history every turn is not re-prefilling it if the serving stack keeps the prefix — a flag in vLLM or SGLang. Earlier drafts credited caching only to the API side, which was a one-sided ledger; this draft corrected that, and the correction now looks to have overshot. Hit rate is not a property of the workload alone. It depends on the KV allocation surviving eviction pressure, on routing a returning conversation back to the replica that holds its prefix — "your routing logic needs to be updated to account for that" [18, p. 140] — and on caches not being lost "when nodes cycle or are spun down during autoscaling" [18, p. 141]. A fleet with many replicas, cache-aware routing and a global cache holds a prefix better than two replicas that scale to zero overnight. The model applies one reuse figure to both sides, which is simple and is very likely generous to the self-hoster; no source quantifies the gap.
 
 *Concurrency, not context length, drives KV.* Long-context workloads look alarming and are not, at fixed volume: 500 million tokens per day delivered in 12,600-token agentic requests is roughly 23 requests in flight, where the same volume in 1,400-token chat turns is 138. Reasoning is the expensive shape precisely because it is decode-dominated **and** holds 351 slow generations open simultaneously.
 
@@ -347,6 +349,12 @@ The most counterintuitive layer, and the paper's least well-evidenced claim.
 *Published vLLM benchmarks, 256 concurrent requests, 512 input / 512 output [2].*
 
 Eight GPUs do not deliver eight times the tokens. Tensor-parallel decode pays collective communication on every layer, and that cost offsets the bandwidth added.
+
+**A correction, and a narrowing.** Earlier versions of this paper summarised the layer as "divided to make it *fit*, not to make it *fast*." That framing is wrong, and an inference-engineering text published since states the mechanism plainly: tensor parallelism "works by splitting apart each layer of the model … For each layer, the expense of reading from weights memory and executing matrix multiplication is shared across the GPUs" (p. 144), so "increasing Tensor Parallelism improves TPS on a per-user basis" (p. 145) [18]. Decode is bandwidth-bound; dividing the weight read across cards aggregates bandwidth, and the forward pass genuinely gets faster.
+
+What survives is narrower, and depends on a distinction this paper already draws in §3. The same source routes *aggregate* throughput gains to a different mechanism — "Tensor Parallelism is generally best for low-latency model inference within a single node, while Expert Parallelism improves throughput for MoE LLMs" (p. 143) — and its per-user TPS is a latency metric in its own vocabulary, which distinguishes *perceived* from *total* tokens per second (p. 35). So the claim that aggregate tokens per second do not scale with tensor-parallel degree is not refuted by that passage. The claim that parallelism exists only to make a model fit is.
+
+Two consequences for this tool, both against it. The same source notes that beyond the minimum "you want to use more than the minimum number of GPUs required to enable larger KV caches and unlock better per-user latency" (p. 143), and that KV cache "often takes up 80 percent or more of the remaining VRAM after weights" (p. 142). More GPUs therefore buy KV headroom, which buys concurrency, which buys aggregate throughput — a second-order channel this model has no term for and which makes it understated at high tensor-parallel degree. And under disaggregation a single deployment runs two different degrees at once, "the compute-bound prefill engine requires a lower TP than the memory-bound decode engine" (p. 149), which a single global throughput figure cannot represent at all.
 
 **The weaknesses in this evidence, stated directly.**
 
@@ -493,7 +501,7 @@ Two observations follow, and both extend the paper's argument rather than qualif
 
 **Concerning the memory model, which is new and therefore least tested.** KV is now computed rather than assumed, but the architecture parameters behind it are `published` for 17 of 55 models and estimated for the rest — and they now drive fleet size directly, so an error there is no longer cosmetic. Workspace, collective buffers and fragmentation remain assumed fractions. Concurrency is derived from arrival rate and an assumed 30 tokens/second per-stream decode rate. Earlier drafts claimed this was partially self-cancelling; **that claim is withdrawn** — concurrency is strictly proportional to 1/P, and halving the assumed rate moves cost by roughly 22% and replica VRAM by a third. It is a load-bearing assumption, not a robust one.
 
-**Concerning what is still not modelled.** **Prefill/decode disaggregation** — separately sized pools with independent parallelism, connected by KV transfer — is now standard in vLLM, SGLang and TensorRT-LLM. This tool models the *phase asymmetry* (prefill is cheaper per token, applied as a single assumed scalar) but not the *architecture*, and disaggregation changes the achievable frontier rather than merely the accounting. **Goodput** — tokens delivered within a latency objective — is the measure a modern scheduler optimises; this tool measures throughput and has no time-to-first-token or inter-token-latency term at all, so it cannot distinguish a fleet that meets its objectives from one that misses them at the same token rate. Expert and attention-data parallelism are not represented. Speculative decoding is described in layer 5 and appears in no equation.
+**Concerning what is still not modelled.** **Prefill/decode disaggregation** — separately sized pools with independent parallelism, connected by KV transfer — is now standard in vLLM, SGLang and TensorRT-LLM. This tool models the *phase asymmetry* (prefill is cheaper per token, applied as a single assumed scalar) but not the *architecture*, and disaggregation changes the achievable frontier rather than merely the accounting. The omission now has a stated bound rather than being open-ended: a practitioner text advises reaching for disaggregation "only when" traffic reaches roughly a hundred million to a billion tokens a day, the model is at least a hundred billion parameters, and the traffic is prefill-heavy, and warns that below those thresholds "you're likely wasting money on extra hardware for minimal performance gains" [18, p. 149]. Within that regime this model is silent about a technique that would change the answer; outside it, omitting the technique is the right call. No source quantifies the gain. **Goodput** — tokens delivered within a latency objective — is the measure a modern scheduler optimises; this tool measures throughput and has no time-to-first-token or inter-token-latency term at all, so it cannot distinguish a fleet that meets its objectives from one that misses them at the same token rate. Expert and attention-data parallelism are not represented. Speculative decoding is described in layer 5 and appears in no equation.
 
 **Concerning the workload shapes.** The six shapes in §5.1 are illustrative defaults chosen to span the space, not measurements of any organisation's traffic. They are the right *axis* — the 3.5× spread across them is the finding — but the specific coordinates are assumptions.
 
@@ -600,11 +608,49 @@ It does not claim to have measured any of the above. It claims something narrowe
 
 If the pattern holds, this decomposition is an early and incomplete map of a stack that does not yet have a settled name. If it does not hold, the layers remain what they already are — a way of pricing a decision that is currently made on intuition. Either way the useful move is the same one this paper has tried to make throughout: **name the work, price it, and say plainly which parts are measured and which are not.**
 
-### 12.6 A note on concurrent work
+### 12.6 Related work
 
-While preparing this paper the author became aware of *Peak Inference: Infra Economics of AI Inference* (Thiyagarajan and Ambati), a book covering adjacent ground — memory bandwidth as the binding constraint, batch size as an economic lever, context length and KV cache cost, tensor-parallelism economics, and hosted-versus-self-hosted comparison.
+Two books cover adjacent ground. One has been read and is engaged with; the other has
+not, and is only noted. The difference is deliberate, because characterising a book
+one has not read is the failure the rest of this paper tries to avoid.
 
-**The author has not read it, and this is not a related-work section.** Characterising a book's arguments from its table of contents would be exactly the failure the rest of this paper tries to avoid. The work here was developed independently and before the author knew of it. The note exists so that a reader who knows the book is not left wondering whether the author does.
+**Read, and it corrected this paper.** *Inference Engineering* (Kiely, Baseten Books,
+2026) [18] is a practitioner's text on serving, and reading it moved three claims
+here. It contradicted the framing of layer 6 outright — parallelism does make
+per-user decode faster, and §6 now says so and narrows what it claims. It showed the
+prefill discount in Appendix B-3c to be the wrong *shape* rather than merely an
+imprecise value, since prefill attention scales with the square of input length while
+decode is linear. And it converted the disaggregation omission in §10 from an
+open-ended gap into a stated validity bound.
+
+It also disagrees with this project methodologically, which is worth recording
+rather than burying. On comparing dedicated capacity with an API it advises that "it's
+generally more productive to convert your token price into a total cost and compare
+that to dedicated instead of trying to reverse engineer a per-token price from what
+you pay for GPUs" (p. 202) — which is precisely what the accompanying calculator
+does. The objection is a good one: a per-token figure for a fixed-cost fleet is a
+quotient whose denominator the operator chooses, and it invites exactly the
+false precision §5.2 warns about. The defence is that a quotient is what makes the
+two sides comparable at all, and that this paper's response is to refuse a single
+break-even and vary the workload instead (§5.1). A reader who finds that
+unconvincing should prefer the book's method, and the calculator reports monthly
+totals alongside the per-token figure for that reason.
+
+Two further notes on provenance. The book is published by Baseten Books, the
+publishing arm of an inference provider; that does not make its engineering wrong,
+and the technical passages cited here are mechanism rather than marketing, but this
+paper holds that the interest of a source should be stated wherever it is cited
+(§10), and it would be inconsistent to apply that only to sources it disagrees with.
+And it does not use the word *goodput* at all — the term proposed in §12.4 is not
+borrowed from it — though its account of NVIDIA Dynamo's "SLA-based planner operating
+on user-defined TTFT and TPS constraints" (p. 111) is the same idea under another
+name, and is evidence that capacity is in practice sized against latency objectives
+rather than raw throughput.
+
+**Not read, and therefore not characterised.** While preparing this paper the author
+became aware of *Peak Inference: Infra Economics of AI Inference* (Thiyagarajan and Ambati), a book covering adjacent ground — memory bandwidth as the binding constraint, batch size as an economic lever, context length and KV cache cost, tensor-parallelism economics, and hosted-versus-self-hosted comparison.
+
+**The author has not read it.** Characterising its arguments from its table of contents would be the same failure avoided above. The work here was developed independently and before the author knew of it. The note exists so that a reader who knows the book is not left wondering whether the author does.
 
 What can be said from its structure is that the overlap on *mechanism* looks substantial and that the organising question appears different. A book built around optimisation practice asks how to make inference cheaper. This paper asks which layers can be made cheaper **at all** — and its central claim, that one layer is structural and closes to no amount of engineering, is not a claim an optimisation framing has much reason to make. If that reading is wrong, a correction is welcome.
 
@@ -667,7 +713,7 @@ The columns above are what a professional serving operation is expected to be ab
 Eight numbers. If a serving operation cannot produce them on request, the correct conclusion is not that the numbers are unimportant.
 
 1. Loaded cost per 1M tokens, with the idle share separated out
-2. Tokens/sec at the batch profile actually observed, not at a benchmark's
+2. Tokens/sec at the batch profile actually observed, not at a benchmark's — and say *which* tokens per second, because the term is ambiguous between a latency measure and a throughput one. The useful split is *perceived* TPS, what one user receives after the first token, against *total* TPS, what the service emits in aggregate [18, p. 35]. Most of the disagreement about serving performance is this ambiguity rather than a disagreement about facts
 3. Time to first token and inter-token latency, at p95
 4. Goodput against a stated objective — and the objective, stated
 5. One-day and thirty-minute availability, measured as a provider measures it
@@ -714,7 +760,7 @@ Each quantity below is computed rather than retrieved. Where a constant was chos
 | B-2 | VRAM footprint | `weights + KV + workspace + collective buffers + fragmentation` | Weights and KV are arithmetic. Workspace (8% of weights), collective buffers (4%) and fragmentation (7%) are **assumed fractions**, not measured. Replaces an earlier flat `×1.3` allowance |
 | B-3 | KV cache | `2 × layers × kv_heads × head_dim × bytes × context × concurrency`; a compressed per-layer latent for MLA | Architecture parameters are `published` for 17 of 55 models and **estimated** for the rest. KV precision is assumed equal to serving precision. Sliding-window and hybrid attention are not yet represented |
 | B-3b | Concurrency | `peak requests/min × residency`, residency = output tokens / per-stream decode rate | Per-stream decode **assumed** at 30 tokens/second, and concurrency is strictly proportional to its inverse. Halving it moves cost ~22% and VRAM ~33%. Not self-cancelling; the earlier claim that it was is withdrawn |
-| B-3c | Prefill discount | Prefill counted at 1/10th of a decode token | **Assumed scalar.** Published ratios vary widely with hardware and sequence length. Full prefill/decode disaggregation is not modelled |
+| B-3c | Prefill discount | Prefill counted at 1/10th of a decode token | **Assumed scalar, and known to be the wrong shape.** The phase asymmetry is well established — prefill is compute-bound, decode memory-bound [18, p. 61] — but no source supports a fixed ratio, and it cannot be constant: prefill attention scales with the square of input length while decode is linear in it [18, p. 67], so the true ratio moves with workload shape. Arithmetic intensity can be computed per kernel (`intensity = work / memory_traffic`, against an ops:byte ratio of about 295 for an H100 at fp16 [18, p. 62]), but that classifies a phase as compute- or memory-bound; it does not yield a cost weight. Full disaggregation is not modelled |
 | B-4 | Fleet size | `replicaGPUs × replicas`, replicas from peak **decode-equivalent** demand | Assumes tensor parallelism adds no throughput (§6) — a modelling assumption |
 | B-5 | Throughput | Bandwidth-scaled from a reference anchor; no GPU-count term | Four confounded anchors; bandwidth exponent from a single GPU pair; precision speedups from a single dense model; five points held out |
 | B-6 | Bare-compute floor | GPU line only, full utilisation, no personnel, overhead or idle | **A floor, not a cost** |
@@ -802,6 +848,7 @@ the same record. Source code is MIT-licensed; the paper and dataset are CC BY 4.
 14. U.S. Energy Information Administration. *Electric Power Monthly.* https://www.eia.gov/electricity/
 15. Ong et al. *RouteLLM: Learning to Route LLMs with Preference Data.* https://github.com/lm-sys/RouteLLM
 16. OpenAI. *Batch API.* https://platform.openai.com/docs/guides/batch
+18. Kiely, Philip. *Inference Engineering.* Baseten Books (Baseten Labs, Inc.), 2026. ISBN 979-8-9943597-2-3. Practitioner text on serving: parallelism, batching, quantisation, caching, disaggregation and production operation. Published by an inference provider; cited here for mechanism, with page references throughout.
 17. Ornn Data. *The Economics of Open-Weight Inference.* 7 September 2026. Compute-only cost per million output tokens across open-weight models, and the observation that a sparse model reverses the hardware ranking. https://data.ornn.com/publications/the-economics-of-open-weight-inference
 
 *Staffing cost bands cited in an early draft originated from two recruitment-firm marketing pages. They have been removed rather than re-cited: a firm selling placements is not a source for the price of placements.*
