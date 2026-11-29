@@ -102,7 +102,10 @@ function quantFlag(precision) {
   return ['--quantization', precision]
 }
 
-async function waitForHealth(port, timeoutMs = 15 * 60 * 1000) {
+// vLLM downloads the weights during startup, so this wait must outlast the pull.
+// Fifteen minutes was not enough for a 61GB model on a 304Mbps link, and the run died
+// mid-download with nothing useful in the error.
+async function waitForHealth(port, timeoutMs = 45 * 60 * 1000) {
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     try {
@@ -131,7 +134,11 @@ async function withServer(tp, fn) {
 
   try {
     const healthy = await waitForHealth(CFG.port)
-    if (!healthy) throw new Error(`server never became healthy at tp=${tp}.\n${stderrTail}`)
+    if (!healthy) {
+      throw new Error(
+        `server never became healthy at tp=${tp} within 45 minutes.\n\n` +
+        `Last output from vLLM (the weights pull is the usual culprit):\n${stderrTail}`)
+    }
     console.log('  server ready')
     return await fn()
   } finally {

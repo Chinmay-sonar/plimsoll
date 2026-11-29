@@ -56,6 +56,10 @@ const CFG = {
   repo: flag('repo', 'https://github.com/brettleehari/tokencalci'),
   image: flag('image', 'vllm/vllm-openai:latest'),
   diskGb: Number(flag('disk', 120)),
+  // Weights to pull before anything runs. The default model is ~61GB of bf16
+  // safetensors, quantised on load.
+  modelGb: Number(flag('model-gb', 61)),
+  runMinutes: Number(flag('run-minutes', 20)),
   dryRun: has('dry-run'),
   survey: has('survey'),
   yes: has('yes')
@@ -108,6 +112,17 @@ async function findOffers() {
       inet: Math.round(o.inet_down || 0),
       datacenter: o.datacenter?.geolocation || o.geolocation || 'unknown'
     }))
+    // Rank on what the JOB costs, not the hourly rate. A box must pull the weights
+    // before it can serve them, so a cheap machine on a slow link bills for half an
+    // hour of downloading. Measured on this project's own first paid run: $4.27/hr at
+    // 304Mbps worked out dearer than $5.87/hr at 4596Mbps, and the download outlasted
+    // the startup timeout. The headline rate is not the cost — which is the argument
+    // the rest of this repository exists to make.
+    .map((o) => {
+      const downloadMin = o.inet > 0 ? (CFG.modelGb * 1024) / (o.inet / 8) / 60 : 999
+      const totalMin = downloadMin + CFG.runMinutes
+      return { ...o, downloadMin, totalMin, jobCost: (o.dph * totalMin) / 60 }
+    })
     .filter((o) =>
       o.dph > 0 &&
       o.dph <= CFG.maxPrice &&
@@ -120,7 +135,7 @@ async function findOffers() {
       o.reliability >= 0.97 &&
       o.inet >= 200 &&
       (!CFG.gpuName || o.gpuName === CFG.gpuName))
-    .sort((a, b) => a.dph - b.dph)
+    .sort((a, b) => a.jobCost - b.jobCost)
 }
 
 // What is on the market right now, cheapest box per GPU family. Needs no
@@ -227,13 +242,15 @@ async function main() {
 
   console.log(`Cheapest ${Math.min(5, offers.length)} of ${offers.length} matching offers:`)
   for (const o of offers.slice(0, 5)) {
-    console.log(`  ${money(o.dph).padStart(7)}/hr  ${o.gpus}x ${o.gpuName} ${o.vramGb}GB  ` +
-      `reliability ${(o.reliability * 100).toFixed(1)}%  ${o.inet}Mbps  ${o.datacenter}`)
+    console.log(`  ${money(o.jobCost).padStart(6)} job = ${money(o.dph)}/hr x ${o.totalMin.toFixed(0)}min ` +
+      `(${o.downloadMin.toFixed(0)} pulling weights at ${o.inet}Mbps + ${CFG.runMinutes} running)  ` +
+      `${o.gpus}x ${o.gpuName} ${o.vramGb}GB  ${o.datacenter}`)
   }
 
   const pick = offers[0]
   const estimate = pick.dph * (CFG.maxMinutes / 60)
-  console.log(`\nChosen: offer ${pick.id} — ${pick.gpus}x ${pick.gpuName} ${pick.vramGb}GB at ${money(pick.dph)}/hr`)
+  console.log(`\nChosen: offer ${pick.id} — ${pick.gpus}x ${pick.gpuName} ${pick.vramGb}GB at ${money(pick.dph)}/hr` +
+    `, estimated job cost ${money(pick.jobCost)} (${pick.downloadMin.toFixed(0)}min of it pulling weights)`)
   console.log(`Budget: ${CFG.maxMinutes} minutes -> at most ${money(estimate)}`)
   console.log(`A full sweep usually finishes well inside that.`)
 
