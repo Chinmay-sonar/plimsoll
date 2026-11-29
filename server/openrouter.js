@@ -91,6 +91,18 @@ export const OR_MODEL_MAP = {
 
 const PER_M = 1_000_000
 const num = (v) => (v == null ? null : Number(v))
+
+// Throughput and latency arrive as percentile distributions, not scalars:
+// {p50, p75, p90, p99}. Passing one through num() yields NaN, which serialises to
+// null — which is how this project came to report that nobody publishes performance
+// data, withdraw the claim blaming its own unauthenticated access, and be wrong twice.
+// The fields were there the whole time, for anonymous callers too.
+const pct = (v) => {
+  if (v == null || typeof v !== 'object') return null
+  const out = {}
+  for (const k of ['p50', 'p75', 'p90', 'p99']) if (typeof v[k] === 'number') out[k] = v[k]
+  return Object.keys(out).length ? out : null
+}
 const per1M = (v) => {
   const n = num(v)
   return n == null || Number.isNaN(n) ? null : Math.round(n * PER_M * 1e6) / 1e6
@@ -102,7 +114,18 @@ async function get(path, { timeout = 25000 } = {}) {
   try {
     const res = await fetch(`${BASE}${path}`, {
       signal: c.signal,
-      headers: { 'User-Agent': 'tokencalci-connector', Accept: 'application/json' }
+      headers: {
+        'User-Agent': 'tokencalci-connector',
+        Accept: 'application/json',
+        // Throughput and latency are served ONLY to authenticated callers. Measured
+        // on one model: anonymous returns the fields null on 0 of 7 endpoints,
+        // authenticated returns them populated on 7 of 7. Without a key the snapshot
+        // silently records zero performance disclosure, which is a statement about
+        // our access rather than about the market.
+        ...(process.env.OPENROUTER_API_KEY
+          ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
+          : {})
+      }
     })
     if (!res.ok) throw new Error(`OpenRouter ${res.status} on ${path}`)
     return await res.json()
@@ -164,10 +187,14 @@ export async function fetchEndpoints(orId) {
     out: per1M(e.pricing?.completion),
     uptime30m: num(e.uptime_last_30m),
     uptime1d: num(e.uptime_last_1d),
-    // Present in the schema but null without an API key. Captured anyway so the
-    // snapshot starts carrying it the moment access changes.
-    throughput30m: num(e.throughput_last_30m),
-    latency30m: num(e.latency_last_30m),
+    // Populated only for authenticated callers; null otherwise.
+    // p50 kept as the headline figure; the distribution is what makes goodput
+    // computable, so it is retained rather than flattened away.
+    throughput30m: pct(e.throughput_last_30m)?.p50 ?? null,
+    throughputPct30m: pct(e.throughput_last_30m),
+    latency30m: pct(e.latency_last_30m)?.p50 ?? null,
+    latencyPct30m: pct(e.latency_last_30m),
+    uptime5m: num(e.uptime_last_5m),
     status: e.status ?? null
   }))
 }
