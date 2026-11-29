@@ -63,8 +63,11 @@ const CFG = {
 
 const KEY = process.env.VAST_API_KEY
 const api = async (path, opts = {}) => {
-  // Instance lifecycle is v1; everything else is still v0.
-  const base = path.startsWith('/instances') ? VAST_V1 : VAST
+  // Only the instance LISTING moved to v1. DELETE is still v0 — routing it to v1
+  // returns "Not found" and teardown silently fails while the machine keeps billing,
+  // which is exactly how the first live run cost money for nothing.
+  const isListing = path === '/instances/' && (opts.method ?? 'GET') === 'GET'
+  const base = isListing ? VAST_V1 : VAST
   const res = await fetch(`${base}${path}`, {
     ...opts,
     headers: {
@@ -250,6 +253,18 @@ async function main() {
   execFileSync('ssh-keygen', ['-t', 'ed25519', '-N', '', '-f', keyPath, '-q'])
   const pubKey = readFileSync(`${keyPath}.pub`, 'utf8').trim()
 
+  // Vast authorises keys registered on the ACCOUNT, not keys handed to the instance
+  // at creation. Passing it in the payload alone yields "Permission denied
+  // (publickey)" after the box is already running and billing.
+  let sshKeyId = null
+  try {
+    const reg = await api('/ssh/', { method: 'POST', body: JSON.stringify({ ssh_key: pubKey }) })
+    sshKeyId = reg?.key?.id ?? null
+    console.log(`  registered an ephemeral ssh key on the account (id ${sshKeyId})`)
+  } catch (e) {
+    throw new Error(`could not register an ssh key, so the box would be unreachable: ${e.message}`)
+  }
+
   const deadline = Date.now() + CFG.maxMinutes * 60 * 1000
   const onSignal = () => { destroy('interrupted').finally(() => process.exit(130)) }
   process.on('SIGINT', onSignal)
@@ -321,6 +336,12 @@ async function main() {
     console.log(`\nNext: node scripts/ingest-benchmarks.mjs data/benchmarks/${name}`)
   } finally {
     await destroy('finished')
+    if (sshKeyId) {
+      try {
+        await api(`/ssh/${sshKeyId}/`, { method: 'DELETE', body: JSON.stringify({}) })
+        console.log(`  removed the ephemeral ssh key (id ${sshKeyId})`)
+      } catch { console.error(`  note: could not remove ssh key ${sshKeyId}; delete it at https://cloud.vast.ai/manage-keys/`) }
+    }
     rmSync(tmp, { recursive: true, force: true })
   }
 }
