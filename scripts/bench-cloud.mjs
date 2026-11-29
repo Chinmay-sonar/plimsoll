@@ -26,7 +26,10 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+// Search and account still live on v0; instance lifecycle moved to v1, and v0 now
+// returns 410 for it. Keeping both rather than guessing which way the rest will go.
 const VAST = 'https://console.vast.ai/api/v0'
+const VAST_V1 = 'https://console.vast.ai/api/v1'
 
 const argv = process.argv.slice(2)
 const flag = (n, d = null) => {
@@ -60,7 +63,9 @@ const CFG = {
 
 const KEY = process.env.VAST_API_KEY
 const api = async (path, opts = {}) => {
-  const res = await fetch(`${VAST}${path}`, {
+  // Instance lifecycle is v1; everything else is still v0.
+  const base = path.startsWith('/instances') ? VAST_V1 : VAST
+  const res = await fetch(`${base}${path}`, {
     ...opts,
     headers: {
       'Content-Type': 'application/json',
@@ -71,6 +76,8 @@ const api = async (path, opts = {}) => {
   })
   const text = await res.text()
   if (!res.ok) throw new Error(`vast ${path} -> ${res.status}: ${text.slice(0, 300)}`)
+  // A 410 here means an endpoint moved; fail loudly rather than silently polling a
+  // dead URL while an instance bills in the background.
   try { return JSON.parse(text) } catch { return text }
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
