@@ -2,7 +2,7 @@
   "name": "tokencalci",
   "version": "0.1.0-beta",
   "private": true,
-  "description": "tokencalci \u2014 what it actually costs to serve open-weight models, and the ten layers between a checkpoint and a billable token",
+  "description": "tokencalci — what it actually costs to serve open-weight models, and the ten layers between a checkpoint and a billable token",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -11,7 +11,7 @@
     "build": "vite build",
     "pretest": "npm run build",
     "test": "node --test test/*.test.js",
-    "test:update": "node scripts/paper-figures.mjs > test/golden/paper-figures.txt && echo 'golden transcript updated \u2014 explain the diff in your PR'",
+    "test:update": "node scripts/paper-figures.mjs > test/golden/paper-figures.txt && echo 'golden transcript updated — explain the diff in your PR'",
     "start": "node server/index.js",
     "dev:server": "node server/index.js",
     "dev:web": "vite",
@@ -32,7 +32,7 @@
     "paper:whitepaper": "python3 scripts/make-paper-pdf.py docs/whitepaper.md --compact"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
