@@ -39,7 +39,7 @@ function validate(file) {
   if (run.schema !== 'tokencalci/benchmark@1') {
     fail(f, `schema must be "tokencalci/benchmark@1", got ${JSON.stringify(run.schema)}`)
   }
-  for (const k of ['measuredAt', 'model', 'precision', 'environment', 'engine', 'rows']) {
+  for (const k of ['measuredAt', 'model', 'precision', 'submitter', 'environment', 'engine', 'rows']) {
     if (run[k] == null) fail(f, `missing required field "${k}"`)
   }
   if (problems.length) return
@@ -50,6 +50,12 @@ function validate(file) {
   const env = run.environment || {}
   for (const k of ['gpuName', 'gpuCount', 'driver']) {
     if (!env[k]) fail(f, `environment.${k} is required — a throughput number whose hardware is unknown cannot be compared`)
+  }
+  if (!run.submitter?.name) {
+    fail(f, 'submitter.name is required — a measurement is a claim about hardware nobody else touched, so it is attributable by design')
+  }
+  if (!run.shape?.inputLen || !run.shape?.outputLen) {
+    fail(f, 'shape.inputLen and shape.outputLen are required — throughput without a request shape is not comparable')
   }
   if (!run.engine?.version) fail(f, 'engine.version is required — throughput moves by ~2x per serving-engine generation')
 
@@ -106,9 +112,14 @@ function validate(file) {
   // ---- 5. verification status ------------------------------------------------
   // A single run is one person's machine on one day. `verified` means a second,
   // independent submission reproduced the same configuration.
-  if (run.verified != null) {
-    if (typeof run.verified !== 'object' || !run.verified.reproducedBy || !run.verified.file) {
-      fail(f, 'verified must be an object naming reproducedBy and the file that reproduced it')
+  if (run.verified === undefined) {
+    warn(f, 'no "verified" field — it should be present and false until someone reproduces this independently')
+  } else if (run.verified !== false) {
+    const v = run.verified
+    if (typeof v !== 'object' || !v.reproducedBy || !v.file || typeof v.withinPct !== 'number') {
+      fail(f, 'verified must be false, or an object naming reproducedBy, file and withinPct. Set it with: npm run bench:verify -- <a.json> <b.json>')
+    } else if (v.reproducedBy === run.submitter?.name) {
+      fail(f, 'verified.reproducedBy is the same person who submitted it — verification must be independent')
     }
   }
 

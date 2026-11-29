@@ -1,0 +1,39 @@
+name: Measurement submission
+description: You measured throughput on real hardware and want it in the dataset
+labels: [measurement, data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you — this is the contribution the project needs most. Throughput is
+        the model's weakest layer, graded `published` because the anchors are
+        third-party benchmarks we did not run.
+
+        **Prefer a pull request** with the JSON file: `npm run bench:validate` will
+        check it before you open one. Use this issue if you measured by other means,
+        or want to discuss the run first.
+  - type: input
+    attributes:
+      label: Model and precision
+      placeholder: Qwen/Qwen3-30B-A3B at fp8
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: GPU, count and interconnect
+      description: NVLink or PCIe matters — it is the whole tensor-parallelism question.
+      placeholder: 8x H100 SXM, NVLink
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Engine and version
+      placeholder: vLLM 0.11.2
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: The numbers
+      description: Tensor-parallel degree, concurrency, tokens/sec. Request shape (input/output tokens) too.
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Affiliation
+      description: State it if you work for a GPU provider, neocloud, gateway, or a lab whose model is in the catalogue. It does not disqualify the result; it has to be visible.

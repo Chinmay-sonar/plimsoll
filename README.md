@@ -18,6 +18,26 @@ and shows every number's source and confidence.
 > `estimate` — and [METHODOLOGY.md](METHODOLOGY.md) states each one with its source
 > and its limits. Where the model is weakest, it says so.
 
+<!-- TODO: demo GIF. Record a 15-20s capture of entering a workload and reading the
+     verdict, save as docs/figures/demo.gif, and replace this comment with:
+     ![tokencalci walking through a workload to a self-host-versus-rent verdict](docs/figures/demo.gif) -->
+
+## Why this exists
+
+**Inference at demo scale and inference at rollout scale are different disciplines,
+and almost nobody prices the gap.**
+
+A laptop demonstration exercises one layer of ten and measures latency for a single
+user. A production bill is set by throughput for many — by batching, by KV cache, by
+capacity provisioned for peak and paid for during the quiet hours, and by demand
+pooled across tenants you do not have. Those are different quantities, and the
+demonstration measures the one that does not scale.
+
+So the question "should we self-host this model?" gets answered from the wrong
+arithmetic, usually by someone selling one side of it. This tool does the other
+arithmetic, shows its working, and labels every input with how much it can be
+trusted.
+
 When a lab publishes weights, the conversation moves from frontier to open as
 though the hard part had shipped. **What shipped is the weights.** Turning them
 into tokens at scale — continuous batching, quantisation that doesn't cost

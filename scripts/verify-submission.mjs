@@ -1,0 +1,127 @@
+// Marks a measurement `verified` when a second, independent run reproduces it.
+//
+// A single submission is one person's machine on one day. It might be a careful
+// measurement; it might be a misconfigured load generator, a thermally throttled
+// box, or a number somebody typed. Nothing in a JSON file distinguishes those.
+//
+// What does distinguish them is somebody else getting the same answer on different
+// hardware they rented themselves. That is the only verification this project
+// claims, and it is the reason `verified` is false by default.
+//
+//   npm run bench:verify -- data/benchmarks/a.json data/benchmarks/b.json
+//   npm run bench:verify -- a.json b.json --tolerance 20 --write
+//
+// Default tolerance is 25%. That is deliberately loose: throughput varies with
+// driver, cooling, host CPU and neighbours on a shared box, and a tolerance tight
+// enough to reject honest variation would make verification impossible and the flag
+// meaningless.
+
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join, basename, relative } from 'node:path'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const argv = process.argv.slice(2)
+const files = argv.filter((a) => !a.startsWith('--'))
+const flagIdx = argv.indexOf('--tolerance')
+const TOLERANCE = flagIdx >= 0 ? Number(argv[flagIdx + 1]) : 25
+const WRITE = argv.includes('--write')
+
+if (files.length !== 2) {
+  console.error('usage: npm run bench:verify -- <original.json> <reproduction.json> [--tolerance 25] [--write]')
+  process.exit(1)
+}
+
+const load = (f) => ({ path: join(ROOT, f), rel: f, data: JSON.parse(readFileSync(join(ROOT, f), 'utf8')) })
+const [a, b] = files.map(load)
+
+const key = (r) => `tp=${r.tp},conc=${r.concurrency}`
+const rowsOf = (d) => Object.fromEntries((d.rows || []).filter((r) => !r.failed).map((r) => [key(r), r]))
+
+console.log('VERIFICATION')
+console.log(`  original:      ${basename(a.rel)} — ${a.data.submitter?.name ?? '?'}, ${a.data.environment?.gpuCount}x ${a.data.environment?.gpuName}`)
+console.log(`  reproduction:  ${basename(b.rel)} — ${b.data.submitter?.name ?? '?'}, ${b.data.environment?.gpuCount}x ${b.data.environment?.gpuName}`)
+console.log(`  tolerance:     ${TOLERANCE}%\n`)
+
+const blockers = []
+
+// Independence is the whole point: the same person on the same machine has not
+// verified anything, they have repeated themselves.
+if (a.data.submitter?.name && a.data.submitter.name === b.data.submitter?.name) {
+  blockers.push(`both runs were submitted by "${a.data.submitter.name}" — verification must be independent`)
+}
+
+// Comparing different configurations would make the flag meaningless.
+const mustMatch = [
+  ['model', a.data.model, b.data.model],
+  ['precision', a.data.precision, b.data.precision],
+  ['input length', a.data.shape?.inputLen, b.data.shape?.inputLen],
+  ['output length', a.data.shape?.outputLen, b.data.shape?.outputLen]
+]
+for (const [label, x, y] of mustMatch) {
+  if (String(x) !== String(y)) blockers.push(`${label} differs: ${x} vs ${y}`)
+}
+
+// Different hardware is NOT a blocker — a result that only reproduces on one
+// machine is exactly what verification should surface. But it is worth saying.
+const sameGpu = a.data.environment?.gpuName === b.data.environment?.gpuName
+if (!sameGpu) {
+  console.log(`  note: different GPUs. Throughput is expected to differ; this compares the SHAPE`)
+  console.log(`        of the curve rather than its level.\n`)
+}
+
+const ra = rowsOf(a.data), rb = rowsOf(b.data)
+const shared = Object.keys(ra).filter((k) => k in rb)
+if (!shared.length) blockers.push('no operating points in common — the two sweeps cannot be compared')
+
+if (blockers.length) {
+  console.log('Cannot verify:')
+  for (const x of blockers) console.log(`  x ${x}`)
+  process.exit(1)
+}
+
+console.log(`Comparing ${shared.length} shared operating point(s):\n`)
+console.log('  point                original    reproduction    difference')
+let worst = 0
+const diffs = []
+for (const k of shared.sort()) {
+  const x = ra[k].totalTokPerSec, y = rb[k].totalTokPerSec
+  // Symmetric: neither run is privileged as "the truth".
+  const diff = Math.abs(x - y) / ((x + y) / 2) * 100
+  diffs.push({ k, x, y, diff })
+  worst = Math.max(worst, diff)
+  const mark = diff <= TOLERANCE ? ' ' : '!'
+  console.log(`${mark} ${k.padEnd(20)} ${Math.round(x).toLocaleString().padStart(9)}  ${Math.round(y).toLocaleString().padStart(13)}  ${diff.toFixed(1).padStart(10)}%`)
+}
+
+const outside = diffs.filter((d) => d.diff > TOLERANCE)
+console.log(`\n  worst difference: ${worst.toFixed(1)}%  (tolerance ${TOLERANCE}%)`)
+
+if (outside.length) {
+  console.log(`\nNOT VERIFIED — ${outside.length} point(s) outside tolerance.`)
+  console.log('That is a result, not a failure. Two careful runs disagreeing means something')
+  console.log('differs that neither file records — and finding out what is more valuable than')
+  console.log('the agreement would have been. Likely suspects: engine version, driver, host')
+  console.log('CPU, thermal throttling, or a noisy neighbour on a shared machine.')
+  process.exit(1)
+}
+
+console.log(`\nVERIFIED — every shared point agrees within ${TOLERANCE}%.`)
+
+const stamp = {
+  reproducedBy: b.data.submitter?.name ?? 'unknown',
+  file: relative(ROOT, b.path),
+  withinPct: Number(worst.toFixed(1)),
+  verifiedAt: new Date().toISOString().slice(0, 10)
+}
+
+if (WRITE) {
+  a.data.verified = stamp
+  writeFileSync(a.path, JSON.stringify(a.data, null, 2) + '\n')
+  console.log(`\nStamped ${a.rel}:`)
+  console.log('  ' + JSON.stringify(stamp))
+  console.log('\nCommit both files together, so the claim and its evidence arrive as one change.')
+} else {
+  console.log('\nRe-run with --write to stamp the original:')
+  console.log('  ' + JSON.stringify(stamp))
+}

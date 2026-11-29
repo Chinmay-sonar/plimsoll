@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokencalci.onrender.com/schema/measurement.schema.json",
+  "title": "tokencalci throughput measurement",
+  "description": "One measured throughput run. A file may hold a single operating point or a sweep across tensor-parallel degrees and concurrency levels; both use the same `rows` array. The contract is deliberately strict about environment: a throughput number whose hardware, interconnect and engine version are unknown cannot be compared with another, which is the central complaint this project makes about published benchmarks.",
+  "type": "object",
+  "required": ["schema", "measuredAt", "model", "precision", "submitter", "environment", "engine", "shape", "rows"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "tokencalci/benchmark@1",
+      "description": "Format version. Bumped only on a breaking change."
+    },
+    "measuredAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date the run was taken, UTC. Not the date it was submitted."
+    },
+    "model": {
+      "type": "string",
+      "description": "Hugging Face identifier where one exists, e.g. Qwen/Qwen3-30B-A3B.",
+      "minLength": 2
+    },
+    "precision": {
+      "type": "string",
+      "description": "Quantisation the model was SERVED at — not what the checkpoint ships as.",
+      "examples": ["fp16", "bf16", "fp8", "int4", "awq", "mxfp4"]
+    },
+    "submitter": {
+      "type": "object",
+      "description": "Who ran it. A measurement is a claim about hardware nobody else touched, so it is attributable by design.",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "github": { "type": "string", "description": "Username, without the @." },
+        "affiliation": {
+          "type": "string",
+          "description": "State it if you work for a GPU provider, neocloud, gateway, or a lab whose model is in the catalogue. It does not disqualify the result; it has to be visible."
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["gpuName", "gpuCount", "driver"],
+      "properties": {
+        "gpuName": { "type": "string", "description": "As nvidia-smi reports it." },
+        "gpuCount": { "type": "integer", "minimum": 1 },
+        "gpuMemoryMiB": { "type": "integer", "minimum": 1 },
+        "driver": { "type": "string" },
+        "gpusHomogeneous": {
+          "type": "boolean",
+          "description": "Must be true for a parallelism sweep. Mixed GPUs cannot test scaling."
+        },
+        "interconnect": {
+          "type": "string",
+          "enum": ["NVLink", "PCIe", "unknown"],
+          "description": "Required on any multi-GPU run. NVLink and PCIe answer different questions about tensor parallelism, and published benchmarks almost never state which."
+        },
+        "topology": { "type": "string", "description": "Raw `nvidia-smi topo -m` output, if captured." }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": ["name", "version"],
+      "description": "Throughput moves by roughly 2x per serving-engine generation, so an unversioned number is not comparable.",
+      "properties": {
+        "name": { "type": "string", "examples": ["vLLM", "SGLang", "TensorRT-LLM"] },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "required": ["inputLen", "outputLen"],
+      "properties": {
+        "inputLen": { "type": "integer", "minimum": 1, "description": "Input tokens per request." },
+        "outputLen": { "type": "integer", "minimum": 1, "description": "Output tokens per request. Force these with --ignore-eos, or a model that stops early inflates throughput." },
+        "maxModelLen": { "type": "integer", "minimum": 1, "description": "Context length the server was configured for." }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per operating point.",
+      "items": {
+        "type": "object",
+        "required": ["tp", "concurrency"],
+        "properties": {
+          "tp": { "type": "integer", "minimum": 1, "description": "Tensor-parallel degree. Must not exceed environment.gpuCount." },
+          "concurrency": { "type": "integer", "minimum": 1, "description": "Requests in flight. With continuous batching this is the operator-visible control, not a fixed batch size." },
+          "totalTokPerSec": { "type": "number", "exclusiveMinimum": 0, "description": "Prefill plus decode." },
+          "outputTokPerSec": { "type": "number", "exclusiveMinimum": 0, "description": "Decode only. Cannot exceed totalTokPerSec." },
+          "requestsPerSec": { "type": "number", "exclusiveMinimum": 0 },
+          "ttftMsP50": { "type": "number", "minimum": 0 },
+          "ttftMsP99": { "type": "number", "minimum": 0 },
+          "itlMsP50": { "type": "number", "minimum": 0 },
+          "itlMsP99": { "type": "number", "minimum": 0 },
+          "completed": { "type": "integer", "minimum": 1 },
+          "durationSec": { "type": "number", "exclusiveMinimum": 0 },
+          "failed": { "type": "string", "description": "Present only if this point failed. Keep failures in the file; a sweep with holes is more honest than one quietly trimmed." }
+        }
+      }
+    },
+    "verified": {
+      "description": "False until a second, independent submission reproduces this configuration within tolerance. A single run is one machine on one day.",
+      "oneOf": [
+        { "const": false },
+        {
+          "type": "object",
+          "required": ["reproducedBy", "file", "withinPct"],
+          "properties": {
+            "reproducedBy": { "type": "string", "description": "Submitter name of the independent run." },
+            "file": { "type": "string", "description": "Path of the reproducing submission." },
+            "withinPct": { "type": "number", "description": "Worst-case percentage difference across shared operating points." },
+            "verifiedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        }
+      ]
+    },
+    "rental": {
+      "type": "object",
+      "description": "Optional. What the hardware cost, so the measurement can be repeated at a known price.",
+      "properties": {
+        "provider": { "type": "string" },
+        "dollarsPerHour": { "type": "number", "minimum": 0 },
+        "estimatedCost": { "type": "number", "minimum": 0 },
+        "datacenter": { "type": "string" }
+      }
+    },
+    "notes": { "type": "string", "description": "Anything a reviewer should know: a flag you changed, a model that would not load, a result you distrust." }
+  }
+}

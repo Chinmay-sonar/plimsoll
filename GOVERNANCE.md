@@ -76,9 +76,18 @@ a point the paper itself makes. Protecting that is the first obligation.
 
 **Current disclosures:**
 
-- The maintainer is employed outside this project. The employer does not fund it,
-  direct it, or review it, and no employer confidential information is used in it.
-  All work here is done independently of that role.
+- **The maintainer is employed by a vendor operating in a space adjacent to this
+  project's subject matter.** That employer does not fund this work, direct it,
+  review it, or see it before publication, and no confidential information from that
+  role is used here. All work is done independently and on personal time.
+
+  It is stated plainly because a reader who discovers it elsewhere is entitled to
+  wonder what else went unsaid — and because the paper's own argument is that
+  published break-even numbers usually come from parties with an interest in the
+  answer. The defence is not that the maintainer has no affiliation; it is that every
+  figure traces to a dated public feed, the method is published, the code is open,
+  and the record of corrections — several of which weakened the project's own
+  conclusions — is in git for anyone to check.
 - No funding, no sponsorship, and no commercial relationship with any provider named
   in the paper or priced by the tool.
 
