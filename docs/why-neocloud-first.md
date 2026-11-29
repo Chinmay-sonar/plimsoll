@@ -50,13 +50,13 @@ Then I fitted the model against published vLLM and SGLang serving benchmarks and
 
 The real figure for dense models is closer to 1.6 to 1.8x. Not 4 to 6. My model had overstated the hardware bill by about 2.4x, because I had assumed something that is simply not true.
 
-**Tensor parallelism buys capacity, not speed.**
+**Parallelism buys capacity far faster than it buys speed.**
 
 Look at the measurements. Qwen3 30B-A3B on one H100 serves 3,900 tokens a second. Gemma 4 31B on one H100 serves 3,100. Mistral Small 24B on two H100s serves 3,400. Llama 3.3 70B on eight H100s serves 2,800 [2].
 
 Eight GPUs. 2,800 tokens a second. One GPU. 3,900 tokens a second.
 
-Adding GPUs did not add throughput. It added the ability to fit. Tensor parallel decode pays collective communication on every single layer and that cost eats the bandwidth you just bought. You split a model across cards to make it fit, not to make it fast. To actually serve more tokens you deploy another full replica, and pay for it again.
+Adding GPUs barely moved aggregate throughput, though it does make tokens reach each user faster, and it added the ability to fit at all. Tensor parallel decode pays collective communication on every single layer and that cost eats the bandwidth you just bought. Fit sets the minimum number of cards; above that minimum you are buying per-user latency and KV headroom, not aggregate capacity. To actually serve more tokens you deploy another full replica, and pay for it again.
 
 I had this backwards for months and my number was wrong because of it. Shall correct it publicly rather than quietly.
 

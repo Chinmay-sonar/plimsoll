@@ -38,8 +38,8 @@ export default function Findings({ history, model, onNavigate, precision = 'fp16
       id: 'tpt',
       figure: tpt ? `${tpt}×` : '—',
       unit: `H100s to fit ${model?.label || 'this model'}`,
-      claim: 'Tensor parallelism buys capacity, not speed',
-      body: 'Eight GPUs serve roughly what one does — splitting a model makes it fit, not fast. So the GPUs a single replica needs, just to hold the model, tracks your cost multiple closely. This is fitted to published benchmarks, not measured here, and the paper states what would falsify it.',
+      claim: 'Parallelism buys capacity far faster than it buys speed',
+      body: 'Eight GPUs serve roughly what one does in aggregate, though tokens do reach each user faster. So the GPUs a single replica needs, just to hold the model, tracks your cost multiple closely. This is fitted to published benchmarks, not measured here, and the paper states what would falsify it.',
       cta: 'See the chain',
       go: 'chain'
     },

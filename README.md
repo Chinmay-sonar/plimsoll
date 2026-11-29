@@ -51,7 +51,7 @@ decomposed into serving efficiency, facilities, people and idle capacity.
 
 The finding that gives the tool its shape, after re-deriving it against published
 serving benchmarks: **the split falls on whether the model fits in one GPU's
-memory.** Tensor parallelism buys capacity, not speed — a modelling assumption
+memory.** Aggregate throughput scales far less than GPU count — a modelling assumption
 that fits the benchmark data but is not independently measured; eight GPUs
 serve roughly what one does — so a model needing four GPUs to fit costs about
 four times as much for the same tokens.

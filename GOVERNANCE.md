@@ -20,6 +20,11 @@ edited by committee is not a paper, and a DOI'd record cannot be quietly rewritt
 The tool's numbers *are* the paper's numbers, which is why the golden transcript
 test exists: a change to the model announces which published figures it moves.
 
+And the paper is the source of truth for what the tool *says*, not only what it
+computes. When the paper retracts a claim the app must stop making it;
+`test/paper-consistency.test.js` fails the build anywhere a withdrawn phrasing
+survives. Prose drift is how a project ends up arguing with itself in public.
+
 ## Who decides
 
 **Maintainer: [@brettleehari](https://github.com/brettleehari)** (Hariprasad

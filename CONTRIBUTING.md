@@ -34,6 +34,18 @@ tier.
 > in `/usr/local/bin` shadows nvm and every `npm run …` fails with
 > `Bad CPU type in executable`.
 
+## The paper is the source of truth
+
+The calculator and the paper are computed from the same model, but their *prose* is
+written twice — once in the paper, once in the UI. When the paper retracts a claim,
+the app has to stop saying it. That is not a style preference: the two are read by the
+same person, and a tool contradicting the paper it is computed from discredits both.
+
+`test/paper-consistency.test.js` enforces it. When a claim is withdrawn or narrowed,
+add the old phrasing to its `RETRACTED` list with a note on why; the test then fails
+anywhere it survives, including UI copy, docs, `SKILL.md` and code comments. It caught
+seven instances the first time it ran.
+
 ## The one thing to know before you change the model
 
 `npm test` runs a **golden transcript** test. `scripts/paper-figures.mjs` regenerates

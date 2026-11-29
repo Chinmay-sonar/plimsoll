@@ -165,7 +165,7 @@ export function Levers({ history }) {
       lever: 'Models that fit on one GPU',
       dir: 'self',
       status: 'measured',
-      detail: 'Benchmarks show tensor parallelism buys capacity, not speed — eight GPUs serve roughly what one does. So a model needing four GPUs to fit costs about four times as much for the same tokens. Anything that fits in a single card’s memory (Gemma 4 31B, Qwen3 30B-A3B) beats the neocloud on bare compute; anything that doesn’t, loses. Total size matters more than sparsity, because total size is what sets VRAM.'
+      detail: 'Benchmarks show aggregate throughput scales far less than GPU count — eight GPUs serve roughly what one does, though tokens do reach each user faster. So a model needing four GPUs to fit costs about four times as much for the same tokens. Anything that fits in a single card’s memory (Gemma 4 31B, Qwen3 30B-A3B) beats the neocloud on bare compute; anything that doesn’t, loses. Total size matters more than sparsity, because total size is what sets VRAM.'
     },
     {
       lever: 'Open serving stacks',

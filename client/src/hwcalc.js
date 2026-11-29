@@ -465,9 +465,11 @@ export function modelEconomics(model, gpu, precision, opts) {
     outputShare = 0.25, cacheHitPct = 0, batchPct = 0,
     // Serving context — drives KV, and therefore GPUs per replica.
     ctxTokens = DEFAULT_SERVING.ctxTokens, concurrency = DEFAULT_SERVING.concurrency,
-    // Prefix reuse available to the SELF-HOST side. A vLLM/SGLang flag, and the
-    // self-hoster's hit rate is not diluted across tenants the way a provider's is.
-    // Previously this credit existed only on the API side, which was one-sided.
+    // Prefix reuse available to the SELF-HOST side. A vLLM/SGLang flag. One figure is
+    // applied to both sides, which is simple and probably generous to the self-hoster:
+    // hit rate depends on surviving eviction, on cache-aware routing back to the
+    // replica holding the prefix, and on caches outliving autoscaling churn — all of
+    // which a large fleet does better than two replicas. See the paper, §5.1.
     prefixReuse = 0
   } = opts
   const serving = { ctxTokens, concurrency }
