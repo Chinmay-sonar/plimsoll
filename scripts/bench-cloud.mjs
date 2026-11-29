@@ -177,9 +177,7 @@ node scripts/benchmark-tp.mjs \\
   --model ${CFG.model} --precision ${CFG.precision} \\
   --tp ${CFG.tp} --conc ${CFG.conc}
 echo "=== result ==="
-echo "---BEGIN-RESULT---"
-cat /work/data/benchmarks/*.json | tail -c 200000
-echo "---END-RESULT---"
+echo "done" > /work/DONE
 `
 }
 
@@ -319,18 +317,48 @@ async function main() {
     }
 
     console.log('\n  running the sweep — this is the part you are paying for\n')
-    const remaining = Math.max(60, Math.floor((deadline - Date.now()) / 1000))
-    const out = execFileSync('ssh', [...ssh, 'bash -s'], {
-      input: bootstrap(),
-      encoding: 'utf8',
-      timeout: remaining * 1000,
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ['pipe', 'pipe', 'inherit']
-    })
 
-    const m = out.match(/---BEGIN-RESULT---\n([\s\S]*?)\n---END-RESULT---/)
-    if (!m) throw new Error('the sweep produced no result block')
-    const result = JSON.parse(m[1].trim())
+    // Detached, then polled. A single blocking SSH session owning the whole sweep is
+    // what turned one stalled connection into a full hour of rented GPU and no data:
+    // it blocked until the budget expired, then returned nothing at all. Now the work
+    // survives the connection, progress is visible, and partial results can be
+    // recovered even if the run never finishes.
+    const sshRun = (cmd, timeoutMs = 60000) =>
+      execFileSync('ssh', [...ssh, cmd], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 })
+
+    execFileSync('ssh', [...ssh, 'cat > /work-bootstrap.sh'], { input: bootstrap(), encoding: 'utf8', timeout: 60000 })
+    sshRun('rm -f /work/DONE; nohup bash /work-bootstrap.sh > /work-sweep.log 2>&1 & echo launched')
+    console.log('  launched on the box; polling for progress\n')
+
+    let done = false
+    let lastSeen = ''
+    while (Date.now() < deadline) {
+      await sleep(30000)
+      try {
+        if (sshRun('cat /work/DONE 2>/dev/null || true').trim()) { done = true; break }
+        const tail = sshRun('tail -n 2 /work-sweep.log 2>/dev/null || true').trim()
+        const line = tail.split('\n').filter(Boolean).pop() || ''
+        if (line && line !== lastSeen) { console.log(`  ${line.slice(0, 120)}`); lastSeen = line }
+      } catch (e) {
+        // A dropped poll is not a dead run; the work continues on the box.
+        console.log(`  (poll failed, retrying: ${String(e.message).split('\n')[0].slice(0, 60)})`)
+      }
+    }
+
+    // Take whatever exists, finished or not.
+    let raw = ''
+    for (const f of ['/work/data/benchmarks/partial.json', '/work/data/benchmarks/*.json']) {
+      try {
+        raw = sshRun(`cat ${f} 2>/dev/null | head -c 400000 || true`).trim()
+        if (raw.startsWith('{')) break
+      } catch { /* try the next */ }
+    }
+    if (!raw.startsWith('{')) {
+      const log = (() => { try { return sshRun('tail -n 40 /work-sweep.log || true') } catch { return '(log unreadable)' } })()
+      throw new Error(`no results on the box${done ? '' : ' and the budget expired'}.\n\nLast log:\n${log}`)
+    }
+    const result = JSON.parse(raw)
+    if (!done) console.log('\n  budget expired — recovered partial results')
 
     // Record what it cost and where it ran: a benchmark nobody can price is a
     // benchmark nobody can repeat.

@@ -202,6 +202,24 @@ async function main() {
   const started = Date.now()
   const rows = []
 
+  // Results are written after every tensor-parallel block rather than once at the
+  // end. A run that dies at tp=8 should still yield tp=1,2,4 — an hour of rented
+  // hardware has already been paid for by then.
+  const writePartial = () => {
+    try {
+      mkdirSync(OUT_DIR, { recursive: true })
+      writeFileSync(join(OUT_DIR, 'partial.json'), JSON.stringify({
+        schema: 'tokencalci/benchmark@1', partial: true,
+        measuredAt: new Date().toISOString().slice(0, 10),
+        model: CFG.model, precision: CFG.precision,
+        shape: { inputLen: CFG.inputLen, outputLen: CFG.outputLen, maxModelLen: CFG.maxLen },
+        environment: env, engine: { name: 'vLLM', version: env.vllmVersion },
+        submitter: { name: process.env.BENCH_SUBMITTER || 'unattributed' },
+        verified: false, rows
+      }, null, 2) + '\n')
+    } catch { /* partial save is best effort */ }
+  }
+
   for (const tp of CFG.tp) {
     await withServer(tp, async () => {
       // One throwaway pass so the first timed run does not pay for CUDA graph
@@ -232,6 +250,7 @@ async function main() {
           console.log(`FAILED — ${String(e.message).split('\n')[0]}`)
           rows.push({ tp, concurrency: conc, failed: String(e.message).slice(0, 400) })
         }
+        writePartial()
       }
     })
   }
