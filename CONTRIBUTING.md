@@ -63,6 +63,30 @@ npm run test:update
 Then say in your pull request **which figures moved and why**. A changed golden file
 with no explanation is the only thing a reviewer cannot check for you.
 
+## Where the numbers come from
+
+The paper's tables are computed against *pinned* feed snapshots so its published
+figures stay reproducible; the app reads live feeds. Those two drift apart, by
+design, and a weekly job measures the gap and files it as an issue rather than
+silently fixing it:
+
+```bash
+npm run paper:drift      # what would re-pinning the feeds move today?
+```
+
+The free feeds are also observed daily into an append-only log committed to this
+repository (`data/observations/`), which is the only thing here that can answer
+"is self-hosting actually getting cheaper". Two rules govern all of it:
+
+- **Cadence follows cost.** Free sources run on a timer. Anything that spends
+  money — the GPU benchmark sweep — runs only on a human dispatch, never a cron.
+- **Provenance is recorded, never assumed.** A reading taken from a cached
+  snapshot is never logged as if an upstream confirmed it today.
+
+Read **[docs/data-pipeline.md](docs/data-pipeline.md)** before adding a data
+source or changing how one is refreshed. It covers the log format, the gate that
+protects it, and the re-pin ritual for moving the paper.
+
 ## What is most useful
 
 **Correcting the KV-cache architecture table.** The highest-value contribution, and

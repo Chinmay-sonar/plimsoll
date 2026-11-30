@@ -1,0 +1,74 @@
+# Daily observation of the free data sources.
+#
+# This is the cheap half of the data pipeline, and it runs as often as it can because
+# it costs nothing: the LiteLLM price feed and the Vast spot feed are public and
+# unmetered. It appends to data/observations/<source>/YYYY-MM.jsonl and commits.
+#
+# What it is FOR: this repository computes everything from numbers that move, and
+# until now it kept no record of them moving. The app reads live, the paper reads a
+# pin, and both forget. A year of these files is the first thing here that can answer
+# "is self-hosting getting cheaper or are we just saying so".
+#
+# Rows are written only when a value actually moves; one digest line per source per
+# run is written regardless, so a quiet day is distinguishable from a broken job.
+# That keeps the yearly cost around a megabyte instead of seventeen.
+#
+# Deliberately NOT here: anything that spends money. The GPU benchmark sweep rents
+# real hardware and lives in benchmark.yml behind a manual dispatch. Free sources run
+# on a timer; paid sources run when a human decides to pay.
+name: Observe free data sources
+
+on:
+  schedule:
+    - cron: '20 7 * * *'   # daily, 07:20 UTC — after the weekly refresh job at 06:00
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Observe only this source: token-prices, gpu-prices or openrouter (blank = all)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+# A second run while one is mid-commit would race on the same files.
+concurrency:
+  group: observe
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Observe
+        run: npm run observe ${{ inputs.source && format('-- --source {0}', inputs.source) || '' }}
+
+      # An observation file that does not parse is worse than none, because the next
+      # run's change detection reads it back to decide what moved. Nothing is
+      # committed until the whole log validates.
+      - name: Validate the observation log
+        run: npm run observe:check
+
+      - name: Commit if changed
+        run: |
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- data/observations; then
+            echo 'Nothing appended — no source moved and no digest was due.'
+            exit 0
+          fi
+          moved=$(git diff -- data/observations | grep -c '^+.*"k":"obs"' || true)
+          git add data/observations
+          git commit -m "chore(data): daily observation — ${moved} value(s) moved
+
+          Automated by .github/workflows/observe.yml"
+          git push

@@ -1,0 +1,142 @@
+# Weekly: has the paper drifted from reality?
+#
+# The paper's tables are computed against pinned feed snapshots so its published
+# figures stay reproducible — a reader who checks out the tag gets the numbers the
+# PDF prints. The cost of that choice is that the pin goes stale silently, and the
+# longer it sits the more the document quietly disagrees with the live app.
+#
+# This job regenerates every published figure against the LIVE feeds and reports what
+# re-pinning today would move. It changes NOTHING: a DOI'd document must not move
+# because a cron job ran. It opens an issue so a human decides.
+#
+# One issue, reused. A weekly job that opens a fresh issue trains everyone to ignore
+# it; this one edits the existing issue in place so there is a single, current answer
+# to "how stale is the paper right now".
+name: Paper drift check
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'   # weekly, Monday 08:00 UTC
+  workflow_dispatch:
+    inputs:
+      threshold:
+        description: 'Report changes at or above this percent'
+        type: string
+        default: '5'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Measure drift
+        id: drift
+        run: |
+          THRESH='${{ inputs.threshold || '5' }}'
+          # One pass, both forms. The report exits non-zero when there is material
+          # drift, which is the expected outcome most weeks rather than a failure,
+          # so don't let it kill the job.
+          node scripts/paper-drift.mjs --threshold "$THRESH" --out drift || true
+          node -e "
+            const d = require('./drift.json');
+            const out = [];
+            out.push('material=' + (d.materialChanges ?? 0));
+            out.push('total=' + (d.totalChanges ?? 0));
+            out.push('ok=' + (d.ok ? '1' : '0'));
+            const oldest = Math.max(...Object.values(d.pins || {}).map(p => p ? p.daysOld : 0), 0);
+            out.push('pinage=' + oldest);
+            require('fs').appendFileSync(process.env.GITHUB_OUTPUT, out.join('\n') + '\n');
+          "
+
+      - name: Open or update the drift issue
+        uses: actions/github-script@v8
+        env:
+          MATERIAL: ${{ steps.drift.outputs.material }}
+          PINAGE: ${{ steps.drift.outputs.pinage }}
+          OK: ${{ steps.drift.outputs.ok }}
+        with:
+          script: |
+            const fs = require('fs')
+            const report = fs.readFileSync('drift.txt', 'utf8')
+            const material = Number(process.env.MATERIAL || 0)
+            const pinAge = Number(process.env.PINAGE || 0)
+            const ok = process.env.OK === '1'
+            const TITLE = 'Paper drift: pinned figures vs live feeds'
+
+            // Nothing to say: no drift and the pin is recent. Close any open issue so
+            // a green state is actually visible rather than just unreported.
+            const existing = (await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'paper-drift'
+            })).data[0]
+
+            if (ok && material === 0 && pinAge < 45) {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number,
+                  body: `Drift cleared as of ${new Date().toISOString().slice(0, 10)} — every published figure reproduces against the live feeds. Closing.`
+                })
+                await github.rest.issues.update({
+                  owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, state: 'closed'
+                })
+              }
+              core.info('No material drift; nothing to file.')
+              return
+            }
+
+            const body = [
+              `_Updated automatically by [paper-drift.yml](../blob/main/.github/workflows/paper-drift.yml) on ${new Date().toISOString().slice(0, 10)}. Nothing has been changed in the repository._`,
+              '',
+              `**${material} published figure(s) would move by 5% or more** if the feeds were re-pinned today. The oldest pin is **${pinAge} days** old.`,
+              '',
+              'This is expected and not a bug: the paper pins its feeds so its printed numbers stay reproducible. This issue exists so the staleness is a decision rather than an accident.',
+              '',
+              '<details><summary>Full drift report</summary>',
+              '',
+              '```',
+              report.trim(),
+              '```',
+              '',
+              '</details>',
+              '',
+              '### To move the paper deliberately',
+              '',
+              '```bash',
+              'npm run refresh:paper     # re-pin the feeds',
+              'npm run paper:figures     # regenerate every table',
+              'npm test                  # the golden transcript fails and names each figure that moved',
+              'npm run test:update       # accept them',
+              '```',
+              '',
+              'Then edit the prose so it agrees with the new numbers, regenerate the charts and PDF, and cut a new DOI version. The golden-transcript failure is the checklist: every figure it names is a number the text may describe in words.',
+              '',
+              '### To leave it alone',
+              '',
+              'Also fine. Close this issue; it will reopen next Monday with current numbers.'
+            ].join('\n')
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: existing.number, title: TITLE, body
+              })
+              core.info(`Updated issue #${existing.number}`)
+            } else {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title: TITLE, body, labels: ['paper-drift', 'documentation']
+              })
+              core.info(`Opened issue #${created.data.number}`)
+            }

@@ -212,6 +212,20 @@ commits it only if something changed. It can also be triggered by hand from the
 Actions tab. A stale snapshot still serves — the UI and `/api/openrouter` report
 its age rather than hiding it.
 
+Alongside that, the free feeds are **observed daily** into an append-only log that
+lives in this repository, so there is a trend to read a year from now:
+
+```bash
+npm run observe          # append today's readings to data/observations/
+npm run observe:check    # validate the log (also runs in CI)
+npm run paper:drift      # has the paper fallen behind the live feeds?
+```
+
+The governing rule is that **cadence follows cost**: free sources run on a timer,
+and anything that spends money runs only when a human dispatches it. The full
+design — what runs when, why rows are change-only, how provenance is recorded, and
+the ritual for moving the paper — is in **[docs/data-pipeline.md](docs/data-pipeline.md)**.
+
 **What OpenRouter gives us that LiteLLM doesn't:**
 
 - **Serving precision per provider.** The same model is served at anything from

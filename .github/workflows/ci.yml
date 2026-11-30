@@ -160,6 +160,12 @@ jobs:
             console.log('history ok:', h.points, 'points');
           "
 
+      # The observation log is append-only and read back by the next run to decide
+      # what moved, so a corrupt or out-of-order append has to be caught before it
+      # lands — not on the morning it silently misreports a price as unchanged.
+      - name: The observation log must be valid and append-only
+        run: npm run observe:check
+
       - name: The offline fallback must still price the catalogue
         run: |
           node --input-type=module -e "
