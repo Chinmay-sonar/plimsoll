@@ -15,6 +15,8 @@ import { modelEconomics, deriveWorkload, decomposeCost, vramNeed, gpusNeeded,
          deriveConcurrency } from '../client/src/hwcalc.js'
 import { BENCHMARKS, throughputFor } from '../client/src/throughput.js'
 import { servingPrecisionMap } from '../server/openrouter.js'
+import { getPrices } from '../server/prices.js'
+import { getGpuPrices } from '../server/gpuprices.js'
 
 const J = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 // Pinned like the price feeds: CI refreshes the live snapshot weekly, and §13 has
@@ -25,11 +27,15 @@ const orSnap = process.argv.includes('--live')
 const hist = J('../server/price-history.json')
 const LIVE = process.argv.includes('--live')
 
+// The live path calls the feed modules directly rather than a running server. The
+// /api routes are thin pass-throughs over exactly these functions, so the data is
+// identical — but a drift check that needs `npm start` first cannot run unattended,
+// and this path exists to be run unattended.
 const feed = LIVE
-  ? await (await fetch('http://localhost:3001/api/prices')).json()
+  ? await getPrices()
   : { prices: J('../server/paper-prices.json').prices, asOf: J('../server/paper-prices.json').asOf }
 const gpuFeed = LIVE
-  ? await (await fetch('http://localhost:3001/api/gpus')).json()
+  ? await getGpuPrices()
   : J('../server/paper-gpu-prices.json')
 
 // ---- the exact configuration behind every table below -------------------------
