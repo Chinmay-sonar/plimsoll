@@ -42,17 +42,26 @@ console.log(`  catalogue gpu id: ${gpu ?? 'UNMAPPED — add it to GPU_BANDWIDTH 
 // ---- 1. the tensor-parallel claim -------------------------------------------
 console.log('\n1. DOES PARALLELISM BUY CAPACITY RATHER THAN SPEED? (§6)')
 const base = peak[tps[0]]
-let verdict = 'supported'
 for (const tp of tps) {
   const scale = peak[tp] / base
   const linear = tp / tps[0]
-  if (scale > 1.25) verdict = 'CONTRADICTED'
   console.log(`   tp=${String(tp).padStart(2)}  ${Math.round(peak[tp]).toLocaleString().padStart(9)} tok/s   measured ${scale.toFixed(2)}x   linear would be ${linear.toFixed(1)}x`)
 }
-console.log(`   -> the paper's assumption (flat, 1.00x) is ${verdict}`)
-if (verdict === 'CONTRADICTED') {
-  console.log('      §6 must be rewritten, and TP_BUYS_CAPACITY_NOT_SPEED set false.')
-  console.log('      This is a bigger result than the cost tables; lead with it.')
+
+// A sweep at one tensor-parallel degree says NOTHING about tensor-parallel scaling.
+// Reporting "supported" there would be a vacuous confirmation of a published claim
+// from a run with no bearing on it — the worst possible output of this script,
+// because it reads exactly like evidence.
+if (tps.length < 2) {
+  console.log(`   -> only tp=${tps[0]} was swept, so this run CANNOT speak to §6 either way.`)
+  console.log('      Re-run with --tp 1,2 or wider on a multi-GPU box to test that claim.')
+} else {
+  const verdict = tps.some((tp) => peak[tp] / base > 1.25) ? 'CONTRADICTED' : 'supported'
+  console.log(`   -> the paper's assumption (flat, 1.00x) is ${verdict}`)
+  if (verdict === 'CONTRADICTED') {
+    console.log('      §6 must be rewritten, and TP_BUYS_CAPACITY_NOT_SPEED set false.')
+    console.log('      This is a bigger result than the cost tables; lead with it.')
+  }
 }
 
 // ---- 2. the batch-size term the model does not have -------------------------
