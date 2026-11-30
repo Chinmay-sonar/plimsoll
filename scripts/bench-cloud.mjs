@@ -59,6 +59,10 @@ const CFG = {
   // Weights to pull before anything runs. The default model is ~61GB of bf16
   // safetensors, quantised on load.
   modelGb: Number(flag('model-gb', 61)),
+  // The container image, which is pulled unless the host already has it. Counted
+  // in the job-cost estimate because a host that is cheap per hour and slow on the
+  // wire bills for the pull either way.
+  imageGb: Number(flag('image-gb', 10)),
   runMinutes: Number(flag('run-minutes', 20)),
   // Requests per cell. The remote sweep defaults to 200 and raises it to
   // concurrency*2 when that is larger, so this only ever binds the LOW-concurrency
@@ -140,7 +144,14 @@ async function findOffers() {
     // the startup timeout. The headline rate is not the cost — which is the argument
     // the rest of this repository exists to make.
     .map((o) => {
-      const downloadMin = o.inet > 0 ? (CFG.modelGb * 1024) / (o.inet / 8) / 60 : 999
+      // The weights are not the only thing pulled. The vLLM image is roughly 10GB
+      // and is only free when the host happens to have it cached, which cannot be
+      // known before renting — observed both ways across these runs, 2 minutes of
+      // provisioning when cached and 4+ when not. Charging for it is the honest
+      // default: the alternative systematically under-prices slow-link hosts, which
+      // is the exact error this ranking exists to avoid.
+      const pullGb = CFG.modelGb + CFG.imageGb
+      const downloadMin = o.inet > 0 ? (pullGb * 1024) / (o.inet / 8) / 60 : 999
       const totalMin = downloadMin + CFG.runMinutes
       return { ...o, downloadMin, totalMin, jobCost: (o.dph * totalMin) / 60 }
     })
