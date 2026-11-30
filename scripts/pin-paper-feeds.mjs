@@ -39,6 +39,21 @@ async function pinSnapshot() {
 }
 
 async function main() {
+  // --snapshot-only moves the provider pin without touching the price pins.
+  //
+  // The two answer different questions. §13 is computed from the OpenRouter snapshot
+  // and §5/§6 from the price feeds, so a finding that lives entirely in §13 — such as
+  // throughput becoming available — should not be forced to restate every price-driven
+  // table in the document as the price of being published. Keeping them separable is
+  // what makes a paper update small enough to review.
+  if (argv.includes('--snapshot-only')) {
+    await pinSnapshot()
+    console.log('\nPinned the provider snapshot only; price pins untouched.')
+    console.log('Regenerate and check which tables moved:')
+    console.log('  npm run paper:figures && npm test')
+    return
+  }
+
   for (const [route, file] of targets) {
     const url = new URL(file, import.meta.url)
     let before = null

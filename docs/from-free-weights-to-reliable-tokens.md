@@ -131,7 +131,9 @@ Because throughput scales by replica rather than by width: warm pools so cold st
 **Layer 8 — Reliability.** *Health, drain, failover.*
 Health checks that detect a wedged GPU, graceful drain, rolling upgrades that do not sever in-flight token streams, and failover when a node fails mid-generation.
 *Why it resists:* streaming makes this harder than conventional web serving. A request that has already delivered 200 tokens to a user cannot simply be retried.
-**Evidence:** observed 30-minute uptime across 205 provider-endpoints ranges from **27% to 100%** [6] — an indication of how widely operational competence varies among organisations doing this professionally. And the hardware itself fails often enough to plan for: Meta's Llama training run saw roughly **one unexpected interruption per 50,000 GPU-hours**, against which "running a single node of eight GPUs for inference for an entire year is over 70,000 GPU-hours" [18, p. 196]. A single-replica deployment is therefore more likely than not to be interrupted within a year, which is why availability costs a spare rather than a procedure. This tool defaults to no redundancy, and §10 records that as a way in which it understates the self-host side.
+**Evidence:** observed 30-minute uptime across 163 reporting provider-endpoints ranges from **87% to 100%** [6], with a median of 100%. This figure has **moved against the claim it was cited for.** A previous snapshot of the same feed showed a 27%–100% range, which read as strong evidence that operational competence varies widely among organisations doing this professionally; one quarter later the floor has risen by sixty points. Either the market has tightened or the earlier floor was a transient outage caught in a weekly sample — this feed cannot distinguish them, and the honest reading is that **short-window uptime is too volatile to carry the argument**. The one-day series is steadier and still shows non-uniformity (§13.1: 16% of endpoints below 99%, p10 of 98.3%), but the strong form of the variance claim no longer has the support it was given here.
+
+The durable part of the argument does not rest on provider uptime at all. The hardware itself fails often enough to plan for: Meta's Llama training run saw roughly **one unexpected interruption per 50,000 GPU-hours**, against which "running a single node of eight GPUs for inference for an entire year is over 70,000 GPU-hours" [18, p. 196]. A single-replica deployment is therefore more likely than not to be interrupted within a year, which is why availability costs a spare rather than a procedure. This tool defaults to no redundancy, and §10 records that as a way in which it understates the self-host side.
 **Rented:** someone else carries the pager. **Owned:** you carry the pager.
 
 **Layer 9 — Utilisation.** *The layer that cannot be fully replicated.*
@@ -687,32 +689,40 @@ A team hosting a model themselves has no reference for what "running this proper
 
 ### 13.1 What a neocloud actually discloses
 
-Measured across the weekly snapshot: **225 provider-endpoints, 36 models, 50 providers** — drawn from a directory of 112.
+Measured across the weekly snapshot: **197 provider-endpoints, 32 models, 44 providers** — drawn from a directory of 124.
 
 | Field | Coverage | What it tells a buyer |
 |---|---|---|
 | Price in / out | **100%** | The commercial term |
 | Context length | **100%** | The usable window — and it is *not* a property of the model |
 | Uptime, 1 day | 98% | Whether it was available |
-| Uptime, 30 minutes | 87% | Whether it is available now |
+| Uptime, 30 minutes | 83% | Whether it is available now |
 | Status | **100%** | Whether it is accepting traffic |
-| Serving quantisation | 66% | What you are actually being served |
-| **Throughput** | **0%** | — |
-| **Latency** | **0%** | — |
+| Serving quantisation | 79% | What you are actually being served |
+| **Throughput** | **94%** | How fast it served — *measured by the gateway, not the provider* |
+| **Latency** | **94%** | Time to first token, on the same basis |
 
-At the provider level: privacy policy 87%, terms 87%, headquarters 66%, datacentre locations 53%, status page 35%.
+At the provider level: privacy policy 90%, terms 90%, headquarters 72%, datacentre locations 56%.
 
-**A correction.** An earlier draft of this section read the two zeroes as a market-transparency finding — that nobody publishes performance. That claim is withdrawn. Appendix A-5 states, in this same document, that throughput and latency are *null without an API key*, and this snapshot is an unauthenticated pull. **The zeroes measure our access, not the market's disclosure.** Re-measuring with a key is the correct experiment and has not been run.
+**The experiment this section called for has now been run.** An earlier version of this table reported throughput and latency at 0% and read that as a market-transparency finding. That reading was withdrawn, on the grounds that the snapshot was an unauthenticated pull and the zeroes therefore measured our own access rather than the market's disclosure. Re-measuring with a key was named as the correct experiment.
 
-**What the table does support** is narrower and still useful: price, availability and status are disclosed *uniformly and without authentication*, while precision is disclosed by two thirds of endpoints and performance requires privileged access. A buyer comparing vendors on public information can compare what things cost and whether they were up, and cannot compare how well they served — which is a statement about the public surface, not about what providers hold.
+It was run, and the withdrawal was right: with an authenticated pull, **94% of endpoints carry both throughput and latency**. The zeroes were an artefact of access. Any reader who saw the earlier figure should discard it.
+
+**What the corrected data supports is a sharper claim than the one withdrawn.** Performance *is* visible — but no provider self-reports it. It is measured *for* the market by the intermediary routing the traffic, as a 30-minute median, at a batch size and context length the buyer never chose and cannot see. And those unseen conditions dominate the result:
+
+> **The same weights, served by 22 different providers, run between 12 and 619 tokens/sec — a 52× spread.** Ten of the twenty-four models with more than one reporting provider vary by 3× or more.
+
+A 52× spread on identical weights cannot be a property of the weights. It is a property of the deployment: batch policy, precision, hardware, context limit, admission control — the layers this paper is about. The performance number a buyer can see is thus real but non-transferable; it describes one operator's choices under load the buyer cannot observe. The number that prices *your* deployment is the one measured at *your* batch profile, which is the single measurement a self-host operator can make and a buyer cannot.
+
+This strengthens rather than softens §13's thesis. The market's public surface does let you compare cost and availability. It does not let you compare *your* prospective deployment against a provider's, because the published speed is conditioned on a workload that is not yours.
 
 Three consequences follow, each visible in the same data.
 
-*Availability is not uniform and is not excellent.* Median one-day uptime is 99.7%, but **26% of endpoints sit below 99%** and the tenth percentile is 96.4%. On the same model, from providers a buyer would treat as interchangeable.
+*Availability is not uniform.* Median one-day uptime is 100.0%, but **16% of endpoints sit below 99%** and the tenth percentile is 98.3%. On the same model, from providers a buyer would treat as interchangeable. These figures are better than the previous snapshot's — median 99.7%, 26% below 99%, p10 96.4% — and the improvement is itself a caution: a single quarter moved them materially, so any absolute uptime claim here is a reading, not a constant.
 
-*The model is not the product; the deployment is.* **18 of 36 models are served at more than one precision** across providers, and **21 of 36 have providers disagreeing on the context length** they will accept. Two customers using "the same model" from two providers are not using the same thing.
+*The model is not the product; the deployment is.* **14 of 32 models are served at more than one precision** across providers, and **13 of 32 have providers disagreeing on the context length** they will accept. Two customers using "the same model" from two providers are not using the same thing — and, per the throughput spread above, may not be getting within 50× of the same speed.
 
-*Quantisation is disclosed only two thirds of the time.* 76 of 225 endpoints declare nothing. A price that looks competitive may be a heavier quantisation, and there is no way to tell from the listing.
+*Quantisation is still undisclosed by a fifth of endpoints.* 41 of 197 declare nothing, up from two thirds disclosure to 79%. A price that looks competitive may be a heavier quantisation, and there is no way to tell from the listing.
 
 ### 13.2 The parity list
 
@@ -722,14 +732,14 @@ The columns above are what a professional serving operation is expected to be ab
 |---|---|---|
 | Price per 1M in / out | **Loaded cost per 1M**, including idle and people | Your cost is fixed and theirs is variable; unit cost only becomes comparable after division |
 | Context length offered | **Context you can actually serve at your concurrency** | This is a memory result, not a model property — §6 |
-| Uptime, 1d and 30m | **Availability, measured the same way** | Compare against a median of 99.7% and a p10 of 96.4%, not against a feeling |
-| Serving quantisation | **The precision you serve at, and who validated quality** | Disclosed by only 66% of endpoints; you have no excuse, you chose it |
+| Uptime, 1d and 30m | **Availability, measured the same way** | Compare against a median of 100.0% and a p10 of 98.3%, not against a feeling |
+| Serving quantisation | **The precision you serve at, and who validated quality** | Undisclosed by 21% of endpoints; you have no excuse, you chose it |
 | Status | **Whether you are shedding load, and on what policy** | Admission control is a decision even when nobody makes it |
-| *(not published)* | **Throughput, tokens/sec at your real batch profile** | You can measure what the market cannot. This is your advantage, not your burden |
-| *(not published)* | **Time to first token, and inter-token latency at p95** | As above: measurable locally, unavailable to a buyer |
-| *(not published)* | **Goodput — the share delivered inside the objective** | §12.4. Nobody publishes it; you can compute it |
+| Throughput, *as measured by the gateway* | **Throughput at your real batch profile** | Theirs is a 30-minute median at a batch size and context you did not choose; the 52× spread is made of exactly those choices |
+| Latency, *as measured by the gateway* | **Time to first token, and inter-token latency at p95** | A median over gateway traffic hides the tail, and the tail is what your users feel |
+| *(not published)* | **Goodput — the share delivered inside the objective** | §12.4. Nobody publishes it, because it requires an objective; you can compute it |
 
-**The asymmetry is the useful part.** A local operator can be *more* transparent than any provider, because the fields providers withhold are precisely the ones a local operator can measure directly — they own the box. Throughput, tail latency and goodput are unavailable to a buyer comparing vendors and trivially available to a team running its own fleet, if anyone thinks to record them.
+**The asymmetry is the useful part, and it is not the one an earlier version of this section claimed.** Performance is not withheld from the market — it is *mediated*: measured by a third party, under conditions the buyer neither sets nor sees, and summarised as a median. A local operator's advantage is therefore not access to a secret number. It is **conditioning**: they can measure throughput, tail latency and goodput at their own batch profile, against their own objective, on hardware they chose. That is the number that prices their deployment, and no published figure can substitute for it — which is why the 52× spread is a finding about the limits of vendor comparison, not a complaint about disclosure.
 
 ### 13.3 The minimum a local deployment should be able to state
 
@@ -758,7 +768,7 @@ Served live at `GET /api/sources`, so that this table and the machine-readable c
 | A-2 | Provider price spread | Derived from A-1 | Minimum, median and maximum across keys serving a model | **derived** | 6h | Hyperscaler managed offerings excluded; median over keys, not providers |
 | A-3 | GPU rental prices | Vast.ai marketplace [7] | Live per-GPU-hour minimum, median, maximum on rentable offers | **measured** | 6h | Community and spot capacity; below contracted enterprise pricing |
 | A-4 | Price history and decline rate | Git history of [5] | 21 dated commits normalised through the live code path | **derived** | monthly | Matchers occasionally span model generations; provider set drifts within the basket |
-| A-5 | Serving precision, uptime, jurisdiction | OpenRouter API [6] | Weekly committed snapshot of per-provider endpoints | **measured** | weekly | Throughput and latency are null without an API key |
+| A-5 | Serving precision, uptime, jurisdiction, throughput, latency | OpenRouter API [6] | Weekly committed snapshot of per-provider endpoints | **measured** | weekly | Throughput and latency require an authenticated pull; they are gateway measurements at an unknown batch size and context length, so they are not like-for-like with a self-host estimate |
 | A-6 | Second-source price agreement | A-1 against A-5 | Ratio of medians per model | **derived** | weekly | Sources are not independent; OpenRouter appears within A-1 for 10 models |
 | A-7 | GPU purchase price and node cost | Vendor and reseller street pricing [10] | Manual, dated constant | **published** | manual | Varies by volume, region and vendor relationship; node cost is an allocation |
 | A-8 | Model specifications | Model cards and provider documentation [12] | Hand-maintained catalogue | **published** | per review | Stales between reviews; knowledge cutoffs frequently unpublished |

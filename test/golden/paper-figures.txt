@@ -1,5 +1,5 @@
 PAPER FIGURES — tokencalci
-prices as of 2026-10-01 · GPU feed 2026-10-01 · openrouter snapshot 2026-10-04
+prices as of 2026-10-01 · GPU feed 2026-10-01 · openrouter snapshot 2026-11-29
 workload: 200,000 req/day, 2000 in / 500 out,
 peakiness 3 => 1,041,667 tok/min peak, 33.3% duty
 hardware: H100 80GB @ $2.4/hr (constant), capex $28000, 36mo amortisation
@@ -10,7 +10,7 @@ TABLE 1 — cost vs neocloud, at the precision providers actually serve
 
 model                served  TPT  VRAM   fleet   floor$  floor×   loaded$  loaded×  verdict
 Qwen3 30B-A3B        fp8      1    61GB    1gpu    0.01   0.07×     0.32    1.65×  neocloud
-Gemma 4 31B          int4     2    88GB    2gpu    0.02   0.13×     0.42    2.17×  neocloud
+Gemma 4 31B          fp8      2   106GB    2gpu    0.04   0.19×     0.42    2.17×  neocloud
 Llama 3.3 70B        fp8      3   170GB    3gpu    0.06   0.25×     0.51    2.12×  neocloud
 gpt-oss-120b         int4     2    90GB    2gpu    0.02   0.08×     0.42    1.73×  neocloud
 DeepSeek V3.2        fp8     11   823GB   11gpu    0.20   0.48×     1.25    2.97×  neocloud
@@ -60,11 +60,11 @@ worst genuinely held-out residual: 1.38× (A100 — no FP8 tensor cores, archite
 ──────────────────────────────────────────────────────────────────────────────
 TABLE 4 — cross-feed disagreement, with sample sizes and contamination
 
-comparable models: 36
-disagree >1.5x:    7  (19%)   worst llama-70b at 2.95x
-thin on one side (n<=2): 16  — these are sampling artefacts, not feed disagreement
-LiteLLM medians containing an OpenRouter row: 33 — to that extent the feeds are NOT independent
-medians taken over KEYS not providers: 25/36 models have more keys than providers (347 keys vs 213 providers)
+comparable models: 32
+disagree >1.5x:    4  (13%)   worst llama-8b at 2.93x
+thin on one side (n<=2): 12  — these are sampling artefacts, not feed disagreement
+LiteLLM medians containing an OpenRouter row: 30 — to that extent the feeds are NOT independent
+medians taken over KEYS not providers: 22/32 models have more keys than providers (296 keys vs 188 providers)
 
 
 ──────────────────────────────────────────────────────────────────────────────
@@ -72,9 +72,9 @@ TABLE 5 — what moves the needle on release day, across the catalogue
 
 catalogue size: 55
   fits on ONE H100 80GB at served precision : 21  (38%)
-  fleet size differs from the fp16 estimate  : 18
+  fleet size differs from the fp16 estimate  : 17
   no live provider match (self-host by default): 6
-  serving-precision basis: {"observed":15,"estimate":37,"published":3}
+  serving-precision basis: {"observed":18,"estimate":35,"published":2}
 
 provider depth vs price (tested, NOT supported — non-monotonic, confounded by tier):
   1 provider   n=  6   median $0.900
@@ -88,7 +88,7 @@ TABLE 6 — VRAM decomposed, at the benchmark serving context (1K ctx, 256 concu
 
 model                prec  weights     KV  other   TOTAL   old(x1.3)  GPUs  KV arch
 Qwen3 30B-A3B        fp8       30GB    26GB     5GB     60GB        39GB     1  published
-Gemma 4 31B          int4      16GB    69GB     3GB     87GB        20GB     2  estimate
+Gemma 4 31B          fp8       31GB    69GB     6GB    106GB        40GB     2  estimate
 Llama 3.3 70B        fp8       70GB    86GB    14GB    170GB        91GB     3  published
 gpt-oss-120b         int4      59GB    19GB    12GB     89GB        76GB     2  published
 DeepSeek V3.2        fp8      671GB    18GB   133GB    823GB       872GB    11  estimate
@@ -120,29 +120,29 @@ The workload shape moves the answer more than the model choice does.
 ──────────────────────────────────────────────────────────────────────────────
 TABLE 8 — what a neocloud discloses, across the weekly snapshot
 
-provider-endpoints: 225 · models: 36 · serving providers: 50 · provider directory: 112
-snapshot fetched 2026-10-04
+provider-endpoints: 197 · models: 32 · serving providers: 44 · provider directory: 124
+snapshot fetched 2026-11-29
 
 field                coverage
   price in            100%
   price out           100%
   context length      100%
   uptime 1d            98%
-  uptime 30m           87%
+  uptime 30m           83%
   status              100%
-  quantisation         66%
-  throughput            0%
-  latency               0%
+  quantisation         79%
+  throughput           94%
+  latency              94%
 
 at the provider level:
-  privacy policy       87%
-  terms                87%
-  headquarters         66%
-  datacentres          53%
+  privacy policy       90%
+  terms                90%
+  headquarters         72%
+  datacentres          56%
   status page          35%
 
-one-day uptime: median 99.7% · p10 96.4% · below 99%: 57 of 220 (26%)
-served at more than one precision:      18 of 36 models
-providers disagreeing on context length: 21 of 36 models
-endpoints declaring no quantisation:     76 of 225
+one-day uptime: median 100.0% · p10 98.3% · below 99%: 31 of 193 (16%)
+served at more than one precision:      14 of 32 models
+providers disagreeing on context length: 13 of 32 models
+endpoints declaring no quantisation:     41 of 197
 

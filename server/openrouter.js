@@ -95,8 +95,18 @@ const num = (v) => (v == null ? null : Number(v))
 // Throughput and latency arrive as percentile distributions, not scalars:
 // {p50, p75, p90, p99}. Passing one through num() yields NaN, which serialises to
 // null — which is how this project came to report that nobody publishes performance
-// data, withdraw the claim blaming its own unauthenticated access, and be wrong twice.
-// The fields were there the whole time, for anonymous callers too.
+// data, and then to withdraw the claim for the wrong reason.
+//
+// Two separate faults produced the same zero, and it took three attempts to
+// disentangle them:
+//
+//   1. this parsing bug, which nulled the fields even when they arrived; and
+//   2. authentication, which genuinely does gate them.
+//
+// Both are real. Verified directly against the endpoints route for gpt-oss-120b:
+// anonymous returns throughput_last_30m for 0 of 22 endpoints, an authenticated
+// call returns it for 22 of 22. So the key is required AND the shape had to be
+// handled — fixing either alone still yields nothing.
 const pct = (v) => {
   if (v == null || typeof v !== 'object') return null
   const out = {}
