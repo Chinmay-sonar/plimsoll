@@ -376,11 +376,22 @@ async function main() {
       }
     }
 
-    // Take whatever exists, finished or not.
+    // Take whatever exists, finished or not — but prefer the FINISHED file.
+    //
+    // partial.json is rewritten after every cell and never deleted on success, so a
+    // completed sweep leaves both files behind. Reading the partial first meant a
+    // fully successful run was recorded as `partial: true`, without its gpuHours,
+    // while the authoritative file sat next to it ignored.
+    const candidates = [
+      'ls -1 /work/data/benchmarks/*.json 2>/dev/null | grep -v partial.json | head -1',
+      'echo /work/data/benchmarks/partial.json'
+    ]
     let raw = ''
-    for (const f of ['/work/data/benchmarks/partial.json', '/work/data/benchmarks/*.json']) {
+    for (const cmd of candidates) {
       try {
-        raw = sshRun(`cat ${f} 2>/dev/null | head -c 400000 || true`).trim()
+        const path = sshRun(cmd).trim().split('\n')[0]
+        if (!path) continue
+        raw = sshRun(`cat ${path} 2>/dev/null | head -c 400000 || true`).trim()
         if (raw.startsWith('{')) break
       } catch { /* try the next */ }
     }
