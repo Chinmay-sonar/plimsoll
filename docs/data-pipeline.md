@@ -210,12 +210,34 @@ results, because a run that dies at 80% should not return nothing. Earlier versi
 did exactly that, three times.
 
 Before spending real money: run the smoke test. A 0.6B model on one cheap GPU
-exercises the entire lifecycle for about a cent.
+exercises the entire lifecycle for a few cents.
 
 ```bash
 npm run bench:cloud -- --yes --gpus 1 --min-vram 16 --model Qwen/Qwen3-0.6B \
-  --model-gb 2 --tp 1 --conc 1,8 --run-minutes 15 --max-price 1 --max-minutes 40
+  --model-gb 2 --precision fp16 --tp 1 --conc 1,8,32 --prompts 32 \
+  --run-minutes 20 --max-price 0.5 --max-minutes 45 --disk 60
 ```
+
+**`--prompts` is not optional on a cheap run.** The sweep defaults to 200 requests
+per cell and raises that to `concurrency × 2` when larger, so the default only ever
+binds the *low*-concurrency cells — and those are the serial ones. 200 prompts at
+concurrency 1 is 200 sequential 512-token generations, roughly a quarter of an hour
+for a single cell. The first smoke test sat there until its budget expired.
+
+### What goes wrong, and what the harness now tells you
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| "ran out of time before completing a single cell" | A serial cell at 200 prompts, or a server that never started | Read the **vLLM output** section the error now prints |
+| "only N min left under the cap" | Provisioning ate the budget; the image pull is ~10GB | Re-run with the `--max-minutes` the message suggests |
+| "no vLLM log — the server process wrote nothing" | vLLM never execed | Check the image and `--precision` |
+
+Two clocks, deliberately: a **money cap** (`--max-minutes`) from the moment billing
+starts, after which the box dies regardless, and a **sweep budget**
+(`--run-minutes`) that starts when the sweep does. The on-box health wait
+(`--health-minutes`) is derived to sit strictly *inside* the sweep budget, leaving a
+third of it to report a failure — because a health wait that consumes the whole
+budget gets the box destroyed mid-wait and takes the reason with it.
 
 See [benchmark-protocol.md](benchmark-protocol.md) for the measurement rules and
 [credentials.md](credentials.md) for which keys are free, which cost money, and how
