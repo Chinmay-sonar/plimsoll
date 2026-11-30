@@ -88,6 +88,17 @@ proof the pipeline ran, and it carries the count of what was checked.
 **Why `was` rides along.** When a price moves the next question is always *from
 what*, and a reader should not have to scan backwards through the file to find out.
 
+**Why some changes are ignored.** A source can declare what counts as movement.
+GPU offer counts tick up and down as listings come and go, and the first day of
+real data logged two GPUs purely because `n` went 31→33 and 12→13 with *identical
+prices*. Depth is real information, so it is still recorded — but only when the
+market actually thinned or deepened (±25%), not for every listing churn. The
+digest reports `belowThreshold` so a suppressed change is disclosed rather than
+silently dropped.
+
+Tune this per source, and keep the bar low: the risk is not a file that is too big,
+it is a file so noisy that nobody reads it and a real movement goes unnoticed.
+
 ### Provenance is recorded, never assumed
 
 The log distinguishes what was *verified today* from what was merely *read from a

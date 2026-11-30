@@ -94,21 +94,36 @@ function write(source, lines) {
 }
 
 // Walk a set of entities, emit a row for each one that moved, and a digest either way.
-function record(source, entities, meta = {}) {
+//
+// `significant` lets a source say what counts as movement. The default is any change
+// at all, which is right when every field is a value someone acts on. It is wrong for
+// a field that churns on its own: GPU offer counts tick up and down as listings come
+// and go, and logging each one would guarantee a row per GPU per day and bury the
+// price movements this log exists to show.
+function record(source, entities, meta = {}, significant = (a, b) => !same(a, b)) {
   const prev = lastKnown(source)
   const moved = []
   const rows = []
+  let ignored = 0
   for (const { id, v } of entities) {
     if (v == null) continue
-    if (same(prev[id], v)) continue
-    rows.push({ k: 'obs', t: today, id, v, ...(prev[id] ? { was: prev[id] } : { first: true }) })
-    if (prev[id]) moved.push(id)
+    const was = prev[id]
+    if (was === undefined) {
+      rows.push({ k: 'obs', t: today, id, v, first: true })
+      continue
+    }
+    if (same(was, v)) continue
+    if (!significant(was, v)) { ignored++; continue }
+    rows.push({ k: 'obs', t: today, id, v, was })
+    moved.push(id)
   }
-  const digest = { k: 'digest', t: today, checked: entities.length, moved: rows.length, ...meta }
+  const digest = { k: 'digest', t: today, checked: entities.length, moved: moved.length,
+    ...(ignored ? { belowThreshold: ignored } : {}), ...meta }
   write(source, [...rows, digest])
   const newly = rows.length - moved.length
   console.log(`  ${source.padEnd(12)} checked ${String(entities.length).padStart(4)}  ` +
     `moved ${String(moved.length).padStart(3)}  new ${String(newly).padStart(3)}` +
+    (ignored ? `  (${ignored} below threshold)` : '') +
     (meta.asOf ? `  (feed as of ${meta.asOf})` : ''))
   return { source, ...digest, movedIds: moved.slice(0, 12) }
 }
@@ -176,12 +191,25 @@ async function observeGpuPrices() {
     // count collapses is a market getting thin, which is the interesting case.
     v: { median: r(g.median, 2), min: r(g.min, 2), max: r(g.max, 2), n: g.n ?? null }
   }))
+  // Any price move is news. A change in offer count is only news when the market
+  // actually thinned or deepened — listings come and go hourly, and the first day of
+  // real data logged L40S and H100 purely because n went 31->33 and 12->13 with
+  // identical prices. Depth still gets recorded, just not for every listing churn.
+  const DEPTH_SHIFT = 0.25
+  const significant = (a, b) => {
+    if (a.median !== b.median || a.min !== b.min || a.max !== b.max) return true
+    if (typeof a.n !== 'number' || typeof b.n !== 'number') return a.n !== b.n
+    if (a.n === 0) return b.n !== 0
+    return Math.abs(b.n - a.n) / a.n >= DEPTH_SHIFT
+  }
+
   return record('gpu-prices', entities, {
     asOf: feed.asOf ?? null,
     live: feed.live ?? null,
     matched: entities.length,
-    expected: GPUS.length
-  })
+    expected: GPUS.length,
+    depthThreshold: DEPTH_SHIFT
+  }, significant)
 }
 
 async function observeOpenRouter() {
