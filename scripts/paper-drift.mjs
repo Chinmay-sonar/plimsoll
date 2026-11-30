@@ -96,7 +96,7 @@ function textReport() {
   for (const [k, v] of Object.entries(ages)) {
     if (!v) { out.push(`  ${k.padEnd(12)} (unreadable)`); continue }
     const flag = v.daysOld > 60 ? '  <- over two months old' : ''
-    out.push(`  ${k.padEnd(12)} ${v.pinnedAt}  ${String(v.daysOld).padStart(3)} days ago${flag}`)
+    out.push(`  ${k.padEnd(12)} ${v.pinnedAt}  ${String(v.daysOld).padStart(3)} day${v.daysOld === 1 ? '' : 's'} ago${flag}`)
   }
 
   if (!changes.length) {
