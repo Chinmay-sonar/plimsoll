@@ -16,7 +16,7 @@
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { dirname, join, basename } from 'node:path'
+import { dirname, join, basename, resolve } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DIR = join(ROOT, 'data', 'benchmarks')
@@ -132,7 +132,10 @@ function validate(file) {
 
 const args = process.argv.slice(2)
 const files = args.length
-  ? args.map((a) => join(ROOT, a))
+  // resolve, not join: join('/repo', '/tmp/x.json') yields '/repo/tmp/x.json' and
+  // the file is reported as malformed JSON when it was simply never opened. A
+  // contributor validating a file by absolute path got a lie about its contents.
+  ? args.map((a) => resolve(ROOT, a))
   : (existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => join(DIR, f)) : [])
 
 if (!files.length) {

@@ -265,6 +265,11 @@ async function main() {
     environment: env,
     engine: { name: 'vLLM', version: env.vllmVersion },
     gpuHoursApprox: Number(gpuHours.toFixed(2)),
+    // The partial writer above records these and this one did not, so a sweep that
+    // FINISHED produced a file the submission validator rejects for a missing
+    // submitter while a sweep that died halfway produced an acceptable one.
+    submitter: { name: process.env.BENCH_SUBMITTER || 'unattributed' },
+    verified: false,
     rows
   }
 
