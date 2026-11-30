@@ -28,7 +28,7 @@
 //   node scripts/ingest-benchmarks.mjs data/benchmarks/<file>.json
 
 import { execFileSync, spawn } from 'node:child_process'
-import { writeFileSync, mkdirSync, existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { writeFileSync, mkdirSync, existsSync, readFileSync, unlinkSync, appendFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -51,6 +51,9 @@ const CFG = {
   inputLen: Number(flag('input', 512)),
   outputLen: Number(flag('output', 512)),
   prompts: Number(flag('prompts', 200)),
+  // Must be set below the driver's --run-minutes, or the driver tears the box down
+  // before this wait can report why the server never came up.
+  healthMinutes: Number(flag('health-minutes', 45)),
   port: Number(flag('port', 8765)),
   warmup: Number(flag('warmup', 20)),
   dryRun: has('dry-run'),
@@ -105,7 +108,12 @@ function quantFlag(precision) {
 // vLLM downloads the weights during startup, so this wait must outlast the pull.
 // Fifteen minutes was not enough for a 61GB model on a 304Mbps link, and the run died
 // mid-download with nothing useful in the error.
-async function waitForHealth(port, timeoutMs = 45 * 60 * 1000) {
+// The caller can shorten this. It MUST be shorter than the driver's sweep budget:
+// at 45 minutes against a 25-minute budget, bench-cloud destroys the box while this
+// is still waiting, so the "never became healthy" error — the one carrying vLLM's
+// output — can never actually be produced. That is how a run came back saying only
+// "ran out of time" with no clue as to why.
+async function waitForHealth(port, timeoutMs = CFG.healthMinutes * 60 * 1000) {
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     try {
@@ -129,14 +137,24 @@ async function withServer(tp, fn) {
   console.log(`\n  starting vLLM: tp=${tp} ...`)
   const proc = spawn('vllm', args, { stdio: ['ignore', 'pipe', 'pipe'] })
   let stderrTail = ''
-  proc.stderr.on('data', (d) => { stderrTail = (stderrTail + d.toString()).slice(-4000) })
-  proc.stdout.on('data', () => {})
+  // Also stream it to disk. Holding vLLM's output only in this process's memory
+  // means it dies with the process, so when the driver gave up and tore the box
+  // down the reason went with it. On disk the driver can fetch it either way.
+  const vllmLog = join(OUT_DIR, `vllm-tp${tp}.log`)
+  try { mkdirSync(OUT_DIR, { recursive: true }) } catch { /* best effort */ }
+  const sink = (d) => {
+    const s = d.toString()
+    stderrTail = (stderrTail + s).slice(-4000)
+    try { appendFileSync(vllmLog, s) } catch { /* best effort */ }
+  }
+  proc.stderr.on('data', sink)
+  proc.stdout.on('data', sink)
 
   try {
     const healthy = await waitForHealth(CFG.port)
     if (!healthy) {
       throw new Error(
-        `server never became healthy at tp=${tp} within 45 minutes.\n\n` +
+        `server never became healthy at tp=${tp} within ${CFG.healthMinutes} minutes.\n\n` +
         `Last output from vLLM (the weights pull is the usual culprit):\n${stderrTail}`)
     }
     console.log('  server ready')

@@ -67,9 +67,21 @@ const CFG = {
   // single cell until the budget died. Until now this was not reachable from here
   // at all, so the driver could not make a cheap run cheap.
   prompts: Number(flag('prompts', 200)),
+  // Kept strictly inside the sweep budget by default. If the on-box health wait
+  // outlasts runMinutes, this driver destroys the box mid-wait and the error that
+  // carries vLLM's output is never produced — which is exactly how a run came back
+  // reporting only "ran out of time".
+  healthMinutes: Number(flag('health-minutes', 0)),   // 0 = derive below
   dryRun: has('dry-run'),
   survey: has('survey'),
   yes: has('yes')
+}
+
+// Leave the sweep a third of its budget, or five minutes, to actually report a
+// failure after the health wait gives up. A health wait that consumes the whole
+// budget cannot tell anyone what went wrong.
+if (!CFG.healthMinutes) {
+  CFG.healthMinutes = Math.max(3, Math.floor(CFG.runMinutes - Math.max(5, CFG.runMinutes / 3)))
 }
 
 const KEY = process.env.VAST_API_KEY
@@ -182,7 +194,8 @@ cd /work && npm ci --omit=dev --silent 2>/dev/null || npm install --silent
 echo "=== sweeping ==="
 node scripts/benchmark-tp.mjs \\
   --model ${CFG.model} --precision ${CFG.precision} \\
-  --tp ${CFG.tp} --conc ${CFG.conc} --prompts ${CFG.prompts}
+  --tp ${CFG.tp} --conc ${CFG.conc} --prompts ${CFG.prompts} \\
+  --health-minutes ${CFG.healthMinutes}
 echo "=== result ==="
 echo "done" > /work/DONE
 `
@@ -397,10 +410,19 @@ async function main() {
     }
     if (!raw.startsWith('{')) {
       const log = (() => { try { return sshRun('tail -n 40 /work-sweep.log || true') } catch { return '(log unreadable)' } })()
+      // The sweep's own stdout says "starting vLLM" and nothing more; vLLM's output
+      // is what explains a server that never came up. Fetch it from disk, because
+      // the sweep process may still be mid-wait and about to be destroyed with it.
+      const vllm = (() => {
+        try {
+          const out = sshRun('tail -n 40 /work/data/benchmarks/vllm-tp*.log 2>/dev/null || true').trim()
+          return out || '(no vLLM log — the server process wrote nothing)'
+        } catch { return '(vLLM log unreadable)' }
+      })()
       const why = done
         ? 'the sweep reported finished but wrote nothing — that is a bug in benchmark-tp.mjs, not a budget problem'
         : `the sweep ran out of time (${CFG.runMinutes}min of sweep budget, ${CFG.maxMinutes}min money cap) before completing a single cell`
-      throw new Error(`no results on the box: ${why}.\n\nLast log:\n${log}`)
+      throw new Error(`no results on the box: ${why}.\n\nSweep log:\n${log}\n\nvLLM output:\n${vllm}`)
     }
     const result = JSON.parse(raw)
     if (!done) console.log('\n  budget expired — recovered partial results')
