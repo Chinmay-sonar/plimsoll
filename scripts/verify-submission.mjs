@@ -18,7 +18,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { dirname, join, basename, relative } from 'node:path'
+import { dirname, join, basename, relative, resolve } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -32,7 +32,19 @@ if (files.length !== 2) {
   process.exit(1)
 }
 
-const load = (f) => ({ path: join(ROOT, f), rel: f, data: JSON.parse(readFileSync(join(ROOT, f), 'utf8')) })
+// resolve, not join: join('/repo', '/tmp/x.json') silently becomes
+// '/repo/tmp/x.json'. And a missing or malformed file is a normal thing to hand
+// this script, so say which file and why rather than throwing a stack trace at
+// somebody who mistyped a path.
+const load = (f) => {
+  const path = resolve(ROOT, f)
+  try {
+    return { path, rel: f, data: JSON.parse(readFileSync(path, 'utf8')) }
+  } catch (e) {
+    console.error(`cannot read ${f}: ${e.code === 'ENOENT' ? 'no such file' : e.message}`)
+    process.exit(1)
+  }
+}
 const [a, b] = files.map(load)
 
 const key = (r) => `tp=${r.tp},conc=${r.concurrency}`
