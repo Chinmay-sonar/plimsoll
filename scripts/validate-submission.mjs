@@ -136,7 +136,15 @@ const files = args.length
   // the file is reported as malformed JSON when it was simply never opened. A
   // contributor validating a file by absolute path got a lie about its contents.
   ? args.map((a) => resolve(ROOT, a))
-  : (existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => join(DIR, f)) : [])
+  // Scanning the directory must skip the sweep's own working files: `.tmp-N.json`
+  // is a per-cell scratch file that a crashed run leaves behind, and partial.json is
+  // an incomplete result by definition. Validating either produces a rejection that
+  // looks like a bad submission and is really just housekeeping.
+  : (existsSync(DIR)
+      ? readdirSync(DIR)
+        .filter((f) => f.endsWith('.json') && !f.startsWith('.') && f !== 'partial.json')
+        .map((f) => join(DIR, f))
+      : [])
 
 if (!files.length) {
   console.log('No submissions to validate.')
