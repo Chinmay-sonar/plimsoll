@@ -72,6 +72,7 @@ const CFG = {
   // carries vLLM's output is never produced — which is exactly how a run came back
   // reporting only "ran out of time".
   healthMinutes: Number(flag('health-minutes', 0)),   // 0 = derive below
+  avoid: (flag('avoid', '') || '').split(',').filter(Boolean),
   dryRun: has('dry-run'),
   survey: has('survey'),
   yes: has('yes')
@@ -127,6 +128,7 @@ async function findOffers() {
       gpuName: o.gpu_name,
       vramGb: Math.round((o.gpu_ram || 0) / 1024),
       diskGb: Math.round(o.disk_space || 0),
+      machineId: o.machine_id ?? null,
       reliability: o.reliability2 ?? 0,
       inet: Math.round(o.inet_down || 0),
       datacenter: o.datacenter?.geolocation || o.geolocation || 'unknown'
@@ -153,6 +155,12 @@ async function findOffers() {
       // image pull longer than the benchmark.
       o.reliability >= 0.97 &&
       o.inet >= 200 &&
+      // Reliability alone does not catch a host that accepts the rental and then
+      // refuses ssh, or runs a GPU vLLM will not start on. Both happened on the
+      // same cheap machine twice in a row, because ranking is deterministic and
+      // the cheapest offer keeps winning. --avoid lets a failed run be routed
+      // around; the chosen machine id is printed so you know what to pass.
+      !CFG.avoid.includes(String(o.machineId)) &&
       (!CFG.gpuName || o.gpuName === CFG.gpuName))
     .sort((a, b) => a.jobCost - b.jobCost)
 }
@@ -271,6 +279,9 @@ async function main() {
     `, estimated job cost ${money(pick.jobCost)} (${pick.downloadMin.toFixed(0)}min of it pulling weights)`)
   console.log(`Budget: ${CFG.maxMinutes} minutes -> at most ${money(estimate)}`)
   console.log(`A full sweep usually finishes well inside that.`)
+  // Named so a failure can be routed around. Ranking is deterministic, so without
+  // this the cheapest bad host wins every retry.
+  console.log(`Machine ${pick.machineId} — if this run fails on the host, re-run with --avoid ${pick.machineId}`)
 
   if (CFG.dryRun) {
     console.log('\n--dry-run: nothing rented.')
