@@ -337,9 +337,34 @@ async function main() {
       '-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=30',
       `root@${inst.ssh_host}`]
 
-    // sshd inside the container can lag the 'running' flag by a few seconds.
-    for (let i = 0; i < 20; i++) {
-      try { execFileSync('ssh', [...ssh, 'true'], { stdio: 'ignore' }); break } catch { await sleep(10000) }
+    // sshd inside the container can lag the 'running' flag, and Vast's SSH proxy
+    // can refuse connections for a while after the instance reports ready.
+    //
+    // This loop used to swallow the outcome: twenty failed attempts looked exactly
+    // like success, and the run continued to the first real SSH call, which failed
+    // with "Connection refused" on `cat > /work-bootstrap.sh`. That names the
+    // symptom and hides the cause, so the error read as a bootstrap problem when
+    // the box had simply never become reachable.
+    let reachable = false
+    let lastSshError = ''
+    for (let i = 0; i < 30; i++) {
+      try {
+        execFileSync('ssh', [...ssh, 'true'], { stdio: 'pipe', timeout: 30000 })
+        reachable = true
+        if (i) console.log(`  ssh answered after ${i + 1} attempts`)
+        break
+      } catch (e) {
+        lastSshError = String(e.stderr || e.message).split('\n').filter(Boolean).pop() || ''
+        if (i === 4) console.log(`  waiting for sshd (${lastSshError.slice(0, 60)})`)
+        await sleep(10000)
+      }
+    }
+    if (!reachable) {
+      throw new Error(
+        `the box never became reachable over ssh at ${inst.ssh_host}:${inst.ssh_port} ` +
+        `after 30 attempts over 5 minutes.\n  last error: ${lastSshError}\n` +
+        `  This is a host or proxy problem, not a sweep problem — re-run and the ` +
+        `offer ranking will usually land on a different machine.`)
     }
 
     // Provisioning is already paid for. The question is whether enough of the money
