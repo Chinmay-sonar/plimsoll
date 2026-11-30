@@ -250,13 +250,28 @@ export function openrouter(snap) {
         const ups = e.providers.map((p) => p.uptime30m).filter((v) => v != null)
         const mid = (a) => (a.length ? (a.length % 2 ? a[a.length >> 1] : (a[(a.length >> 1) - 1] + a[a.length >> 1]) / 2) : null)
         const r4 = (n) => (n == null ? null : Math.round(n * 1e4) / 1e4)
+        // Observed serving speed, when the snapshot was taken with an API key.
+        // OpenRouter serves these only to authenticated callers, which is why the
+        // paper first reported them missing.
+        //
+        // The SPREAD is the finding, not the median: the same weights served by
+        // different providers differ severalfold, so "the tokens/sec of model X" is
+        // not a property of the model. Min and max are kept for that reason.
+        const tps = e.providers.map((p) => p.throughput30m).filter((v) => v != null).sort((a, b) => a - b)
+        const lats = e.providers.map((p) => p.latency30m).filter((v) => v != null).sort((a, b) => a - b)
         return [id, {
           openrouterId: e.orId,
           providers: e.providers.length,
           medianIn: r4(mid(ins)),
           medianOut: r4(mid(outs)),
           quantization: e.quantization,
-          uptime: ups.length ? { min: r4(Math.min(...ups)), max: r4(Math.max(...ups)), sampled: ups.length } : null
+          uptime: ups.length ? { min: r4(Math.min(...ups)), max: r4(Math.max(...ups)), sampled: ups.length } : null,
+          throughput: tps.length
+            ? { median: r4(mid(tps)), min: r4(tps[0]), max: r4(tps[tps.length - 1]), sampled: tps.length, unit: 'tokens/sec' }
+            : null,
+          latency: lats.length
+            ? { median: r4(mid(lats)), min: r4(lats[0]), max: r4(lats[lats.length - 1]), sampled: lats.length, unit: 'ms to first token' }
+            : null
         }]
       })
     ),
@@ -276,7 +291,8 @@ export function openrouter(snap) {
     refreshWith: 'npm run refresh:openrouter',
     caveats: [
       'Weekly batch, not a live call — the server reads a committed snapshot so it keeps working when OpenRouter is unreachable.',
-      'Throughput and latency exist in the OpenRouter schema but are null without an API key, so this connector does not yet close the measured-throughput gap.',
+      'Throughput and latency are served only to authenticated callers. They are present when the snapshot was refreshed with an OPENROUTER_API_KEY and null otherwise.',
+      'Observed throughput is measured on multi-tenant gateway traffic at an unknown batch size and context length. It is evidence about how fast the API side actually is — NOT a substitute for a self-host throughput estimate, and the two are not like-for-like.',
       'Uptime and quantization are as reported by OpenRouter for traffic routed through their gateway.'
     ]
   }

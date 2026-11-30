@@ -372,9 +372,12 @@ export function servingPrecisionMap(snap) {
 // and shipped as a summary rather than sending 227 endpoint records to a browser
 // that only needs the shape of them.
 //
-// The interesting column is the empty one: throughput and latency are in the schema
-// and populated for nobody without privileged access, so the two properties that
-// decide whether a service is good are the two the market cannot see.
+// The interesting column is throughput and latency. No provider self-reports either;
+// the gateway measures them, and only for callers it has authenticated. So the two
+// properties that decide whether a service is good reach the market second-hand, as
+// a 30-minute median taken at a batch size and context length the buyer never sees —
+// and the spread across providers on identical weights shows those unseen conditions
+// matter more than the model does.
 export function disclosureSummary(snap) {
   const eps = snap?.endpoints || {}
   const models = Object.keys(eps)

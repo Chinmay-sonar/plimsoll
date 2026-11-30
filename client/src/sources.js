@@ -74,8 +74,8 @@ export const SOURCE_LAYERS = [
     how: 'A weekly batch pulls the model list, the provider list and per-provider endpoint detail into a committed snapshot. The server only ever reads that snapshot, so the site keeps working when OpenRouter is unreachable.',
     confidence: 'measured',
     refresh: 'weekly (automated)',
-    limitation: 'Throughput and latency exist in their schema but are null without an API key, so this does NOT close the measured-throughput gap. Uptime is as observed for traffic routed through their gateway, not a provider SLA.',
-    usedFor: ['Like-for-like precision comparison', 'the second-source price cross-check', 'provider jurisdiction']
+    limitation: 'Throughput and latency are served only to authenticated callers; they are present when the snapshot was refreshed with an API key. They are measured on multi-tenant gateway traffic at an unknown batch size and context length, so they describe how fast the API side is — they are NOT a like-for-like substitute for a self-host throughput estimate. Uptime is as observed through their gateway, not a provider SLA.',
+    usedFor: ['Like-for-like precision comparison', 'the second-source price cross-check', 'provider jurisdiction', 'observed API-side throughput and latency']
   },
   {
     id: 'cross-check',

@@ -578,7 +578,7 @@ export default function Decide({ onNavigate, feed, gpuFeed, history, orInfo }) {
           id="parity"
           openSignal={revealed.parity || 0}
           title="If you host it yourself, measure what they measure"
-          note="What a neocloud publishes about its own serving — and the two things nobody publishes, which are the two you can measure and they cannot."
+          note="What a neocloud publishes about its own serving — and the two things no provider self-reports, measured for the market by a gateway under conditions the buyer never sees."
           badge="new"
         >
           <Parity orInfo={orInfo} />
