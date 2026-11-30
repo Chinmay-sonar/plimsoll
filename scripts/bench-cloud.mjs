@@ -280,7 +280,13 @@ async function main() {
     throw new Error(`could not register an ssh key, so the box would be unreachable: ${e.message}`)
   }
 
-  const deadline = Date.now() + CFG.maxMinutes * 60 * 1000
+  // Two clocks, not one. The hard deadline is a money cap: the box is destroyed when
+  // it expires, no matter what. The sweep gets its OWN budget that starts when the
+  // sweep starts. Sharing a single clock is what made the first smoke test useless —
+  // pulling the image, installing node, and downloading weights ate 20 of the 25
+  // minutes, so the measurement got four and finished nothing.
+  const billingStart = Date.now()
+  const hardDeadline = billingStart + CFG.maxMinutes * 60 * 1000
   const onSignal = () => { destroy('interrupted').finally(() => process.exit(130)) }
   process.on('SIGINT', onSignal)
   process.on('SIGTERM', onSignal)
@@ -303,7 +309,7 @@ async function main() {
     console.log(`\n>>> INSTANCE ${instanceId} IS NOW BILLING AT ${money(pick.dph)}/hr <<<`)
     console.log(`>>> If this process dies, destroy it: https://cloud.vast.ai/instances/ <<<\n`)
 
-    const inst = await waitForRunning(deadline)
+    const inst = await waitForRunning(hardDeadline)
     console.log(`  ssh ready at ${inst.ssh_host}:${inst.ssh_port}`)
 
     const ssh = ['-i', keyPath, '-p', String(inst.ssh_port),
@@ -315,6 +321,24 @@ async function main() {
     for (let i = 0; i < 20; i++) {
       try { execFileSync('ssh', [...ssh, 'true'], { stdio: 'ignore' }); break } catch { await sleep(10000) }
     }
+
+    // Provisioning is already paid for. The question is whether enough of the money
+    // cap survives to finish a sweep; launching one that cannot is pure waste.
+    const provisionMin = (Date.now() - billingStart) / 60000
+    const leftMin = (hardDeadline - Date.now()) / 60000
+    console.log(`  provisioning took ${provisionMin.toFixed(0)}min of the ${CFG.maxMinutes}min cap`)
+    if (leftMin < 5) {
+      throw new Error(
+        `only ${leftMin.toFixed(0)}min left under the ${CFG.maxMinutes}min cap — not enough to measure anything.\n` +
+        `Provisioning alone took ${provisionMin.toFixed(0)}min. Re-run with --max-minutes ${Math.ceil(provisionMin + CFG.runMinutes + 10)}.`)
+    }
+    if (leftMin < CFG.runMinutes) {
+      console.log(`  WARNING: the sweep asked for ${CFG.runMinutes}min but only ${leftMin.toFixed(0)}min of the cap remain.`)
+      console.log(`  It will run until the cap and report whatever cells finished. Raise --max-minutes to get the full grid.`)
+    }
+
+    // The sweep's clock starts here, clamped by the money cap.
+    const deadline = Math.min(hardDeadline, Date.now() + CFG.runMinutes * 60 * 1000)
 
     console.log('\n  running the sweep — this is the part you are paying for\n')
 
@@ -355,7 +379,10 @@ async function main() {
     }
     if (!raw.startsWith('{')) {
       const log = (() => { try { return sshRun('tail -n 40 /work-sweep.log || true') } catch { return '(log unreadable)' } })()
-      throw new Error(`no results on the box${done ? '' : ' and the budget expired'}.\n\nLast log:\n${log}`)
+      const why = done
+        ? 'the sweep reported finished but wrote nothing — that is a bug in benchmark-tp.mjs, not a budget problem'
+        : `the sweep ran out of time (${CFG.runMinutes}min of sweep budget, ${CFG.maxMinutes}min money cap) before completing a single cell`
+      throw new Error(`no results on the box: ${why}.\n\nLast log:\n${log}`)
     }
     const result = JSON.parse(raw)
     if (!done) console.log('\n  budget expired — recovered partial results')
@@ -368,7 +395,8 @@ async function main() {
       instanceId,
       dollarsPerHour: pick.dph,
       datacenter: pick.datacenter,
-      estimatedCost: Number((pick.dph * ((Date.now() - (deadline - CFG.maxMinutes * 60000)) / 3.6e6)).toFixed(2))
+      billedMinutes: Number(((Date.now() - billingStart) / 60000).toFixed(1)),
+      estimatedCost: Number((pick.dph * ((Date.now() - billingStart) / 3.6e6)).toFixed(2))
     }
 
     mkdirSync(join(ROOT, 'data', 'benchmarks'), { recursive: true })
