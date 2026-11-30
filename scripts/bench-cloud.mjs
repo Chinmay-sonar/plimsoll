@@ -60,6 +60,13 @@ const CFG = {
   // safetensors, quantised on load.
   modelGb: Number(flag('model-gb', 61)),
   runMinutes: Number(flag('run-minutes', 20)),
+  // Requests per cell. The remote sweep defaults to 200 and raises it to
+  // concurrency*2 when that is larger, so this only ever binds the LOW-concurrency
+  // cells — which are the slow ones, because they are serial. 200 prompts at
+  // concurrency=1 is 200 sequential generations: the first smoke test sat on that
+  // single cell until the budget died. Until now this was not reachable from here
+  // at all, so the driver could not make a cheap run cheap.
+  prompts: Number(flag('prompts', 200)),
   dryRun: has('dry-run'),
   survey: has('survey'),
   yes: has('yes')
@@ -175,7 +182,7 @@ cd /work && npm ci --omit=dev --silent 2>/dev/null || npm install --silent
 echo "=== sweeping ==="
 node scripts/benchmark-tp.mjs \\
   --model ${CFG.model} --precision ${CFG.precision} \\
-  --tp ${CFG.tp} --conc ${CFG.conc}
+  --tp ${CFG.tp} --conc ${CFG.conc} --prompts ${CFG.prompts}
 echo "=== result ==="
 echo "done" > /work/DONE
 `
