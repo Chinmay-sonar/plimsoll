@@ -252,7 +252,26 @@ async function destroy(reason) {
   }
 }
 
-async function waitForRunning(deadline) {
+// A host whose container runtime cannot start the container reports it in
+// status_msg while actual_status stays "created" — not "error". Polling for
+// "running" therefore waits forever on a box that will never run, and bills the
+// whole money cap to find out. Observed on a machine whose runtime could not
+// attach the GPU at all:
+//
+//   failed to inject CDI devices: unresolvable CDI devices ... gpu=1: unknown
+//   Error: failed to start containers: C.63413391
+//
+// These are terminal. Treat them as such and name the machine so it can be skipped.
+const FATAL_STATUS = [
+  'failed to start containers',
+  'error response from daemon',
+  'oci runtime create failed',
+  'unresolvable cdi devices',
+  'no such file or directory',
+  'insufficient'
+]
+
+async function waitForRunning(deadline, pick) {
   let lastStatus = ''
   while (Date.now() < deadline) {
     const { instances } = await api('/instances/')
@@ -262,6 +281,15 @@ async function waitForRunning(deadline) {
       if (status !== lastStatus) { console.log(`  ${status}`); lastStatus = status }
       if (inst.actual_status === 'running' && inst.ssh_host) return inst
       if (['exited', 'error'].includes(inst.actual_status)) throw new Error(`instance ${inst.actual_status}: ${inst.status_msg}`)
+
+      const msg = String(inst.status_msg || '').toLowerCase()
+      const hit = FATAL_STATUS.find((p) => msg.includes(p))
+      if (hit) {
+        throw new Error(
+          `this host cannot start the container, so it will never run — giving it back now ` +
+          `rather than billing the budget to wait.\n  status: ${String(inst.status_msg).split('\n')[0].slice(0, 200)}\n` +
+          `  Re-run with --avoid ${pick?.machineId ?? '<machine>'} to skip this machine.`)
+      }
     }
     await sleep(10000)
   }
@@ -357,7 +385,7 @@ async function main() {
     console.log(`\n>>> INSTANCE ${instanceId} IS NOW BILLING AT ${money(pick.dph)}/hr <<<`)
     console.log(`>>> If this process dies, destroy it: https://cloud.vast.ai/instances/ <<<\n`)
 
-    const inst = await waitForRunning(hardDeadline)
+    const inst = await waitForRunning(hardDeadline, pick)
     console.log(`  ssh ready at ${inst.ssh_host}:${inst.ssh_port}`)
 
     const ssh = ['-i', keyPath, '-p', String(inst.ssh_port),
