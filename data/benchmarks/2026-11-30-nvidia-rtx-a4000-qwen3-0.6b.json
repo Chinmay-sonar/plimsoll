@@ -1,0 +1,82 @@
+{
+  "schema": "tokencalci/benchmark@1",
+  "partial": true,
+  "measuredAt": "2026-11-30",
+  "model": "Qwen/Qwen3-0.6B",
+  "precision": "fp16",
+  "shape": {
+    "inputLen": 512,
+    "outputLen": 512,
+    "maxModelLen": 4096
+  },
+  "environment": {
+    "capturedAt": "2026-11-30T23:40:37.682Z",
+    "gpuName": "NVIDIA RTX A4000",
+    "gpuMemoryMiB": 16376,
+    "driver": "535.161.07",
+    "gpuCount": 1,
+    "gpusHomogeneous": true,
+    "topology": "\u001b[4mGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \t0-15\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks",
+    "interconnect": "PCIe",
+    "vllmVersion": "0.34.0",
+    "pythonVersion": null
+  },
+  "engine": {
+    "name": "vLLM",
+    "version": "0.34.0"
+  },
+  "submitter": {
+    "name": "unattributed"
+  },
+  "verified": false,
+  "rows": [
+    {
+      "tp": 1,
+      "concurrency": 1,
+      "outputTokPerSec": 228.78095947132752,
+      "totalTokPerSec": 457.56191894265504,
+      "requestsPerSec": 0.44683781146743656,
+      "ttftMsP50": 16.729823779314756,
+      "ttftMsP99": 18.971616737544537,
+      "itlMsP50": 4.347462905570865,
+      "itlMsP99": 4.675317178480327,
+      "completed": 32,
+      "durationSec": 71.61435128981248
+    },
+    {
+      "tp": 1,
+      "concurrency": 8,
+      "outputTokPerSec": 1209.7144182974816,
+      "totalTokPerSec": 2419.4288365949633,
+      "requestsPerSec": 2.362723473237269,
+      "ttftMsP50": 25.702319806441665,
+      "ttftMsP99": 34.933676328510046,
+      "itlMsP50": 6.540647009387612,
+      "itlMsP99": 7.466868762858211,
+      "completed": 32,
+      "durationSec": 13.543692422099411
+    },
+    {
+      "tp": 1,
+      "concurrency": 32,
+      "outputTokPerSec": 2513.095848598015,
+      "totalTokPerSec": 5026.19169719603,
+      "requestsPerSec": 4.908390329292998,
+      "ttftMsP50": 101.36891528964043,
+      "ttftMsP99": 332.0932032354176,
+      "itlMsP50": 12.347957352176309,
+      "itlMsP99": 15.509004420600832,
+      "completed": 64,
+      "durationSec": 13.038897827267647
+    }
+  ],
+  "rental": {
+    "provider": "vast.ai",
+    "offerId": 36172970,
+    "instanceId": 63406654,
+    "dollarsPerHour": 0.08814814814814816,
+    "datacenter": "The Netherlands, NL",
+    "billedMinutes": 26.6,
+    "estimatedCost": 0.04
+  }
+}
