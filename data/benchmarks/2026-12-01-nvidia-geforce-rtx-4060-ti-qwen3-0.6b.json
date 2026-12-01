@@ -1,0 +1,84 @@
+{
+  "schema": "tokencalci/benchmark@1",
+  "partial": true,
+  "measuredAt": "2026-12-01",
+  "model": "Qwen/Qwen3-0.6B",
+  "precision": "fp16",
+  "shape": {
+    "inputLen": 512,
+    "outputLen": 512,
+    "maxModelLen": 4096
+  },
+  "environment": {
+    "capturedAt": "2026-12-01T01:11:22.464Z",
+    "gpuName": "NVIDIA GeForce RTX 4060 Ti",
+    "gpuMemoryMiB": 16380,
+    "driver": "615.71.09",
+    "gpuCount": 1,
+    "gpusHomogeneous": true,
+    "topology": "\u001b[4mGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \t0-15\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks",
+    "interconnect": "PCIe",
+    "vllmVersion": "0.34.0",
+    "pythonVersion": null
+  },
+  "engine": {
+    "name": "vLLM",
+    "version": "0.34.0"
+  },
+  "submitter": {
+    "name": "brettleehari",
+    "github": "brettleehari",
+    "note": "rented via scripts/bench-cloud.mjs; same operator for both runs"
+  },
+  "verified": false,
+  "rows": [
+    {
+      "tp": 1,
+      "concurrency": 1,
+      "outputTokPerSec": 180.71840935301321,
+      "totalTokPerSec": 361.43681870602643,
+      "requestsPerSec": 0.35296564326760393,
+      "ttftMsP50": 19.915510492864996,
+      "ttftMsP99": 21.878678107168525,
+      "itlMsP50": 5.508748989086598,
+      "itlMsP99": 5.845626030350104,
+      "completed": 16,
+      "durationSec": 45.33019092702307
+    },
+    {
+      "tp": 1,
+      "concurrency": 8,
+      "outputTokPerSec": 1001.4759013984943,
+      "totalTokPerSec": 2002.9518027969887,
+      "requestsPerSec": 1.9560076199189342,
+      "ttftMsP50": 33.96699542645365,
+      "ttftMsP99": 34.737134783063084,
+      "itlMsP50": 7.926813967060298,
+      "itlMsP99": 8.8798837387003,
+      "completed": 16,
+      "durationSec": 8.179927233955823
+    },
+    {
+      "tp": 1,
+      "concurrency": 32,
+      "outputTokPerSec": 1916.5151351411034,
+      "totalTokPerSec": 3833.030270282207,
+      "requestsPerSec": 3.7431936233224676,
+      "ttftMsP50": 102.08964900812134,
+      "ttftMsP99": 446.3566791207995,
+      "itlMsP50": 16.231187502853572,
+      "itlMsP99": 19.927119414787743,
+      "completed": 64,
+      "durationSec": 17.09769956895616
+    }
+  ],
+  "rental": {
+    "provider": "vast.ai",
+    "offerId": 62073061,
+    "instanceId": 63416273,
+    "dollarsPerHour": 0.08888888888888889,
+    "datacenter": "Japan, JP",
+    "billedMinutes": 30,
+    "estimatedCost": 0.04
+  }
+}

@@ -77,6 +77,12 @@ const CFG = {
   // reporting only "ran out of time".
   healthMinutes: Number(flag('health-minutes', 0)),   // 0 = derive below
   avoid: (flag('avoid', '') || '').split(',').filter(Boolean),
+  // Who measured it. benchmark-tp.mjs reads BENCH_SUBMITTER, but it runs on the box
+  // over ssh and the bootstrap forwarded no environment — so every cloud run came
+  // back "unattributed", and two cloud runs could never verify each other because
+  // the independence check saw one submitter. The whole verification workflow was
+  // unreachable by the documented path.
+  submitter: flag('submitter', process.env.BENCH_SUBMITTER || ''),
   dryRun: has('dry-run'),
   survey: has('survey'),
   yes: has('yes')
@@ -217,6 +223,7 @@ cd /work && npm ci --omit=dev --silent 2>/dev/null || npm install --silent
 # this run's own output may exist here.
 rm -f /work/data/benchmarks/*.json
 echo "=== sweeping ==="
+export BENCH_SUBMITTER=${JSON.stringify(CFG.submitter || 'unattributed')}
 node scripts/benchmark-tp.mjs \\
   --model ${CFG.model} --precision ${CFG.precision} \\
   --tp ${CFG.tp} --conc ${CFG.conc} --prompts ${CFG.prompts} \\
@@ -524,7 +531,12 @@ async function main() {
     }
 
     mkdirSync(join(ROOT, 'data', 'benchmarks'), { recursive: true })
-    const name = `${result.measuredAt}-${(result.environment.gpuName || 'gpu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${CFG.model.split('/').pop().toLowerCase()}.json`
+    // The driver builds its own filename rather than reusing the on-box one, so the
+    // collision fix applied to benchmark-tp.mjs did not reach the path that cloud
+    // runs actually take. date+gpu+model collides on the case `verified` needs: two
+    // independent runs of the same configuration on the same day.
+    const stamp = new Date().toISOString().slice(11, 16).replace(':', '')
+    const name = `${result.measuredAt}-${stamp}-${(result.environment.gpuName || 'gpu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${CFG.model.split('/').pop().toLowerCase()}.json`
     const path = join(ROOT, 'data', 'benchmarks', name)
     writeFileSync(path, JSON.stringify(result, null, 2) + '\n')
 
