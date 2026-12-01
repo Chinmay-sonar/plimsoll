@@ -226,6 +226,13 @@ and anything that spends money runs only when a human dispatches it. The full
 design — what runs when, why rows are change-only, how provenance is recorded, and
 the ritual for moving the paper — is in **[docs/data-pipeline.md](docs/data-pipeline.md)**.
 
+Measurements are the one category that cannot be re-derived: they happened once, on a
+machine that no longer exists. So every run that spent money is logged with its cost,
+its finding and the commits that followed, failures included, in
+**[docs/measurement-log.md](docs/measurement-log.md)**. What changed across the
+project and why is in **[CHANGELOG.md](CHANGELOG.md)**, including the claims that were
+withdrawn or weakened.
+
 **What OpenRouter gives us that LiteLLM doesn't:**
 
 - **Serving precision per provider.** The same model is served at anything from

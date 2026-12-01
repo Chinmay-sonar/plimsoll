@@ -83,6 +83,13 @@ repository (`data/observations/`), which is the only thing here that can answer
 - **Provenance is recorded, never assumed.** A reading taken from a cached
   snapshot is never logged as if an upstream confirmed it today.
 
+If you run a measurement, add an entry to
+**[docs/measurement-log.md](docs/measurement-log.md)** — the command, the box, the
+cost, what it found, and anything it changed. Include it even if it failed; most of
+the entries there are failures, and each one bought a fix. A result whose
+circumstances were not written down at the time becomes an anecdote with a number
+attached, which is what the paper criticises in published benchmarks.
+
 Read **[docs/data-pipeline.md](docs/data-pipeline.md)** before adding a data
 source or changing how one is refreshed. It covers the log format, the gate that
 protects it, and the re-pin ritual for moving the paper.
