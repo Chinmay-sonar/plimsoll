@@ -210,6 +210,12 @@ echo "node $(node --version), vllm $(vllm --version 2>/dev/null || echo unknown)
 echo "=== cloning ==="
 rm -rf /work && git clone --depth 1 --branch ${CFG.ref} ${CFG.repo} /work
 cd /work && npm ci --omit=dev --silent 2>/dev/null || npm install --silent
+# The repo now CONTAINS past measurements, and the clone brings them onto the box.
+# Without this the driver's result recovery globs data/benchmarks/*.json, finds a
+# committed historical result, and returns it as this run's output — which it did,
+# reporting run 1's numbers verbatim as a fresh measurement down to the p99. Only
+# this run's own output may exist here.
+rm -f /work/data/benchmarks/*.json
 echo "=== sweeping ==="
 node scripts/benchmark-tp.mjs \\
   --model ${CFG.model} --precision ${CFG.precision} \\
@@ -442,8 +448,11 @@ async function main() {
     // completed sweep leaves both files behind. Reading the partial first meant a
     // fully successful run was recorded as `partial: true`, without its gpuHours,
     // while the authoritative file sat next to it ignored.
+    // Newest first, not alphabetical. The bootstrap clears committed results, so
+    // this is belt-and-braces: if anything stale ever reappears on the box, the
+    // file this run just wrote still wins.
     const candidates = [
-      'ls -1 /work/data/benchmarks/*.json 2>/dev/null | grep -v partial.json | head -1',
+      'ls -1t /work/data/benchmarks/*.json 2>/dev/null | grep -v partial.json | head -1',
       'echo /work/data/benchmarks/partial.json'
     ]
     let raw = ''

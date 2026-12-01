@@ -11,16 +11,26 @@ can dismiss. Every file added here moves that.
 
 ## How to submit
 
-**1. Measure.** You need GPUs for an hour. [`../../docs/credentials.md`](../../docs/credentials.md)
-lists free routes — Kaggle, Colab, university allocations — and paid ones from about
-$4. You do **not** need eight GPUs: the model has no batch-size term at all, so a
-single-GPU concurrency sweep closes a real gap on its own.
+**1. Measure.** Less than you would think. [`../../docs/credentials.md`](../../docs/credentials.md)
+lists free routes — Kaggle, Colab, university allocations — and paid ones. You do
+**not** need eight GPUs, and you do not need an hour: the model has no batch-size
+term at all, so a single-GPU concurrency sweep closes a real gap on its own.
+
+The first measurement in this folder cost **$0.04** — one RTX A4000 at $0.09/hr for
+27 minutes, most of it spent pulling the container image. A small model on one cheap
+card is a genuine contribution, not a toy.
 
 ```bash
 # on the GPU box, with vLLM installed
 node scripts/benchmark-tp.mjs --model Qwen/Qwen3-30B-A3B --precision fp8 \
-  --tp 1 --conc 1,8,32,64,128,256
+  --tp 1 --conc 1,8,32,64,128,256 --prompts 32
 ```
+
+**`--prompts` matters more than it looks.** The default is 200 requests per cell,
+raised to `concurrency × 2` when that is larger — so it only ever binds the *low*
+concurrency cells, and those are the serial ones. 200 prompts at concurrency 1 is
+200 sequential generations, about a quarter of an hour for a single cell. Three
+rented runs died that way before the cause was understood.
 
 Or rent one automatically — pricing needs no account:
 

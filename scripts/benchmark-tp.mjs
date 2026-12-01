@@ -291,7 +291,13 @@ async function main() {
     rows
   }
 
-  const name = `${out.measuredAt}-${(env.gpuName || 'unknown').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${CFG.model.split('/').pop().toLowerCase()}.json`
+  // The time is in the name because date+gpu+model collides, and it collides on
+  // precisely the case that matters: `verified` requires two INDEPENDENT runs of the
+  // same configuration, and two runs on the same day on the same card would have
+  // overwritten each other. The one workflow the schema is built around could not
+  // have been carried out.
+  const stamp = new Date().toISOString().slice(11, 16).replace(':', '')
+  const name = `${out.measuredAt}-${stamp}-${(env.gpuName || 'unknown').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${CFG.model.split('/').pop().toLowerCase()}.json`
   const path = join(OUT_DIR, name)
   writeFileSync(path, JSON.stringify(out, null, 2) + '\n')
 
