@@ -1,6 +1,6 @@
 {
   "name": "tokencalci",
-  "version": "0.1.0-beta",
+  "version": "0.1.0",
   "private": true,
   "description": "tokencalci — what it actually costs to serve open-weight models, and the ten layers between a checkpoint and a billable token",
   "type": "module",
