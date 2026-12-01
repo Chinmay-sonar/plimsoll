@@ -92,18 +92,32 @@ if (blockers.length) {
   process.exit(1)
 }
 
-console.log(`Comparing ${shared.length} shared operating point(s):\n`)
-console.log('  point                original    reproduction    difference')
+// On matched hardware, compare the level: the same card should give the same
+// throughput. On different hardware it must not, and comparing levels would reject
+// every cross-GPU pair for being correct about the hardware. So normalise each curve
+// by its own lowest shared point and compare the SCALING instead — which is what the
+// note above promises, and what this did not previously do.
+const baseKey = shared.slice().sort((p, q) => ra[p].concurrency - ra[q].concurrency)[0]
+const norm = sameGpu ? null : { a: ra[baseKey].totalTokPerSec, b: rb[baseKey].totalTokPerSec }
+
+console.log(`Comparing ${shared.length} shared operating point(s)` +
+  (norm ? `, as scaling relative to ${baseKey}` : '') + ':\n')
+console.log(norm
+  ? '  point                original    reproduction    difference'
+  : '  point                original    reproduction    difference')
 let worst = 0
 const diffs = []
 for (const k of shared.sort()) {
-  const x = ra[k].totalTokPerSec, y = rb[k].totalTokPerSec
+  // Either absolute throughput, or throughput normalised to each run's own baseline.
+  const x = norm ? ra[k].totalTokPerSec / norm.a : ra[k].totalTokPerSec
+  const y = norm ? rb[k].totalTokPerSec / norm.b : rb[k].totalTokPerSec
   // Symmetric: neither run is privileged as "the truth".
   const diff = Math.abs(x - y) / ((x + y) / 2) * 100
   diffs.push({ k, x, y, diff })
   worst = Math.max(worst, diff)
   const mark = diff <= TOLERANCE ? ' ' : '!'
-  console.log(`${mark} ${k.padEnd(20)} ${Math.round(x).toLocaleString().padStart(9)}  ${Math.round(y).toLocaleString().padStart(13)}  ${diff.toFixed(1).padStart(10)}%`)
+  const show = (v) => (norm ? '×' + v.toFixed(2) : Math.round(v).toLocaleString())
+  console.log(`${mark} ${k.padEnd(20)} ${show(x).padStart(9)}  ${show(y).padStart(13)}  ${diff.toFixed(1).padStart(10)}%`)
 }
 
 const outside = diffs.filter((d) => d.diff > TOLERANCE)
@@ -124,6 +138,10 @@ const stamp = {
   reproducedBy: b.data.submitter?.name ?? 'unknown',
   file: relative(ROOT, b.path),
   withinPct: Number(worst.toFixed(1)),
+  // What was actually checked. On matched hardware the levels agreed; across
+  // different cards only the scaling did, which is a weaker claim and must not be
+  // readable as the stronger one.
+  basis: norm ? 'shape (normalised; different GPUs)' : 'level (same GPU)',
   verifiedAt: new Date().toISOString().slice(0, 10)
 }
 
