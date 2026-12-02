@@ -1,220 +1,9 @@
 {
-  "generatedAt": "2026-10-01",
+  "generatedAt": "2026-12-02",
   "source": "git history of BerriAI/litellm/model_prices_and_context_window.json",
   "note": "Each point is the LiteLLM price file as committed on that date, normalized and resolved through the same matcher the live app uses.",
   "points": 21,
   "series": [
-    {
-      "date": "2025-01-13",
-      "sha": "ec5a354eac",
-      "feedKeys": 597,
-      "models": {
-        "deepseek-v3": {
-          "in": 0.14,
-          "out": 0.28,
-          "providers": 3
-        },
-        "llama-405b": {
-          "in": 2.2,
-          "out": 2.2,
-          "providers": 4
-        },
-        "dbrx": {
-          "in": 0.6,
-          "out": 0.6,
-          "providers": 1
-        },
-        "command-r-plus": {
-          "in": 2.5,
-          "out": 10,
-          "providers": 3
-        },
-        "qwen-72b": {
-          "in": 2,
-          "out": 4,
-          "providers": 1
-        },
-        "llama-70b": {
-          "in": 0.59,
-          "out": 0.89,
-          "providers": 2
-        },
-        "yi-34b": {
-          "in": 0.6,
-          "out": 0.6,
-          "providers": 2
-        },
-        "mixtral-8x22b": {
-          "in": 1.05,
-          "out": 1.05,
-          "providers": 4
-        },
-        "qwen-coder-32b": {
-          "in": 1.2,
-          "out": 1.95,
-          "providers": 2
-        },
-        "deepseek-coder-v2": {
-          "in": 1.2,
-          "out": 1.2,
-          "providers": 1
-        },
-        "command-r": {
-          "in": 0.15,
-          "out": 0.6,
-          "providers": 2
-        },
-        "mistral-small-3": {
-          "in": 1,
-          "out": 3,
-          "providers": 2
-        },
-        "codestral": {
-          "in": 1,
-          "out": 3,
-          "providers": 2
-        },
-        "mistral-nemo": {
-          "in": 0.3,
-          "out": 0.3,
-          "providers": 2
-        },
-        "pixtral-12b": {
-          "in": 0.15,
-          "out": 0.15,
-          "providers": 1
-        },
-        "llama-8b": {
-          "in": 0.1,
-          "out": 0.18,
-          "providers": 5
-        },
-        "gemma2-9b": {
-          "in": 0.2,
-          "out": 0.2,
-          "providers": 1
-        },
-        "mistral-7b": {
-          "in": 0.13,
-          "out": 0.15,
-          "providers": 5
-        },
-        "llama-3b": {
-          "in": 0.1,
-          "out": 0.1,
-          "providers": 3
-        }
-      },
-      "frontier": {}
-    },
-    {
-      "date": "2025-02-14",
-      "sha": "125f6fff67",
-      "feedKeys": 635,
-      "models": {
-        "deepseek-v3": {
-          "in": 0.27,
-          "out": 0.9,
-          "providers": 3
-        },
-        "deepseek-r1": {
-          "in": 0.55,
-          "out": 2.19,
-          "providers": 2
-        },
-        "llama-405b": {
-          "in": 2.2,
-          "out": 2.2,
-          "providers": 4
-        },
-        "dbrx": {
-          "in": 0.6,
-          "out": 0.6,
-          "providers": 1
-        },
-        "command-r-plus": {
-          "in": 2.5,
-          "out": 10,
-          "providers": 3
-        },
-        "qwen-72b": {
-          "in": 2,
-          "out": 4,
-          "providers": 1
-        },
-        "llama-70b": {
-          "in": 0.59,
-          "out": 0.88,
-          "providers": 3
-        },
-        "yi-34b": {
-          "in": 0.6,
-          "out": 0.6,
-          "providers": 2
-        },
-        "mixtral-8x22b": {
-          "in": 1.05,
-          "out": 1.05,
-          "providers": 4
-        },
-        "qwen-coder-32b": {
-          "in": 1.2,
-          "out": 1.95,
-          "providers": 2
-        },
-        "deepseek-coder-v2": {
-          "in": 1.2,
-          "out": 1.2,
-          "providers": 1
-        },
-        "command-r": {
-          "in": 0.15,
-          "out": 0.6,
-          "providers": 2
-        },
-        "mistral-small-3": {
-          "in": 1,
-          "out": 3,
-          "providers": 2
-        },
-        "codestral": {
-          "in": 1,
-          "out": 3,
-          "providers": 2
-        },
-        "mistral-nemo": {
-          "in": 0.3,
-          "out": 0.3,
-          "providers": 2
-        },
-        "pixtral-12b": {
-          "in": 0.15,
-          "out": 0.15,
-          "providers": 1
-        },
-        "llama-8b": {
-          "in": 0.1,
-          "out": 0.14,
-          "providers": 6
-        },
-        "gemma2-9b": {
-          "in": 0.2,
-          "out": 0.2,
-          "providers": 1
-        },
-        "mistral-7b": {
-          "in": 0.13,
-          "out": 0.15,
-          "providers": 5
-        },
-        "llama-3b": {
-          "in": 0.1,
-          "out": 0.1,
-          "providers": 3
-        }
-      },
-      "frontier": {}
-    },
     {
       "date": "2025-03-13",
       "sha": "f9a5109203",
@@ -4074,6 +3863,568 @@
           "in": 0.05,
           "out": 0.1,
           "providers": 2
+        },
+        "starcoder2-15b": {
+          "in": 0.2,
+          "out": 0.2,
+          "providers": 1
+        }
+      },
+      "frontier": {
+        "gpt-5.6": {
+          "in": 4,
+          "out": 20
+        },
+        "gpt-5.6-luna": {
+          "in": 0.2,
+          "out": 1.2
+        },
+        "claude-opus-5": {
+          "in": 5,
+          "out": 25
+        },
+        "claude-sonnet-5": {
+          "in": 2,
+          "out": 10
+        },
+        "claude-haiku-4-5": {
+          "in": 1,
+          "out": 5
+        },
+        "gemini-3-pro": {
+          "in": 2,
+          "out": 12
+        },
+        "gemini-3-flash": {
+          "in": 1.5,
+          "out": 9
+        },
+        "gemini-3-flash-lite": {
+          "in": 0.25,
+          "out": 1.5
+        }
+      }
+    },
+    {
+      "date": "2026-10-14",
+      "sha": "01cec8f938",
+      "feedKeys": 2810,
+      "models": {
+        "deepseek-v4-pro": {
+          "in": 1.32,
+          "out": 3.96,
+          "providers": 14
+        },
+        "kimi-k2.6": {
+          "in": 0.95,
+          "out": 4,
+          "providers": 10
+        },
+        "glm-5.2": {
+          "in": 1.4,
+          "out": 4.4,
+          "providers": 13
+        },
+        "mistral-large-3": {
+          "in": 0.5,
+          "out": 1.5,
+          "providers": 3
+        },
+        "qwen3-coder-480b": {
+          "in": 0.425,
+          "out": 1.575,
+          "providers": 6
+        },
+        "minimax-m3": {
+          "in": 0.3,
+          "out": 1.2,
+          "providers": 6
+        },
+        "deepseek-v4-flash": {
+          "in": 0.22,
+          "out": 0.66,
+          "providers": 19
+        },
+        "deepseek-v3": {
+          "in": 0.4,
+          "out": 0.95,
+          "providers": 37
+        },
+        "deepseek-r1": {
+          "in": 0.75,
+          "out": 2.4,
+          "providers": 24
+        },
+        "qwen3-235b": {
+          "in": 0.22,
+          "out": 0.88,
+          "providers": 13
+        },
+        "nemotron-3-super": {
+          "in": 0.3,
+          "out": 0.75,
+          "providers": 3
+        },
+        "gpt-oss-120b": {
+          "in": 0.15,
+          "out": 0.6,
+          "providers": 13
+        },
+        "qwen3-next-80b": {
+          "in": 0.15,
+          "out": 1.4,
+          "providers": 9
+        },
+        "llama4-maverick": {
+          "in": 0.22,
+          "out": 0.85,
+          "providers": 5
+        },
+        "llama-405b": {
+          "in": 0.9,
+          "out": 1.9,
+          "providers": 6
+        },
+        "dbrx": {
+          "in": 1.2,
+          "out": 1.2,
+          "providers": 1
+        },
+        "command-r-plus": {
+          "in": 2.5,
+          "out": 10,
+          "providers": 1
+        },
+        "qwen-72b": {
+          "in": 0.64,
+          "out": 0.65,
+          "providers": 8
+        },
+        "llama-70b": {
+          "in": 0.215,
+          "out": 0.4,
+          "providers": 12
+        },
+        "nemotron-70b": {
+          "in": 0.74,
+          "out": 0.74,
+          "providers": 4
+        },
+        "gemma4-31b": {
+          "in": 0.205,
+          "out": 0.58,
+          "providers": 8
+        },
+        "gpt-oss-20b": {
+          "in": 0.06,
+          "out": 0.25,
+          "providers": 6
+        },
+        "yi-34b": {
+          "in": 0.9,
+          "out": 0.9,
+          "providers": 5
+        },
+        "mixtral-8x22b": {
+          "in": 1.2,
+          "out": 1.2,
+          "providers": 5
+        },
+        "llama4-scout": {
+          "in": 0.125,
+          "out": 0.445,
+          "providers": 6
+        },
+        "qwen3-32b": {
+          "in": 0.1,
+          "out": 0.3,
+          "providers": 5
+        },
+        "qwen-32b": {
+          "in": 0.9,
+          "out": 0.9,
+          "providers": 3
+        },
+        "qwen-coder-32b": {
+          "in": 0.9,
+          "out": 0.9,
+          "providers": 8
+        },
+        "deepseek-coder-v2": {
+          "in": 1.2,
+          "out": 1.2,
+          "providers": 1
+        },
+        "qwq-32b": {
+          "in": 0.19,
+          "out": 0.425,
+          "providers": 6
+        },
+        "gemma3-27b": {
+          "in": 0.1095,
+          "out": 0.25,
+          "providers": 4
+        },
+        "command-r": {
+          "in": 0.15,
+          "out": 0.6,
+          "providers": 1
+        },
+        "mistral-small-3": {
+          "in": 0.1,
+          "out": 0.3,
+          "providers": 7
+        },
+        "codestral": {
+          "in": 0.3,
+          "out": 0.9,
+          "providers": 2
+        },
+        "qwen3-30b-a3b": {
+          "in": 0.12,
+          "out": 0.5,
+          "providers": 7
+        },
+        "phi-4": {
+          "in": 0.07,
+          "out": 0.14,
+          "providers": 1
+        },
+        "qwen-14b": {
+          "in": 0.5,
+          "out": 0.5,
+          "providers": 2
+        },
+        "gemma3-12b": {
+          "in": 0.05,
+          "out": 0.1,
+          "providers": 3
+        },
+        "mistral-nemo": {
+          "in": 0.12,
+          "out": 0.185,
+          "providers": 6
+        },
+        "llama-8b": {
+          "in": 0.065,
+          "out": 0.08,
+          "providers": 10
+        },
+        "qwen3-8b": {
+          "in": 0.13,
+          "out": 0.169,
+          "providers": 4
+        },
+        "qwen-7b": {
+          "in": 0.135,
+          "out": 0.15,
+          "providers": 4
+        },
+        "gemma2-9b": {
+          "in": 0.2,
+          "out": 0.2,
+          "providers": 1
+        },
+        "mistral-7b": {
+          "in": 0.2,
+          "out": 0.2,
+          "providers": 13
+        },
+        "ministral-8b": {
+          "in": 0.15,
+          "out": 0.15,
+          "providers": 2
+        },
+        "llama-3b": {
+          "in": 0.08,
+          "out": 0.08,
+          "providers": 6
+        },
+        "gemma3-4b": {
+          "in": 0.05,
+          "out": 0.1,
+          "providers": 1
+        },
+        "starcoder2-15b": {
+          "in": 0.2,
+          "out": 0.2,
+          "providers": 1
+        }
+      },
+      "frontier": {
+        "gpt-5.6": {
+          "in": 4,
+          "out": 20
+        },
+        "gpt-5.6-luna": {
+          "in": 0.2,
+          "out": 1.2
+        },
+        "claude-opus-5": {
+          "in": 5,
+          "out": 25
+        },
+        "claude-sonnet-5": {
+          "in": 2,
+          "out": 10
+        },
+        "claude-haiku-4-5": {
+          "in": 1,
+          "out": 5
+        },
+        "gemini-3-pro": {
+          "in": 2,
+          "out": 12
+        },
+        "gemini-3-flash": {
+          "in": 1.5,
+          "out": 9
+        },
+        "gemini-3-flash-lite": {
+          "in": 0.25,
+          "out": 1.5
+        }
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "sha": "1f6e401a68",
+      "feedKeys": 3467,
+      "models": {
+        "deepseek-v4-pro": {
+          "in": 1.32,
+          "out": 3.96,
+          "providers": 15
+        },
+        "kimi-k2.6": {
+          "in": 0.95,
+          "out": 4,
+          "providers": 11
+        },
+        "glm-5.2": {
+          "in": 1.4,
+          "out": 4.4,
+          "providers": 14
+        },
+        "mistral-large-3": {
+          "in": 0.5,
+          "out": 1.5,
+          "providers": 3
+        },
+        "qwen3-coder-480b": {
+          "in": 0.45,
+          "out": 1.6,
+          "providers": 7
+        },
+        "minimax-m3": {
+          "in": 0.28,
+          "out": 1.1,
+          "providers": 11
+        },
+        "deepseek-v4-flash": {
+          "in": 0.22,
+          "out": 0.66,
+          "providers": 23
+        },
+        "deepseek-v3": {
+          "in": 0.28,
+          "out": 0.925,
+          "providers": 40
+        },
+        "deepseek-r1": {
+          "in": 0.7,
+          "out": 2.4,
+          "providers": 26
+        },
+        "qwen3-235b": {
+          "in": 0.21,
+          "out": 0.88,
+          "providers": 16
+        },
+        "nemotron-3-super": {
+          "in": 0.2,
+          "out": 0.5,
+          "providers": 5
+        },
+        "gpt-oss-120b": {
+          "in": 0.15,
+          "out": 0.6,
+          "providers": 14
+        },
+        "qwen3-next-80b": {
+          "in": 0.15,
+          "out": 1.5,
+          "providers": 11
+        },
+        "llama4-maverick": {
+          "in": 0.235,
+          "out": 0.825,
+          "providers": 6
+        },
+        "llama-405b": {
+          "in": 0.9,
+          "out": 1.9,
+          "providers": 6
+        },
+        "dbrx": {
+          "in": 1.2,
+          "out": 1.2,
+          "providers": 1
+        },
+        "command-r-plus": {
+          "in": 2.5,
+          "out": 10,
+          "providers": 1
+        },
+        "qwen-72b": {
+          "in": 0.64,
+          "out": 0.65,
+          "providers": 8
+        },
+        "llama-70b": {
+          "in": 0.23,
+          "out": 0.4,
+          "providers": 13
+        },
+        "nemotron-70b": {
+          "in": 0.6,
+          "out": 0.6,
+          "providers": 3
+        },
+        "gemma4-31b": {
+          "in": 0.2,
+          "out": 0.4,
+          "providers": 9
+        },
+        "gpt-oss-20b": {
+          "in": 0.05,
+          "out": 0.2,
+          "providers": 7
+        },
+        "yi-34b": {
+          "in": 0.9,
+          "out": 0.9,
+          "providers": 5
+        },
+        "mixtral-8x22b": {
+          "in": 1.2,
+          "out": 1.2,
+          "providers": 5
+        },
+        "llama4-scout": {
+          "in": 0.1,
+          "out": 0.5,
+          "providers": 7
+        },
+        "qwen3-32b": {
+          "in": 0.1,
+          "out": 0.375,
+          "providers": 6
+        },
+        "qwen-32b": {
+          "in": 0.9,
+          "out": 0.9,
+          "providers": 3
+        },
+        "qwen-coder-32b": {
+          "in": 0.9,
+          "out": 0.9,
+          "providers": 7
+        },
+        "deepseek-coder-v2": {
+          "in": 1.2,
+          "out": 1.2,
+          "providers": 1
+        },
+        "qwq-32b": {
+          "in": 0.18,
+          "out": 0.4,
+          "providers": 5
+        },
+        "gemma3-27b": {
+          "in": 0.1095,
+          "out": 0.25,
+          "providers": 4
+        },
+        "command-r": {
+          "in": 0.15,
+          "out": 0.6,
+          "providers": 1
+        },
+        "mistral-small-3": {
+          "in": 0.1,
+          "out": 0.3,
+          "providers": 7
+        },
+        "codestral": {
+          "in": 0.3,
+          "out": 0.9,
+          "providers": 2
+        },
+        "qwen3-30b-a3b": {
+          "in": 0.11,
+          "out": 0.475,
+          "providers": 8
+        },
+        "phi-4": {
+          "in": 0.07,
+          "out": 0.14,
+          "providers": 1
+        },
+        "qwen-14b": {
+          "in": 0.5,
+          "out": 0.5,
+          "providers": 2
+        },
+        "gemma3-12b": {
+          "in": 0.05,
+          "out": 0.1,
+          "providers": 3
+        },
+        "mistral-nemo": {
+          "in": 0.12,
+          "out": 0.185,
+          "providers": 6
+        },
+        "llama-8b": {
+          "in": 0.1,
+          "out": 0.1,
+          "providers": 11
+        },
+        "qwen3-8b": {
+          "in": 0.13,
+          "out": 0.169,
+          "providers": 4
+        },
+        "qwen-7b": {
+          "in": 0.135,
+          "out": 0.15,
+          "providers": 4
+        },
+        "gemma2-9b": {
+          "in": 0.2,
+          "out": 0.2,
+          "providers": 1
+        },
+        "mistral-7b": {
+          "in": 0.2,
+          "out": 0.2,
+          "providers": 12
+        },
+        "ministral-8b": {
+          "in": 0.15,
+          "out": 0.15,
+          "providers": 2
+        },
+        "llama-3b": {
+          "in": 0.08,
+          "out": 0.08,
+          "providers": 6
+        },
+        "gemma3-4b": {
+          "in": 0.05,
+          "out": 0.1,
+          "providers": 1
         },
         "starcoder2-15b": {
           "in": 0.2,

@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-12-02",
   "source": "LiteLLM model_prices_and_context_window.json — offline fallback subset",
   "note": "Served only when the live feed is unreachable. Refreshed weekly by .github/workflows/refresh-data.yml.",
   "prices": {
@@ -1621,9 +1621,9 @@
       "maxInput": 1050000
     },
     "gpt-5.6": {
-      "in": 4,
-      "out": 20,
-      "cacheRead": 0.4,
+      "in": 5,
+      "out": 30,
+      "cacheRead": 0.5,
       "provider": "openai",
       "maxInput": 922000
     },
