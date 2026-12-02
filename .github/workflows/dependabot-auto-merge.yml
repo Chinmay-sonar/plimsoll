@@ -64,22 +64,57 @@ jobs:
              fix.
           MSG
 
-      # Patch and minor: wait for CI on this exact head SHA, then merge.
-      # --watch blocks until every check concludes; --fail-fast exits non-zero on the
-      # first failure, so a red build leaves the PR open rather than merging it.
+      # Patch and minor: wait for the OTHER workflows on this exact head SHA.
+      #
+      # This used to be `gh pr checks --watch`, which waits for every check to
+      # conclude — including `auto-merge`, which IS this job. So it waited for
+      # itself, sat there while every real check went green, and was killed by the
+      # timeout. The workflow therefore never auto-merged anything: the five
+      # "successful" runs in its history were all major versions taking the
+      # label-and-comment path above, and the first patch-or-minor it ever saw
+      # (vite 8.3.8 -> 8.4.0) deadlocked for 45 minutes and was cancelled.
+      #
+      # Waiting on workflow runs for the head SHA, with this workflow excluded by
+      # name, cannot deadlock on itself.
       - name: Wait for CI
         if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+          SELF: ${{ github.workflow }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Checks are registered a moment after the PR event fires.
-          for i in $(seq 1 10); do
-            if gh pr checks "$PR_URL" >/dev/null 2>&1; then break; fi
-            echo "waiting for checks to be registered ($i/10)"
-            sleep 15
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \
+              --jq "[.workflow_runs[] | select(.name != env.SELF)]")
+            total=$(jq 'length' <<<"$runs")
+            pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
+            bad=$(jq '[.[] | select(.conclusion != null
+                       and .conclusion != "success"
+                       and .conclusion != "skipped"
+                       and .conclusion != "neutral")] | length' <<<"$runs")
+
+            echo "[$i/60] $total run(s), $pending pending, $bad not green"
+
+            if [ "$bad" -gt 0 ]; then
+              jq -r '.[] | select(.conclusion != null and .conclusion != "success"
+                     and .conclusion != "skipped" and .conclusion != "neutral")
+                     | "  \(.name): \(.conclusion)"' <<<"$runs"
+              echo "::error::CI is not green on $SHA — leaving this PR open for a person"
+              exit 1
+            fi
+
+            # `total > 0` matters: runs are registered a moment after the PR event,
+            # so zero runs means "too early", not "nothing to wait for".
+            if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
+              echo "every workflow on $SHA finished green"
+              exit 0
+            fi
+            sleep 20
           done
-          gh pr checks "$PR_URL" --watch --fail-fast --interval 20
+          echo "::error::timed out waiting for CI on $SHA"
+          exit 1
 
       - name: Approve and merge
         if: steps.meta.outputs.update-type != 'version-update:semver-major'

@@ -1,6 +1,26 @@
 # Free, built into GitHub. Keeps dependencies and Actions current without anyone
 # remembering to look. Monthly rather than weekly: this project has five runtime
 # dependencies, and a PR a week for a dev-dependency patch trains people to ignore them.
+#
+# GROUPING STRATEGY, and why it is split this way.
+#
+# Ungrouped, the github-actions ecosystem opened four separate pull requests in one
+# morning — one per action — and all four were major bumps that the auto-merge rule
+# correctly holds for a person. Four PRs asking for the same half hour of attention
+# is how a review backlog starts, and a backlog is how an unreviewed major
+# eventually gets waved through.
+#
+# So updates are grouped, and the grouping axis is UPDATE TYPE rather than
+# ecosystem, because that is the axis the merge policy cares about:
+#
+#   patch + minor  ->  one PR, merges itself once CI is green
+#   major          ->  one PR, labelled and held for a person
+#
+# This matters more than it looks. `dependabot/fetch-metadata` reports a grouped
+# PR's update-type as the LARGEST change in the group, so a single major inside a
+# batch of patches holds the entire batch. Separating them means routine updates
+# keep flowing while the ones that need judgement wait for it — instead of one
+# major bump blocking eight harmless patches behind it.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,8 +29,14 @@ updates:
       interval: monthly
     open-pull-requests-limit: 5
     groups:
-      dev-dependencies:
-        dependency-type: development
+      npm-routine:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      npm-major:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["major"]
     commit-message:
       prefix: "chore(deps)"
 
@@ -18,5 +44,18 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      actions-routine:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      actions-major:
+        patterns: ["*"]
+        update-types: ["major"]
     commit-message:
       prefix: "chore(ci)"
+
+# Security updates are deliberately NOT grouped and NOT rate-limited here.
+# `open-pull-requests-limit` does not apply to security advisories, and they should
+# arrive as individual PRs naming the advisory — a security fix batched with six
+# cosmetic patches is a security fix nobody reads.
