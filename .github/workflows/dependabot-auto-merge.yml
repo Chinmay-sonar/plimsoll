@@ -9,10 +9,14 @@
 # So: patch and minor merge themselves once CI is green. Major versions never do —
 # they are labelled and commented on, and a person runs them.
 #
-# This waits for CI explicitly with `gh pr checks --watch` rather than using
-# `gh pr merge --auto`, because auto-merge only holds a PR when branch protection
-# blocks it, and protecting main would reject the weekly data refresh, which pushes
-# snapshots directly. Waiting here keeps the gate without breaking the automation.
+# This waits for CI itself rather than using `gh pr merge --auto`, because auto-merge
+# only holds a PR when branch protection blocks it, and protecting main would reject
+# the weekly data refresh, which pushes snapshots directly. Waiting here keeps the
+# gate without breaking the automation.
+#
+# It waits on WORKFLOW RUNS for the head commit, not on `gh pr checks`. See the note
+# on the Wait step: `gh pr checks --watch` waits for every check including this job's
+# own, so it waited for itself until the timeout killed it.
 #
 # It never checks out the pull request's code: it reads metadata and merges, so no
 # proposed dependency ever executes with a write-scoped token.
@@ -81,32 +85,23 @@ jobs:
         env:
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
-          SELF: ${{ github.workflow }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-          for i in $(seq 1 60); do
-            runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \
-              --jq "[.workflow_runs[] | select(.name != env.SELF)]")
-            total=$(jq 'length' <<<"$runs")
-            pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
-            bad=$(jq '[.[] | select(.conclusion != null
-                       and .conclusion != "success"
-                       and .conclusion != "skipped"
-                       and .conclusion != "neutral")] | length' <<<"$runs")
-
+          set -eu
+          SELF="Dependabot auto-merge"
+          i=0
+          while [ $i -lt 60 ]; do
+            i=$((i + 1))
+            gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" > runs.json
+            total=$(jq --arg s "$SELF" '[.workflow_runs[] | select(.name != $s)] | length' runs.json)
+            pending=$(jq --arg s "$SELF" '[.workflow_runs[] | select(.name != $s) | select(.status != "completed")] | length' runs.json)
+            bad=$(jq --arg s "$SELF" '[.workflow_runs[] | select(.name != $s) | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "startup_failure")] | length' runs.json)
             echo "[$i/60] $total run(s), $pending pending, $bad not green"
-
             if [ "$bad" -gt 0 ]; then
-              jq -r '.[] | select(.conclusion != null and .conclusion != "success"
-                     and .conclusion != "skipped" and .conclusion != "neutral")
-                     | "  \(.name): \(.conclusion)"' <<<"$runs"
-              echo "::error::CI is not green on $SHA — leaving this PR open for a person"
+              jq -r --arg s "$SELF" '.workflow_runs[] | select(.name != $s) | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "startup_failure") | "  " + .name + ": " + .conclusion' runs.json
+              echo "::error::CI is not green on $SHA - leaving this PR open for a person"
               exit 1
             fi
-
-            # `total > 0` matters: runs are registered a moment after the PR event,
-            # so zero runs means "too early", not "nothing to wait for".
             if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
               echo "every workflow on $SHA finished green"
               exit 0
