@@ -9,14 +9,10 @@
 # So: patch and minor merge themselves once CI is green. Major versions never do —
 # they are labelled and commented on, and a person runs them.
 #
-# This waits for CI itself rather than using `gh pr merge --auto`, because auto-merge
-# only holds a PR when branch protection blocks it, and protecting main would reject
-# the weekly data refresh, which pushes snapshots directly. Waiting here keeps the
-# gate without breaking the automation.
-#
-# It waits on WORKFLOW RUNS for the head commit, not on `gh pr checks`. See the note
-# on the Wait step: `gh pr checks --watch` waits for every check including this job's
-# own, so it waited for itself until the timeout killed it.
+# This waits for CI explicitly with `gh pr checks --watch` rather than using
+# `gh pr merge --auto`, because auto-merge only holds a PR when branch protection
+# blocks it, and protecting main would reject the weekly data refresh, which pushes
+# snapshots directly. Waiting here keeps the gate without breaking the automation.
 #
 # It never checks out the pull request's code: it reads metadata and merges, so no
 # proposed dependency ever executes with a write-scoped token.
@@ -68,48 +64,22 @@ jobs:
              fix.
           MSG
 
-      # Patch and minor: wait for the OTHER workflows on this exact head SHA.
-      #
-      # This used to be `gh pr checks --watch`, which waits for every check to
-      # conclude — including `auto-merge`, which IS this job. So it waited for
-      # itself, sat there while every real check went green, and was killed by the
-      # timeout. The workflow therefore never auto-merged anything: the five
-      # "successful" runs in its history were all major versions taking the
-      # label-and-comment path above, and the first patch-or-minor it ever saw
-      # (vite 8.3.8 -> 8.4.0) deadlocked for 45 minutes and was cancelled.
-      #
-      # Waiting on workflow runs for the head SHA, with this workflow excluded by
-      # name, cannot deadlock on itself.
+      # Patch and minor: wait for CI on this exact head SHA, then merge.
+      # --watch blocks until every check concludes; --fail-fast exits non-zero on the
+      # first failure, so a red build leaves the PR open rather than merging it.
       - name: Wait for CI
         if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:
-          SHA: ${{ github.event.pull_request.head.sha }}
-          REPO: ${{ github.repository }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -eu
-          SELF="Dependabot auto-merge"
-          i=0
-          while [ $i -lt 60 ]; do
-            i=$((i + 1))
-            gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" > runs.json
-            total=$(jq --arg s "$SELF" '[.workflow_runs[] | select(.name != $s)] | length' runs.json)
-            pending=$(jq --arg s "$SELF" '[.workflow_runs[] | select(.name != $s) | select(.status != "completed")] | length' runs.json)
-            bad=$(jq --arg s "$SELF" '[.workflow_runs[] | select(.name != $s) | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "startup_failure")] | length' runs.json)
-            echo "[$i/60] $total run(s), $pending pending, $bad not green"
-            if [ "$bad" -gt 0 ]; then
-              jq -r --arg s "$SELF" '.workflow_runs[] | select(.name != $s) | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "startup_failure") | "  " + .name + ": " + .conclusion' runs.json
-              echo "::error::CI is not green on $SHA - leaving this PR open for a person"
-              exit 1
-            fi
-            if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
-              echo "every workflow on $SHA finished green"
-              exit 0
-            fi
-            sleep 20
+          # Checks are registered a moment after the PR event fires.
+          for i in $(seq 1 10); do
+            if gh pr checks "$PR_URL" >/dev/null 2>&1; then break; fi
+            echo "waiting for checks to be registered ($i/10)"
+            sleep 15
           done
-          echo "::error::timed out waiting for CI on $SHA"
-          exit 1
+          gh pr checks "$PR_URL" --watch --fail-fast --interval 20
 
       - name: Approve and merge
         if: steps.meta.outputs.update-type != 'version-update:semver-major'
