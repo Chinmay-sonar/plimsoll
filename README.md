@@ -108,6 +108,34 @@ actionable things in [Issues](https://github.com/brettleehari/tokencalci/issues)
 **Licensing.** Source code is MIT ([`LICENSE`](LICENSE)). The paper and the
 reconstructed price series are CC BY 4.0 ([`LICENSE-CONTENT`](LICENSE-CONTENT)).
 
+### How to credit this work
+
+Use it — that is what the licences are for. What is asked in return differs by what
+you take, and the stricter half is not the code.
+
+**Taking the code?** MIT. Keep the copyright notice. Nothing else is required.
+
+**Taking the argument, a figure, a table, or the price series?** That is CC BY 4.0,
+which *requires* attribution: credit the author, link the licence, and say if you
+changed anything. Please cite the archived record rather than linking the site — it
+covers the paper, the calculator and the dataset together, and it survives the URL
+moving:
+
+> Sudharshan, H. *From Free Weights to Reliable Tokens: the ten layers of
+> open-model inference, and the discipline forming around them.* Working paper.
+> DOI: [10.5281/zenodo.24516238](https://doi.org/10.5281/zenodo.24516238)
+
+[`CITATION.cff`](CITATION.cff) carries machine-readable metadata, and GitHub's
+"Cite this repository" button generates BibTeX and APA from it.
+
+**Writing a tool that reads the API?** No obligation at all, but a link back is
+appreciated and helps the next person find where the numbers came from.
+
+**One thing worth saying plainly.** The decomposition — the ten layers, the
+confidence grading, the separation of bare compute from loaded cost — is the
+contribution here, more than any line of code. If it shapes how you think about
+serving economics, the citation is the acknowledgment that matters.
+
 ---
 
 ## What it does
