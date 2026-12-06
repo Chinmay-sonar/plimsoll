@@ -20,10 +20,49 @@ const PORT = process.env.PORT || 3001
 app.use(analytics)
 app.use(express.json({ limit: '4kb' }))
 
+// The read API is deliberately unauthenticated with open CORS: it serves public
+// figures from committed snapshots, and an agent or another site being able to ask
+// it a question without an account is the point.
+//
+// What it did NOT have was any ceiling. The write path (subscribe) has been rate
+// limited since it existed; these endpoints had nothing, and /api/decide computes
+// rather than just reading a file. On a free tier that shares CPU with the site
+// itself, one scraper in a loop degrades the thing for everyone.
+//
+// Generous on purpose. A person clicking around sends a handful of requests per
+// minute; a crawler indexing every model sends a few hundred. This stops neither.
+// It stops an unattended loop, which is the only case that has ever caused harm
+// here. Same in-memory approach as subscribe.js, and the same caveat: it is
+// per-instance and resets when Render puts the dyno to sleep, which is often.
+const API_WINDOW_MS = 60 * 1000
+const API_MAX_PER_WINDOW = 240
+const apiHits = new Map()
+
+function apiRateLimited(ip) {
+  const now = Date.now()
+  const hits = (apiHits.get(ip) || []).filter((t) => now - t < API_WINDOW_MS)
+  hits.push(now)
+  apiHits.set(ip, hits)
+  if (apiHits.size > 5000) apiHits.clear()
+  return hits.length > API_MAX_PER_WINDOW
+}
+
 app.use('/api', (req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*')
   res.set('Access-Control-Allow-Methods', 'GET, OPTIONS')
   if (req.method === 'OPTIONS') return res.sendStatus(204)
+
+  // Behind Render's proxy, req.ip is the proxy without trust proxy set, so prefer
+  // the forwarded header and fall back rather than limiting every caller as one.
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.ip || 'unknown'
+  if (apiRateLimited(ip)) {
+    res.set('Retry-After', '60')
+    return res.status(429).json({
+      error: 'Too many requests. This is a free-tier research tool; the limit is ' +
+        `${API_MAX_PER_WINDOW} requests a minute.`,
+      hint: 'Everything here is also a committed file — clone the repo and read it directly: https://github.com/brettleehari/tokencalci'
+    })
+  }
   next()
 })
 
