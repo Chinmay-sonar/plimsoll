@@ -138,6 +138,27 @@ formatter, deliberately.
 Every number a user sees must trace to an input or a dated feed. A pull request that
 introduces an unsourced constant will be asked where it came from.
 
+## Claiming issues
+
+Comment on anything you want and it's yours — we'll assign it. No form, no waiting
+for approval.
+
+**Take as many as you like.** There's no cap and we'd rather you took five than one.
+If you want a whole milestone, say so. This project's problem is not too many people
+reaching for the same work.
+
+Two things that help a batch actually land:
+
+- **Ask for the order.** Some issues unblock others — the share buttons are pointless
+  until links preview properly, and the dynamic card needs the static one to fall back
+  to. We'll tell you which one to do first so the batch ships instead of stalling.
+- **Say when you're stuck or out of time.** That's normal and useful, and it costs you
+  nothing — we'll unassign and you can pick it up again later. Going quiet is the only
+  version that wastes anybody's time.
+
+Nothing reserves an issue except an assignment, and nothing is held against you for
+dropping one.
+
 ## Sign your commits
 
 Commit with `-s`:
