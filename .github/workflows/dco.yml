@@ -1,0 +1,88 @@
+# Every commit in a pull request must carry a Signed-off-by trailer.
+#
+# The sign-off is a one-line assertion that you had the right to submit the work —
+# the Developer Certificate of Origin, in /DCO. It needs no paperwork and no
+# copyright assignment, which is why this project uses a DCO rather than a CLA: a
+# CLA asks a stranger to sign a legal document before their first patch, and that is
+# friction this project cannot afford.
+#
+# Why it exists at three contributors rather than at fifty: provenance can only be
+# collected at the time of contribution. Retrofitting it means asking every past
+# author individually to confirm, in writing, and treating anyone unreachable as
+# code that may have to be removed. The task only gets more expensive.
+#
+# It is also a hard gate for a neutral foundation — NumFOCUS, LF AI & Data and
+# Apache all require contribution provenance before they will discuss hosting.
+#
+# This is deliberately a small script rather than the DCO GitHub App: it adds no
+# third-party app with write access to the repository, and the rule is short enough
+# to read.
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: commits are signed off
+    runs-on: ubuntu-latest
+    steps:
+      # Dependabot signs its own commits and cannot add a trailer on request.
+      # Holding its pull requests on a rule it cannot satisfy would break the
+      # dependency automation to enforce a formality about our own bot.
+      - name: Skip for bots
+        id: who
+        run: |
+          if [ "${{ github.event.pull_request.user.login }}" = "dependabot[bot]" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Dependabot pull request — sign-off not applicable."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check every commit for a sign-off
+        if: steps.who.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -eu
+          gh api "repos/$REPO/pulls/$PR/commits" --paginate > commits.json
+
+          total=$(jq 'length' commits.json)
+          missing=$(jq '[.[] | select((.commit.message | test("(?m)^Signed-off-by: .+ <.+@.+>")) | not)] | length' commits.json)
+
+          echo "$total commit(s), $missing without a sign-off"
+
+          if [ "$missing" -eq 0 ]; then
+            echo "All commits signed off."
+            exit 0
+          fi
+
+          echo ""
+          echo "These commits have no Signed-off-by trailer:"
+          jq -r '.[] | select((.commit.message | test("(?m)^Signed-off-by: .+ <.+@.+>")) | not)
+                 | "  " + .sha[0:8] + "  " + (.commit.message | split("\n")[0])' commits.json
+
+          cat <<'HOWTO'
+
+          To fix, sign off your commits and force-push:
+
+            # the last commit only
+            git commit --amend -s --no-edit && git push --force-with-lease
+
+            # every commit on this branch
+            git rebase --signoff origin/main && git push --force-with-lease
+
+          `git commit -s` adds the trailer for you on future commits. What you are
+          asserting is in /DCO — in short, that you wrote the work or otherwise have
+          the right to contribute it under this project's licence.
+
+          HOWTO
+          echo "::error::$missing of $total commit(s) are missing a Signed-off-by trailer. See /DCO."
+          exit 1

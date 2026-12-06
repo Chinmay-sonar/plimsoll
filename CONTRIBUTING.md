@@ -138,9 +138,34 @@ formatter, deliberately.
 Every number a user sees must trace to an input or a dated feed. A pull request that
 introduces an unsourced constant will be asked where it came from.
 
+## Sign your commits
+
+Commit with `-s`:
+
+```bash
+git commit -s -m "your message"
+```
+
+That appends a `Signed-off-by:` line. By adding it you assert the
+[Developer Certificate of Origin](DCO) — in short, that you wrote the work, or
+otherwise have the right to contribute it under this project's licence. It is one
+line, there is nothing to sign, and no copyright is assigned to anyone.
+
+Forgot? Nothing is lost:
+
+```bash
+git commit --amend -s --no-edit && git push --force-with-lease   # last commit
+git rebase --signoff origin/main && git push --force-with-lease  # whole branch
+```
+
+CI checks it and tells you which commits are missing it. A DCO rather than a CLA
+because a CLA asks a stranger to sign a legal document before their first patch,
+and that is friction this project would rather not impose.
+
 ## Pull requests
 
 - Branch from `main`, keep it focused, and describe what changed and why.
+- Commits are signed off (see above). CI will tell you if one is not.
 - `npm test` must pass. CI runs it on Node 20, 22 and 24.
 - If the golden transcript changed, explain the diff.
 - Data snapshots under `server/` are refreshed by automation; you should not need to
