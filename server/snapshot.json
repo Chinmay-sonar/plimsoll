@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-06",
   "source": "LiteLLM model_prices_and_context_window.json — offline fallback subset",
   "note": "Served only when the live feed is unreachable. Refreshed weekly by .github/workflows/refresh-data.yml.",
   "prices": {
@@ -1635,16 +1635,16 @@
       "maxInput": 922000
     },
     "groq/openai/gpt-oss-120b": {
-      "in": 0.15,
-      "out": 0.6,
-      "cacheRead": 0.075,
+      "in": 0.33,
+      "out": 0.71,
+      "cacheRead": 0.165,
       "provider": "groq",
       "maxInput": 131072
     },
     "groq/openai/gpt-oss-20b": {
-      "in": 0.075,
-      "out": 0.3,
-      "cacheRead": 0.0375,
+      "in": 0.17,
+      "out": 0.36,
+      "cacheRead": 0.09,
       "provider": "groq",
       "maxInput": 131072
     },
