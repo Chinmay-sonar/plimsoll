@@ -280,32 +280,45 @@ withdrawn or weakened.
   is flagged on the verdict rather than averaged away. 8 of 37 comparable models
   currently disagree at that threshold.
 
-## Run locally
+## Using it
+
+Three ways, in the order most people want them.
+
+**1. Hosted.** [tokencalci.onrender.com](https://tokencalci.onrender.com) — nothing to
+install. Free tier, so it sleeps after ~15 minutes idle and takes 30–50 seconds to
+wake.
+
+**2. Local**, for reading, testing or changing the calculations:
 
 ```bash
 npm install
-npm run build      # builds the React frontend to /dist
-npm start          # Express serves the API + frontend on :3001
-# open http://localhost:3001
+npm test           # ~0.5s, no network, no credentials
+npm start          # http://localhost:3001
 ```
 
-Dev with hot reload (two terminals):
+Dev with hot reload, two terminals:
 
 ```bash
 npm run dev:server   # Express API on :3001
-npm run dev:web      # Vite dev server on :5173 (proxies /api -> :3001)
+npm run dev:web      # Vite on :5173, proxies /api -> :3001
 ```
 
-## Deploy to Render
+**3. Your own instance**, if you want your own host or your own data cadence.
+`render.yaml` is a Blueprint — **New → Blueprint**, point it at your fork, deploy.
+A `Dockerfile` is there too, and it runs the test suite during build, so a green
+build proves the suite passes on a clean machine from the lockfile alone.
 
-This repo includes `render.yaml` (a Blueprint). One Web Service serves both the
-API and the built frontend.
+**Serving the app and running the data pipeline are separate.** An instance serves
+fine without ever refreshing a feed, and nothing about deploying it can spend money:
+the paid benchmark is `workflow_dispatch` only, needs a key you supplied, and needs
+an explicit `--yes`. The server contains no code path that can rent hardware.
 
-1. Push this repo to GitHub.
-2. In Render: **New → Blueprint**, pick the repo, and it reads `render.yaml`.
-   (Build: `npm install && npm run build`; Start: `npm start`. Render sets `PORT`.)
-3. Deploy. Free tier spins down after ~15 min idle (cold start ~30–50s); the
-   price feed re-fetches on demand when its 6h cache is stale, so no worker needed.
+Every environment variable is optional. The calculator, the tests and every table in
+the paper run from committed snapshots with no network at all.
+
+→ **[`docs/deployment.md`](docs/deployment.md)** for environment variables, scheduled
+jobs, what will and will not run on your copy, the security posture, and how to verify
+a deployment computes what the paper claims.
 
 ## API (for other agents / programmatic use)
 
