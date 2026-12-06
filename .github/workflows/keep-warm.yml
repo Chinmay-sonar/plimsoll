@@ -1,0 +1,81 @@
+# Keeps the Render free-tier instance from sleeping.
+#
+# READ THIS BEFORE ASSUMING IT WORKS. It is a stopgap with known weaknesses, not a
+# fix, and the honest options are ranked at the bottom.
+#
+# THE PROBLEM IS NOT OUR CODE. Measured locally: the server reaches `listen` in 86ms
+# and answers /api/health in 91ms. The 30-50 seconds a visitor waits is Render
+# provisioning a container for a service that went to sleep after 15 idle minutes.
+# No amount of prerendering or bundle-trimming touches it, because the request waits
+# on the container before a single byte is served.
+#
+# WHAT THIS DOES. Requests /api/health every 10 minutes so the 15-minute idle timer
+# never expires.
+#
+# WHY IT IS A STOPGAP, SAID PLAINLY:
+#
+#   1. GitHub's scheduled workflows are best-effort and are routinely delayed by 5-20
+#      minutes under load. A 10-minute cron can therefore miss a 15-minute window,
+#      the service sleeps anyway, and the next visitor waits the full 30-50 seconds.
+#      This reduces the odds; it does not remove them.
+#   2. It consumes a free tier continuously to avoid the behaviour that free tier
+#      exists to produce. That is a real tension and worth being uncomfortable about,
+#      not something to hide behind a cron expression.
+#
+# BETTER OPTIONS, in order:
+#
+#   - Render Starter, $7/month. Removes sleep entirely. If the project is being shown
+#     to people whose attention is worth more than $7, this is the answer.
+#   - An external uptime monitor (UptimeRobot's free tier does 5-minute checks).
+#     Purpose-built, and far more reliable on timing than GitHub's scheduler.
+#   - Serving the built frontend from a CDN so the page paints instantly and only
+#     live data waits on the API. The real engineering fix, and a larger change.
+#
+# DELETE THIS once any of the above is in place. A workflow kept past its purpose is
+# how a repository accumulates things nobody can explain.
+#
+# Tracked as issue #34.
+name: Keep warm
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never let a backlog of delayed runs pile up and fire together.
+concurrency:
+  group: keep-warm
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Wake it if it is asleep
+        run: |
+          set -u
+          URL="${{ vars.KEEP_WARM_URL || 'https://tokencalci.onrender.com/api/health' }}"
+
+          # --max-time 90, not the default: a cold start IS the slow case, and a
+          # short timeout would abandon exactly the request doing the useful work.
+          start=$(date +%s)
+          code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 90 "$URL" || echo 000)
+          took=$(( $(date +%s) - start ))
+
+          echo "$code in ${took}s — $(head -c 100 /tmp/body)"
+
+          # A slow 200 is this job doing its job: it means the instance HAD gone to
+          # sleep and a real visitor would have waited instead.
+          if [ "$code" = "200" ] && [ "$took" -gt 10 ]; then
+            echo "::warning::Woke a sleeping instance after ${took}s. The schedule is \
+          slipping, or 10 minutes is not tight enough. See the header of this file for \
+          options that actually fix this."
+          fi
+
+          # Don't fail the run on a bad response. This is a nudge, not a monitor, and
+          # a red cron every ten minutes trains everyone to ignore the Actions tab.
+          [ "$code" = "200" ] || echo "::warning::Health check returned $code"
