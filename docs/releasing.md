@@ -91,7 +91,7 @@ automated from CI or delegated.
 3. Upload the regenerated `docs/from-free-weights-to-reliable-tokens.pdf`.
 4. Describe what changed, in the changelog's own terms. Anyone arriving from the old
    DOI needs to know whether the claim they cited still stands.
-5. Confirm the licence fields: **CC BY 4.0** for the paper and dataset, MIT for code.
+5. Confirm the licence fields: **CC BY 4.0** for the paper and dataset, Apache-2.0 for code.
    Zenodo offers one licence field; the deposit is predominantly the paper, so CC BY
    4.0 is the right answer, with the code licence stated in the description.
 

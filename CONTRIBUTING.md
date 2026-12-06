@@ -232,5 +232,5 @@ just has to be visible.
 Use [Discussions](../../discussions) to ask anything, propose a direction, or argue
 with the paper. Issues are for specific, actionable things.
 
-By contributing you agree your code is MIT-licensed and any prose or data is
+By contributing you agree your code is Apache-2.0-licensed and any prose or data is
 CC BY 4.0, matching the repository.

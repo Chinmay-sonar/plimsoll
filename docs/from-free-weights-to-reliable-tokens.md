@@ -863,7 +863,7 @@ https://doi.org/10.5281/zenodo.24516238
 ORCID: [orcid.org/0009-0002-7037-1408](https://orcid.org/0009-0002-7037-1408).
 
 To cite the price series specifically, reference `server/price-history.json` within
-the same record. Source code is MIT-licensed; the paper and dataset are CC BY 4.0.
+the same record. Source code is Apache-2.0 licensed; the paper and dataset are CC BY 4.0.
 
 ---
 

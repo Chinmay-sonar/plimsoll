@@ -10,7 +10,7 @@ and shows every number's source and confidence.
 [![CodeQL](https://github.com/brettleehari/tokencalci/actions/workflows/codeql.yml/badge.svg)](https://github.com/brettleehari/tokencalci/actions/workflows/codeql.yml)
 [![Weekly data refresh](https://github.com/brettleehari/tokencalci/actions/workflows/refresh-data.yml/badge.svg)](https://github.com/brettleehari/tokencalci/actions/workflows/refresh-data.yml)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24516238-blue)](https://doi.org/10.5281/zenodo.24516238)
-[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/code-Apache%202.0-blue.svg)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/paper%20%26%20data-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT)
 
 > **Why trust the numbers?** Prices come from dated public feeds, refreshed weekly by
@@ -105,15 +105,21 @@ figures it moves. Questions and arguments belong in
 [Discussions](https://github.com/brettleehari/tokencalci/discussions); specific
 actionable things in [Issues](https://github.com/brettleehari/tokencalci/issues).
 
-**Licensing.** Source code is MIT ([`LICENSE`](LICENSE)). The paper and the
-reconstructed price series are CC BY 4.0 ([`LICENSE-CONTENT`](LICENSE-CONTENT)).
+**Licensing.** Source code is Apache 2.0 ([`LICENSE`](LICENSE), with
+[`NOTICE`](NOTICE)). The paper and the reconstructed price series are CC BY 4.0
+([`LICENSE-CONTENT`](LICENSE-CONTENT)). Released under MIT until December 2026;
+[`LICENSE-MIT-HISTORICAL`](LICENSE-MIT-HISTORICAL) explains what that means for
+earlier revisions.
 
 ### How to credit this work
 
 Use it — that is what the licences are for. What is asked in return differs by what
 you take, and the stricter half is not the code.
 
-**Taking the code?** MIT. Keep the copyright notice. Nothing else is required.
+**Taking the code?** Apache 2.0. Keep the copyright notice, carry
+[`NOTICE`](NOTICE) forward in anything you redistribute, and state that you changed
+the files if you did. In exchange you get an explicit patent grant, which MIT did not
+offer. Pre-December-2026 revisions remain available under MIT if you prefer them.
 
 **Taking the argument, a figure, a table, or the price series?** That is CC BY 4.0,
 which *requires* attribution: credit the author, link the licence, and say if you

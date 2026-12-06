@@ -40,11 +40,11 @@ keywords:
   - vLLM
   - capacity planning
 # Two licences, because the archived record covers two kinds of thing and citing it
-# as MIT alone misstated the paper. Source code is MIT; the paper under docs/ and the
-# reconstructed price series are CC BY 4.0, which is the part a citing author is most
-# likely to reuse and therefore the one that must not be wrong here.
+# as one alone misstated the paper. Source code is Apache-2.0; the paper under docs/
+# and the reconstructed price series are CC BY 4.0, which is the part a citing author
+# is most likely to reuse and therefore the one that must not be wrong here.
 license:
-  - MIT
+  - Apache-2.0
   - CC-BY-4.0
 license-url: 'https://github.com/brettleehari/tokencalci/blob/main/LICENSE-CONTENT'
 version: 1.0.0
