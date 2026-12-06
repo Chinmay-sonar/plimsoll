@@ -63,6 +63,14 @@ jobs:
       - name: Review
         uses: anthropics/claude-code-action@v1
         with:
+          # Two ways to authenticate, and the cheaper one first. An OAuth token
+          # from `claude setup-token` bills against an existing Claude subscription;
+          # an API key bills per token. If you already pay for Claude, the
+          # subscription route costs nothing extra per review.
+          #
+          # Whichever secret is set wins. Setting neither makes the job a no-op,
+          # which is the current state and is fine — reviews are advice, not a gate.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allow_fork_prs: 'true'
