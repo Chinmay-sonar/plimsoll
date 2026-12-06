@@ -6,6 +6,33 @@
     <title>tokencalci — what it really costs to serve open models</title>
     <meta name="description" content="Open weights are not open inference. A calculator for what an open model costs to run yourself versus what a neocloud charges for the identical weights — with the gap decomposed into serving efficiency, facilities, people and idle capacity." />
 
+    <!-- Link previews. Without these a shared estimate renders as a bare URL, which
+         made the shareable-link work in #43 and #44 largely invisible: people could
+         copy a link and it looked like nothing worth opening.
+
+         The description leads with the FINDING, not the product. "The same weights,
+         12 to 619 tokens/sec across 22 providers" is a result; "a calculator for LLM
+         costs" is furniture, and nobody clicks furniture.
+
+         og:image must be absolute — crawlers do not resolve relative paths — and
+         og.png is committed rather than generated on request, because a crawler
+         fetching a preview from a sleeping free-tier instance will time out and
+         cache the failure. Regenerate with: node scripts/make-og-card.mjs -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="tokencalci" />
+    <meta property="og:url" content="https://tokencalci.onrender.com" />
+    <meta property="og:title" content="What does it actually cost to serve an open model?" />
+    <meta property="og:description" content="The same weights are served between 12 and 619 tokens/sec across 22 providers — a 52× spread. Self-host vs neocloud, decomposed across ten layers, with every input graded by how much it can be trusted." />
+    <meta property="og:image" content="https://tokencalci.onrender.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="What does it actually cost to serve an open model? The same weights are served between 12 and 619 tokens per second across 22 providers — a 52-fold spread." />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="What does it actually cost to serve an open model?" />
+    <meta name="twitter:description" content="The same weights are served between 12 and 619 tokens/sec across 22 providers — a 52× spread. The deployment is the product, not the checkpoint." />
+    <meta name="twitter:image" content="https://tokencalci.onrender.com/og.png" />
+
     <!-- GoatCounter. No cookies and no personal data, so no consent banner is owed.
          Absolute https URL rather than protocol-relative: Vite resolves a leading //
          as a local path and silently drops the tag from the build.

@@ -8,3 +8,7 @@ dist
 .env
 .env.*
 !.env.example
+
+# Internal compass — personal priorities and status. Never committed.
+compass.mjs
+compass.html
