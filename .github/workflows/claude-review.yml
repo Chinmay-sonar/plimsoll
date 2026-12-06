@@ -1,0 +1,92 @@
+# Claude reviews pull requests, and answers when mentioned.
+#
+# WHAT THIS CANNOT DO. It does not inherit any prior conversation. Each run starts
+# cold and reads only the repository, so the project knowledge lives in
+# .github/REVIEW.md — a list of traps that have each already cost this project
+# something — plus CLAUDE.md, CONTRIBUTING.md and docs/. If a review misses
+# something it should have caught, the durable fix is to add it to REVIEW.md rather
+# than to re-explain it in a comment that the next run will not see.
+#
+# FORK PULL REQUESTS. Both outside contributions so far came from forks, and
+# `allow_fork_prs` defaults to false — so without it set, this would skip exactly
+# the pull requests worth reviewing. It is enabled, with the safeguards that makes
+# necessary:
+#
+#   - `restrict_untrusted_prs` stays at its default (true), so on a PR from an
+#     author without write access Claude will not run package managers, test
+#     runners or interpreters from the checkout.
+#   - permissions are read-only on contents. This job comments; it never pushes.
+#   - no secret other than the Anthropic key is in scope, and the action scrubs
+#     known secrets from subprocess environments.
+#
+# A pull request's contents are untrusted input. Treat a review as advice, not a
+# gate: nothing here is a required check, and a human still merges.
+#
+# COST. Every run spends Anthropic API tokens. `pull_request` is restricted to
+# opened/ready_for_review so that pushing ten commits to a branch does not trigger
+# ten reviews; ask for a re-review with @claude when you want one.
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+# Two pushes in quick succession should not race two reviews onto the same PR.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    # Skip drafts, and skip comments that are not addressed to Claude, before
+    # spending anything. The action checks the trigger phrase too, but filtering
+    # here avoids starting a runner at all.
+    if: |
+      github.event_name == 'pull_request' ||
+      contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the review needs history to see what moved
+
+      - name: Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allow_fork_prs: 'true'
+          prompt: |
+            Review this pull request for the tokencalci repository.
+
+            Read `.github/REVIEW.md` first and apply it. It lists ten traps specific
+            to this project, each of which has already caused a real failure here —
+            committed data snapshots breaking CI on unrelated arithmetic, the app
+            repeating a claim the paper retracted, a validation script reporting a
+            confirmation it could not have earned, a harness returning a cloned
+            historical result as a fresh measurement. Generic review advice is not
+            what is needed; those traps are.
+
+            Also read CLAUDE.md for what the project is for, and CONTRIBUTING.md for
+            the conventions.
+
+            Report only findings you can point at a line for. If the change is clean,
+            say so briefly rather than inventing something — a review that always
+            finds three things teaches people to ignore it.
+
+            Do not comment on formatting, import order, or anything a linter catches.
+
+            Where the problem is in this repository rather than in the contribution,
+            say so plainly. That distinction is what made an earlier contributor's
+            pull request mergeable instead of abandoned: their code was fine and the
+            CI failure was our own reproducibility hole.

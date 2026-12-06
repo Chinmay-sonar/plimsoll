@@ -162,6 +162,21 @@ CI checks it and tells you which commits are missing it. A DCO rather than a CLA
 because a CLA asks a stranger to sign a legal document before their first patch,
 and that is friction this project would rather not impose.
 
+## How your PR gets reviewed
+
+A human merges, but you may get a first pass from Claude within a minute or two of
+opening the PR — it reads [`.github/REVIEW.md`](.github/REVIEW.md), which is a list
+of traps specific to this project rather than generic advice.
+
+It is **advice, not a gate.** Nothing it says is a required check, and it is wrong
+sometimes. Push back in the thread if it is; that is a normal part of review here.
+Mention `@claude` on the PR to ask for another look, or a question about a specific
+line.
+
+If it misses something it should have caught, the fix is a line in `REVIEW.md` — it
+starts each run with no memory of previous ones, so anything worth knowing has to
+live in the repository.
+
 ## Pull requests
 
 - Branch from `main`, keep it focused, and describe what changed and why.
