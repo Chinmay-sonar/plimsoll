@@ -363,6 +363,9 @@ footer { color: var(--muted2); font-size: 12px; text-align: center; margin-top: 
   letter-spacing: .04em; padding: 4px 9px; border-radius: 6px; white-space: nowrap;
 }
 .confbadge.measured { background: rgba(52,199,89,.15); color: #1d8f3f; }
+/* Observed is a feed reading, not an experiment. Distinct from measured on purpose —
+   the two were one grade until the label was found to overstate four layers. */
+.confbadge.observed { background: rgba(52,199,89,.09); color: #2f7d4a; }
 .confbadge.derived  { background: rgba(0,113,227,.13); color: #0058b0; }
 .confbadge.published { background: rgba(255,159,10,.16); color: #a86200; }
 .confbadge.estimate { background: rgba(255,59,48,.13); color: #c0271f; }

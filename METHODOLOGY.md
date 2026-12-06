@@ -11,15 +11,18 @@ whose appendices A and B cover the same ground in argument form.
 
 ## 1. The confidence scale
 
-Every input carries one of four grades. The grade is not decoration: it is the
-difference between a figure you can cite and one you can only consider.
+Every input carries one of 5 grades. The grade records **where a number came
+from**, not how much to trust it — a feed reading can be more reliable than a noisy
+single experiment. It is not decoration: it is the difference between a figure you
+can cite and one you can only consider.
 
 | Grade | Meaning | Count |
 |---|---|---|
-| `measured` | Retrieved from a dated feed; the exact record can be cited | 4 |
-| `derived` | Computed from a dated feed; the method is published here | 3 |
-| `published` | A figure from a named third party, not machine-retrieved | 6 |
-| `estimate` | Author's judgement; the weakest class, flagged wherever it appears | 1 |
+| `measured` | We ran the experiment ourselves on hardware we rented, and published the artefact. Reserved for that — nothing earns it by being fetched. | 0 |
+| `observed` | Fetched from a dated feed — we can point at the exact record. We did not measure the underlying thing; we read what someone published. | 4 |
+| `derived` | Computed by us from a dated feed; the method is published above. | 3 |
+| `published` | A real figure from a named third party, but not machine-fetched. | 6 |
+| `estimate` | Our own judgement. The weakest class — never present it as fact. | 1 |
 
 **The rule enforced throughout.** Layers marked `estimate` are our own judgement and are flagged wherever they appear. Do not present them as measurements.
 
@@ -33,11 +36,11 @@ read as directional. The live machine-readable form of this table is at
 
 | # | Layer | Source | Grade | Refresh | Principal limitation |
 |---|---|---|---|---|---|
-| 1 | Model API prices | LiteLLM — model_prices_and_context_window.json | `measured` | every 6 hours | Published list prices only — excludes negotiated enterprise rates, committed-use discounts and free tiers. |
+| 1 | Model API prices | LiteLLM — model_prices_and_context_window.json | `observed` | every 6 hours | Published list prices only — excludes negotiated enterprise rates, committed-use discounts and free tiers. |
 | 2 | Provider price spread | Derived from the LiteLLM feed | `derived` | every 6 hours | Hyperscaler managed offerings are excluded from the open-model sample — they publish one price per region, which would swamp the median. |
-| 3 | GPU rental prices | Vast.ai public marketplace API | `measured` | every 6 hours | Community/spot capacity — the median sits BELOW contracted neocloud and hyperscaler pricing for the same card. Use the upper end of the spread if you are buying enterprise capacity. |
+| 3 | GPU rental prices | Vast.ai public marketplace API | `observed` | every 6 hours | Community/spot capacity — the median sits BELOW contracted neocloud and hyperscaler pricing for the same card. Use the upper end of the spread if you are buying enterprise capacity. |
 | 4 | Price history & decline rate | Git history of the LiteLLM price file | `derived` | on demand (backfill script) | Some matchers span model generations, so a few individual series compare successive releases rather than one frozen model. The fixed basket is the reliable signal, not any single row. |
-| 5 | Serving precision, uptime & jurisdiction | OpenRouter public API | `measured` | weekly (automated) | Throughput and latency are served only to authenticated callers; they are present when the snapshot was refreshed with an API key. They are measured on multi-tenant gateway traffic at an unknown batch size and context length, so they describe how fast the API side is — they are NOT a like-for-like substitute for a self-host throughput estimate. Uptime is as observed through their gateway, not a provider SLA. |
+| 5 | Serving precision, uptime & jurisdiction | OpenRouter public API | `observed` | weekly (automated) | Throughput and latency are served only to authenticated callers; they are present when the snapshot was refreshed with an API key. They are measured on multi-tenant gateway traffic at an unknown batch size and context length, so they describe how fast the API side is — they are NOT a like-for-like substitute for a self-host throughput estimate. Uptime is as observed through their gateway, not a provider SLA. |
 | 6 | Second-source price agreement | LiteLLM feed vs OpenRouter, compared by us | `derived` | weekly (bounded by the OpenRouter snapshot) | The two feeds sample different provider sets, so some disagreement is expected. A large gap means the price is uncertain — not that one feed is wrong. |
 | 7 | GPU purchase price & node cost | Vendor and reseller street pricing | `published` | manual, dated | Purchase prices vary hugely by volume, region and vendor relationship. Node cost is an allocation, not a quote. |
 | 8 | Model specifications | Model cards, provider documentation and release announcements | `published` | manual, per catalog review | A hand-maintained table goes stale between reviews. Knowledge cutoffs in particular are often unpublished and are best-effort. |
@@ -46,7 +49,7 @@ read as directional. The live machine-readable form of this table is at
 | 11 | Data-control options (ZDR, dedicated, in-region) | Provider policies and documentation | `published` | manual, dated | ZDR terms differ materially between providers, and between self-serve and negotiated agreements. This is a map of the options, not a compliance opinion — read the policy for the provider you would actually use. |
 | 12 | Power, space & staffing | Public energy statistics and colocation market ranges | `published` | manual, dated | Single global defaults — electricity and colo pricing vary enormously by region. Staffing cost is a placeholder for your real team cost, and it is the figure most calculators omit entirely. |
 | 13 | Routing split defaults | Published routing research (RouteLLM and successors) | `published` | manual, dated | Directional defaults, not a measurement of YOUR traffic. Reported hard-shares span roughly 14–40% depending on task and router. Routing cost itself is not modelled at all. |
-| 14 | Cache & batch discounts | Provider published rates (via the LiteLLM feed) + provider documentation | `measured` | every 6 hours | Cache modelling is simple: input tokens only, no cache-WRITE premium and no TTL expiry. Real savings depend on how much of your prompt is genuinely reused. |
+| 14 | Cache & batch discounts | Provider published rates (via the LiteLLM feed) + provider documentation | `observed` | every 6 hours | Cache modelling is simple: input tokens only, no cache-WRITE premium and no TTL expiry. Real savings depend on how much of your prompt is genuinely reused. |
 
 ### Declared gaps
 

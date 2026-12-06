@@ -16,6 +16,10 @@ import { MODELS, KV_ARCH } from '../client/src/hwdata.js'
 import { VRAM_ASSUMPTIONS, PREFILL_SPEEDUP, PER_STREAM_DECODE, WORKLOAD_SHAPES } from '../client/src/hwcalc.js'
 import { PRECISION_SPEEDUP, THROUGHPUT_META, BENCHMARKS, BENCHMARK_SOURCES } from '../client/src/throughput.js'
 import { sources } from '../server/api.js'
+// The grade table is generated from the vocabulary itself. It used to be hardcoded
+// here, and drifted: it still described `measured` as "retrieved from a dated feed"
+// after that definition had moved to `observed`.
+import { CONFIDENCE_META } from '../client/src/sources.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const J = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
@@ -44,15 +48,14 @@ whose appendices A and B cover the same ground in argument form.
 
 ## 1. The confidence scale
 
-Every input carries one of four grades. The grade is not decoration: it is the
-difference between a figure you can cite and one you can only consider.
+Every input carries one of ${Object.keys(CONFIDENCE_META).length} grades. The grade records **where a number came
+from**, not how much to trust it — a feed reading can be more reliable than a noisy
+single experiment. It is not decoration: it is the difference between a figure you
+can cite and one you can only consider.
 
 | Grade | Meaning | Count |
 |---|---|---|
-| \`measured\` | Retrieved from a dated feed; the exact record can be cited | ${counts.measured ?? 0} |
-| \`derived\` | Computed from a dated feed; the method is published here | ${counts.derived ?? 0} |
-| \`published\` | A figure from a named third party, not machine-retrieved | ${counts.published ?? 0} |
-| \`estimate\` | Author's judgement; the weakest class, flagged wherever it appears | ${counts.estimate ?? 0} |
+${Object.entries(CONFIDENCE_META).map(([id, m]) => `| \`${id}\` | ${esc(m.note)} | ${counts[id] ?? 0} |`).join('\n')}
 
 ${s.rule ? `**The rule enforced throughout.** ${esc(s.rule)}\n` : ''}
 **${counts.estimate ?? 0} of ${layers.length} layers is an \`estimate\`.** Anything resting on it should be

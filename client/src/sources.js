@@ -10,11 +10,19 @@
 // presentation wedge, not a data moat, and pretending otherwise would fail the
 // standard this page exists to hold everyone else to.
 //
-// `confidence` is deliberately blunt:
-//   measured  — fetched from a dated feed; we can point at the exact record
+// `confidence` records WHERE A NUMBER CAME FROM, not how much to trust it:
+//   measured  — we ran the experiment ourselves and published the artefact
+//   observed  — fetched from a dated feed; we can point at the exact record
 //   derived   — computed by us from a dated feed; method is published here
 //   published — a real figure from a named third party, but not machine-fetched
 //   estimate  — our own judgement. The weakest class; never presented as fact.
+//
+// Note what that means today: NO layer here is graded `measured`. Four of them were,
+// until the word was checked against its own definition — "fetched from a dated feed"
+// is `observed`, and calling it Measured told readers something untrue. The only
+// figures anyone here has physically measured are the GPU sweeps in data/benchmarks/,
+// and they are not yet anchors this model can use. That gap is the honest state of
+// the project, and it is why issues #6 and #35 are pinned.
 
 export const SOURCE_LAYERS = [
   {
@@ -24,7 +32,7 @@ export const SOURCE_LAYERS = [
     source: 'LiteLLM — model_prices_and_context_window.json',
     url: 'https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json',
     how: 'Fetched server-side (no CORS), cached 6h, normalized to $/1M tokens. Falls back to a bundled dated snapshot if the feed is unreachable, and says so.',
-    confidence: 'measured',
+    confidence: 'observed',
     refresh: 'every 6 hours',
     limitation: 'Published list prices only — excludes negotiated enterprise rates, committed-use discounts and free tiers.',
     usedFor: ['Every API cost figure', 'the frontier comparison', 'the mix planner']
@@ -48,7 +56,7 @@ export const SOURCE_LAYERS = [
     source: 'Vast.ai public marketplace API',
     url: 'https://vast.ai/',
     how: 'One query per GPU model for currently-rentable offers; bundle prices are divided by GPU count to give a true per-GPU rate. Cached 6h.',
-    confidence: 'measured',
+    confidence: 'observed',
     refresh: 'every 6 hours',
     limitation: 'Community/spot capacity — the median sits BELOW contracted neocloud and hyperscaler pricing for the same card. Use the upper end of the spread if you are buying enterprise capacity.',
     usedFor: ['Self-host rental cost', 'the rent-vs-own comparison']
@@ -72,7 +80,7 @@ export const SOURCE_LAYERS = [
     source: 'OpenRouter public API',
     url: 'https://openrouter.ai/docs/api-reference/overview',
     how: 'A weekly batch pulls the model list, the provider list and per-provider endpoint detail into a committed snapshot. The server only ever reads that snapshot, so the site keeps working when OpenRouter is unreachable.',
-    confidence: 'measured',
+    confidence: 'observed',
     refresh: 'weekly (automated)',
     limitation: 'Throughput and latency are served only to authenticated callers; they are present when the snapshot was refreshed with an API key. They are measured on multi-tenant gateway traffic at an unknown batch size and context length, so they describe how fast the API side is — they are NOT a like-for-like substitute for a self-host throughput estimate. Uptime is as observed through their gateway, not a provider SLA.',
     usedFor: ['Like-for-like precision comparison', 'the second-source price cross-check', 'provider jurisdiction', 'observed API-side throughput and latency']
@@ -180,7 +188,7 @@ export const SOURCE_LAYERS = [
     source: 'Provider published rates (via the LiteLLM feed) + provider documentation',
     url: 'https://platform.openai.com/docs/guides/batch',
     how: 'Cache-read prices come from the feed where a provider publishes one; where none exists we assume 10% of the input rate and flag it. Batch is modelled as a flat 50%, the rate the major providers converged on.',
-    confidence: 'measured',
+    confidence: 'observed',
     refresh: 'every 6 hours',
     limitation: 'Cache modelling is simple: input tokens only, no cache-WRITE premium and no TTL expiry. Real savings depend on how much of your prompt is genuinely reused.',
     usedFor: ['Effective API rate', 'the discount sliders']
@@ -222,8 +230,29 @@ export const CREDITS = [
   { name: 'simonw/llm-prices', url: 'https://github.com/simonw/llm-prices', for: 'demonstrating that dated price validity ranges matter' }
 ]
 
+// Evidence type, not reliability. These say where a number CAME FROM; how much to
+// trust it is a separate question, and a feed reading can be more trustworthy than a
+// noisy single experiment.
+//
+// `measured` used to mean "fetched from a dated feed", which is what `observed` means
+// now. That was a real problem rather than a wording quibble: four layers read
+// straight off a JSON feed were labelled Measured, while the only figures anyone here
+// has physically measured — the GPU sweeps in data/benchmarks/ — sat under a layer
+// graded `published`, because its anchors are third-party. A reader seeing "Measured"
+// on a marketplace price concluded something untrue, and the project's whole claim is
+// that its grades mean what they say.
+//
+// The word `observed` was already used correctly elsewhere in this codebase for
+// serving-precision basis, so this aligns the vocabulary rather than inventing one.
 export const CONFIDENCE_META = {
-  measured: { label: 'Measured', note: 'Fetched from a dated feed — we can point at the exact record.' },
+  measured: {
+    label: 'Measured',
+    note: 'We ran the experiment ourselves on hardware we rented, and published the artefact. Reserved for that — nothing earns it by being fetched.'
+  },
+  observed: {
+    label: 'Observed',
+    note: 'Fetched from a dated feed — we can point at the exact record. We did not measure the underlying thing; we read what someone published.'
+  },
   derived: { label: 'Derived', note: 'Computed by us from a dated feed; the method is published above.' },
   published: { label: 'Published', note: 'A real figure from a named third party, but not machine-fetched.' },
   estimate: { label: 'Estimate', note: 'Our own judgement. The weakest class — never present it as fact.' }
