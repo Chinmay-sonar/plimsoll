@@ -52,11 +52,11 @@ read as directional. The live machine-readable form of this table is at
 
 Things the tool does **not** know, stated so nobody infers them:
 
-- [object Object]
-- [object Object]
-- [object Object]
-- [object Object]
-- [object Object]
+- **Measured throughput** — Nobody publishes self-host tokens/sec per GPU as an open feed. Artificial Analysis measures per-provider API speed; APXML models memory bandwidth. Closing this means benchmarking on real hardware — the single biggest quality gap in this tool.
+- **A benchmark-backed capability score** — Would require licensing Artificial Analysis, or running a fixed eval suite in-house for every model in the catalog.
+- **Enterprise and contracted GPU pricing** — The live rental feed is a community marketplace. Contracted neocloud and hyperscaler rates are not openly published, so the upper end of the spread is the best proxy we can show.
+- **Your actual traffic** — Every workload figure is something you typed. Importing real usage from a gateway or observability tool (LiteLLM, Helicone, Langfuse) would ground the whole calculation — and no planning tool in this space does it yet.
+- **Regional cost variation** — Electricity, colocation and salary defaults are single global figures. They are editable, but they are not localised.
 
 ---
 
@@ -70,8 +70,8 @@ deliberately with `npm run refresh:paper`, never automatically.
 |---|---|---|
 | `server/paper-prices.json` | 2026-10-01 | 3253 price keys |
 | `server/paper-gpu-prices.json` | 2026-10-01 | 6 GPU families |
-| `server/paper-openrouter.json` | 2026-10-04 | 466 models, 112 providers |
-| `server/price-history.json` | 2026-10-01 | 21 points, 2025-01-13 → 2026-09-14 |
+| `server/paper-openrouter.json` | 2026-11-29 | 439 models, 124 providers |
+| `server/price-history.json` | 2026-12-02 | 21 points, 2025-03-13 → 2026-11-14 |
 
 ---
 

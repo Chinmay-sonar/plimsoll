@@ -71,7 +71,7 @@ ${layers.map((l, i) => `| ${i + 1} | ${esc(l.layer)} | ${esc(l.source)} | \`${l.
 
 Things the tool does **not** know, stated so nobody infers them:
 
-${(s.knownGaps || []).map((g) => `- ${esc(g)}`).join('\n')}
+${(s.knownGaps || []).map((g) => `- **${esc(g.gap)}** — ${esc(g.detail)}`).join('\n')}
 
 ---
 
