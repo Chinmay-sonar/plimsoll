@@ -155,6 +155,28 @@ describe('the paper agrees with the script that generates its tables', () => {
     assert.deepEqual(rows, [], `Appendix A still grades ${rows.join(', ')} as measured`)
   })
 
+  test('the assumption register states the grade spread /api/sources returns', () => {
+    // The register said "5 measured, 9 published, 4 derived, 4 estimate" — four
+    // numbers summing to 22 across fourteen layers, naming a grade no layer holds.
+    // It is a wiki page, so nothing built it and nothing checked it.
+    const reg = readFileSync(join(ROOT, 'docs', 'wiki', 'The-Assumption-Register.md'), 'utf8')
+    const counts = SOURCE_LAYERS.reduce((a, l) => {
+      const g = l.grade || l.confidence
+      a[g] = (a[g] || 0) + 1
+      return a
+    }, {})
+
+    const stated = [...reg.matchAll(/\*\*(\d+) measured,\s+(\d+) observed,\s+(\d+) derived,\s+(\d+) published,\s+(\d+) estimate\*\*/g)]
+    assert.equal(stated.length, 1, 'expected exactly one grade-spread sentence in the register')
+    const [, measured, observed, derived, published, estimate] = stated[0]
+    assert.deepEqual(
+      { measured: +measured, observed: +observed, derived: +derived, published: +published, estimate: +estimate },
+      { measured: counts.measured ?? 0, observed: counts.observed ?? 0, derived: counts.derived ?? 0, published: counts.published ?? 0, estimate: counts.estimate ?? 0 }
+    )
+    const sum = [measured, observed, derived, published, estimate].reduce((a, n) => a + +n, 0)
+    assert.equal(sum, SOURCE_LAYERS.length, 'the grades must account for every layer exactly once')
+  })
+
   test('references are numbered in order', () => {
     const refs = [...paper.slice(paper.indexOf('## References')).matchAll(/^(\d+)\. /gm)].map((m) => +m[1])
     assert.deepEqual(refs, [...refs].sort((a, b) => a - b), 'the reference list is out of order')

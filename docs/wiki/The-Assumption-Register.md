@@ -8,10 +8,23 @@ nothing here is manufactured for the sake of a tidy list. Where an assumption is
 load-bearing but thinly evidenced, that is said plainly, because that is rigour
 rather than weakness.
 
-**How to read the grades.** `measured` means we ran it. `derived` means computed from
-something measured or published. `published` means a dated figure from a named
-external source. `estimate` means a heuristic with a stated caveat. Current spread
-across the fourteen data layers: **5 measured, 9 published, 4 derived, 4 estimate**.
+**How to read the grades.** `measured` means **we** ran the experiment, on hardware we
+rented, and published the artefact — nothing earns it by being fetched. `observed`
+means fetched from a dated feed, pointing at an exact record: we read what someone
+published, we did not measure it. `derived` means computed by us from a feed, with the
+method published. `published` means a real figure from a named third party, not
+machine-fetched. `estimate` means our own judgement, and is the weakest class.
+
+Current spread across the fourteen data layers: **0 measured, 4 observed, 3 derived,
+6 published, 1 estimate**. Those are the counts `GET /api/sources` returns; if this
+line disagrees with it, the endpoint is right.
+
+**Nothing is `measured`, and that is the honest number.** This paragraph previously
+read "5 measured, 9 published, 4 derived, 4 estimate" — four grades summing to 22
+across fourteen layers, naming a grade nothing holds, on a definition of `measured`
+that meant "fetched from a feed" before that definition was retired as untrue. The
+two throughput runs that exist are a 0.6B model on uncatalogued cards by one
+operator, so they are not independently reproduced and the layer stays `published`.
 
 ---
 
@@ -62,7 +75,7 @@ the cost model can use.
 **Grade:** `published`, deliberately not `measured`. Writing a measurement into the
 paper is not the same as earning the grade.
 
-## A-4 · KV-cache architecture for 38 of 55 models
+## A-4 · KV-cache architecture for 40 of 55 models
 
 KV is computed rather than assumed, which is an improvement — but the attention
 parameters behind it are `published` for **15 of 55** models and estimated for the
