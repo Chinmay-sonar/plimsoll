@@ -29,29 +29,34 @@
 #      command — together, as one change, because a service may skip the build only
 #      once something else is serving the page
 #
-# WHETHER THIS FILE DRIVES RENDER AT ALL IS UNKNOWN. An earlier version of this
-# comment claimed the services are Blueprint-managed, on the evidence that editing
-# buildCommand here took the live page down. That was wrong, and the correction
-# matters more than the original claim:
+# THESE SERVICES ARE BLUEPRINT-MANAGED, and this file created the second one.
 #
-#   tokencalci.onrender.com is serving PRE-RENAME code. Proven by fetching
-#   /SKILL.md, which the server reads straight off the repo: the live copy still
-#   says `tokencalci.onrender.com`, the committed copy says `plimsoll.onrender.com`.
-#   So Render has not deployed since before the rename, and therefore never applied
-#   anything from this file. The buildCommand edit cannot have caused the outage.
+# This comment has been wrong twice; the sequence below is what the evidence
+# actually supports, and it is recorded in full because the wrong versions are the
+# kind a future reader would act on.
 #
-#   What IS true: dist/ is absent on the running instance. Every path backed by the
-#   build 404s (/, /index.html, /og.png, /favicon.ico, /assets/) while every path
-#   read from the repo answers 200 (/api, /feed.json, /stats, /paper.pdf,
-#   /SKILL.md). That is a missing build artefact, not a missing route.
+#   1. The commit that introduced this two-service file was pushed BEFORE the
+#      repository transfer, while Render's GitHub connection still worked. Render
+#      synced it: created `plimsoll` with the full build command, and applied the
+#      then-current no-build command to `tokencalci`.
+#   2. So plimsoll.onrender.com came up complete — /, /index.html and /og.png all
+#      200, dist present — and tokencalci.onrender.com lost dist/ and began serving
+#      404 on every page while its API answered 200 throughout.
+#   3. The transfer to openplimsoll then broke Render's authorisation. Nothing has
+#      deployed since. Both services still serve the pre-rename commit, which is
+#      why /SKILL.md on BOTH hosts still says `tokencalci.onrender.com`.
 #
-#   Why it is missing, and why Render stopped deploying, cannot be determined from
-#   outside the dashboard. The likeliest explanation is that the repository transfer
-#   broke Render's GitHub App authorisation, which was flagged in advance as the one
-#   migration step needing a human.
+# The middle claim was briefly retracted on the grounds that the live code predated
+# the rename, so this file could not have been applied. That inference was wrong:
+# pre-rename code is exactly what a deploy from the pre-transfer commit looks like,
+# and it is equally consistent with the blueprint having been applied. One
+# observation, two explanations, and the retraction picked the wrong one.
 #
-# So: reconnect the Render service to openplimsoll/plimsoll before trusting this
-# file to do anything.
+# What settles it is that `plimsoll` EXISTS and serves a full build. Nothing else
+# created it.
+#
+# OPEN ITEM: reconnect Render to openplimsoll/plimsoll. Until that happens no push
+# reaches either service, including the restored build command below.
 services:
   # ── The application ────────────────────────────────────────────────────────────
   - type: web
@@ -86,8 +91,8 @@ services:
     # The build command and REDIRECT_TO are ONE change, not two: a service may skip
     # the build only once something else is serving the page. Flip them together.
     #
-    # (For the record: this edit was briefly blamed for taking the live page down.
-    # It was not — see the correction in the header. Render never applied it.)
+    # (For the record: this edit DID take the live page down, via a blueprint sync
+    # that landed before the transfer. See the header.)
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     # Must stay /api/health, which server/index.js exempts from redirecting. If this
