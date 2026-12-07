@@ -18,61 +18,66 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-// PORT RANGES MUST NOT OVERLAP ACROSS TEST FILES. node --test runs files in
-// parallel, so two files that pick the same port talk to each other's server. This
-// already happened: a no-build server on PORT+120 landed inside
-// legacy-redirect.test.js's range and got a 301 from the forwarder instead of its
-// own 200. The allocation, so the next file added here has somewhere to go:
-//   3400-3799  this file's main server
-//   3800-3999  legacy-redirect.test.js
-//   4100-4299  this file's no-build server
-const PORT = 3400 + (process.pid % 400)   // avoid collisions with a dev server
-const NO_BUILD_PORT = 4100 + (process.pid % 200)
-const BASE = `http://127.0.0.1:${PORT}`
+// Some assertions only make sense against a built frontend, and `npm test` runs
+// before `npm run build` in a clean checkout.
 const hasDist = existsSync(join(ROOT, 'dist', 'index.html'))
+let srv
+let BASE
 
-let proc
-let startupLog = ''
-
-before(async () => {
-  proc = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
+// Starts a server on an OS-assigned port and returns its base URL.
+//
+// Hand-picked port ranges were a mistake. node --test runs files in parallel, and
+// an interrupted run leaves Express processes alive — `kill` sends SIGTERM, which
+// Express ignores while keep-alive sockets are open. 15 orphans were found holding
+// ports across every range this suite used. A test that binds "its" port and
+// reaches an orphan instead fails as a product bug: a 301 from a forwarder where a
+// 200 was expected, or a 30-second health-check wait that something else answers.
+//
+// PORT=0 lets the OS pick a port nothing holds, and the server prints the port it
+// actually bound. No ranges to partition, no orphan to collide with.
+async function startServer(env = {}) {
+  const proc = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(PORT), NODE_ENV: 'test' },
+    env: { ...process.env, PORT: '0', NODE_ENV: 'test', ...env },
     stdio: ['ignore', 'pipe', 'pipe']
   })
-  const collect = (d) => { startupLog = (startupLog + d.toString()).slice(-4000) }
+  let log = ''
+  const collect = (d) => { log = (log + d.toString()).slice(-4000) }
   proc.stdout.on('data', collect)
   proc.stderr.on('data', collect)
 
-  // If the route table is invalid the process exits before it ever listens, so
-  // watch for that rather than waiting out the whole timeout.
   let exited = null
   proc.on('exit', (code) => { exited = code })
 
-  let lastErr = 'none recorded'
   const deadline = Date.now() + 30000
   while (Date.now() < deadline) {
-    if (exited !== null) {
-      throw new Error(`server exited with code ${exited} before listening.\n\n${startupLog}`)
+    if (exited !== null) throw new Error(`server exited with ${exited} before listening:\n${log}`)
+    const m = log.match(/listening on :(\d+)/)
+    if (m) {
+      const base = `http://127.0.0.1:${m[1]}`
+      try {
+        const r = await fetch(`${base}/api/health`)
+        await r.text()
+        if (r.ok) return { proc, base, log: () => log }
+      } catch { /* bound but not answering yet */ }
     }
-    try {
-      const res = await fetch(`${BASE}/api/health`)
-      if (res.ok) return
-      lastErr = `HTTP ${res.status}`
-    } catch (e) {
-      // Kept, because the one time this hook failed in CI the message said only
-      // "did not start" while the log showed the server HAD printed `listening`.
-      // Without the fetch error there was nothing left to diagnose.
-      lastErr = `${e.name}: ${e.message}${e.cause ? ` (${e.cause.code || e.cause.message})` : ''}`
-    }
-    await new Promise((r) => setTimeout(r, 250))
+    await new Promise((r) => setTimeout(r, 100))
   }
-  throw new Error(`server did not answer /api/health on :${PORT} within 30s.\nlast fetch error: ${lastErr}\n\n${startupLog}`)
+  throw new Error(`server never answered /api/health within 30s:\n${log}`)
+}
+
+// SIGKILL, not the default SIGTERM: Express holds keep-alive sockets and ignores
+// SIGTERM until they drain, so the child survives, its piped stdio stays an active
+// handle, and the runner hangs after every assertion has already passed. Plain
+// kill() is also how the orphans above were created.
+const stopServer = (s) => { if (s?.proc && !s.proc.killed) s.proc.kill('SIGKILL') }
+
+before(async () => {
+  srv = await startServer()
+  BASE = srv.base
 })
 
-after(() => {
-  if (proc && !proc.killed) proc.kill('SIGKILL')
-})
+after(() => stopServer(srv))
 
 describe('the server starts and routes resolve', () => {
   test('health check answers', async () => {
@@ -136,38 +141,25 @@ describe('wildcard routes — the Express 5 breakage', () => {
 // failed build. The only way to find it was requesting / by hand.
 describe('a deployment with no frontend build says so', () => {
   test('/ returns 503 naming the cause, and the API still works', async () => {
-    const p2 = NO_BUILD_PORT
     // An empty directory via DIST_DIR, rather than moving the real dist/ aside.
     // That earlier approach raced other test files and failed in the Docker build
     // with EXDEV, because /app/dist is on a different layer and rename cannot
     // cross devices. This mutates nothing anybody else reads.
     const empty = mkdtempSync(join(tmpdir(), 'plimsoll-nodist-'))
-    let child
+    let s2
     try {
-      child = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
-        cwd: ROOT,
-        env: { ...process.env, PORT: String(p2), NODE_ENV: 'test', DIST_DIR: empty },
-        stdio: 'ignore'
-      })
-      for (let i = 0; i < 100; i++) {
-        try {
-          const r = await fetch(`http://127.0.0.1:${p2}/api/health`)
-          await r.text()
-          if (r.ok) break
-        } catch { /* wait */ }
-        await new Promise((r) => setTimeout(r, 100))
-      }
-      const page = await fetch(`http://127.0.0.1:${p2}/`)
+      s2 = await startServer({ DIST_DIR: empty })
+      const page = await fetch(`${s2.base}/`)
       const body = await page.text()
       assert.equal(page.status, 503, 'a missing build must not look like a 404')
       assert.match(body, /dist\/index\.html is missing/)
       assert.match(body, /npm run build/, 'the message must name the fix')
 
-      const api = await fetch(`http://127.0.0.1:${p2}/api/health`)
+      const api = await fetch(`${s2.base}/api/health`)
       assert.equal(api.status, 200, 'the API does not depend on the build')
       await api.text()
     } finally {
-      child?.kill('SIGKILL')
+      stopServer(s2)
       rmSync(empty, { recursive: true, force: true })
     }
   })

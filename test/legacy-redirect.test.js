@@ -18,43 +18,51 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const PORT = 3800 + (process.pid % 200)
-const BASE = `http://127.0.0.1:${PORT}`
 const TARGET = 'plimsoll.onrender.com'
 
 let proc
+let BASE
 
+// PORT=0 so the OS picks a port nothing holds, and the server prints the port it
+// actually bound. The alternative — a hand-picked range — collided with Express
+// processes orphaned by interrupted runs (plain kill() sends SIGTERM, which Express
+// ignores while keep-alive sockets are open). A test that reaches an orphan instead
+// of its own server fails as a product bug, and this file is the worst place for
+// that: an orphan HERE has REDIRECT_TO set, so it answers 301 to whoever asks.
 before(async () => {
   proc = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(PORT), NODE_ENV: 'test', REDIRECT_TO: TARGET },
+    env: { ...process.env, PORT: '0', NODE_ENV: 'test', REDIRECT_TO: TARGET },
     stdio: ['ignore', 'pipe', 'pipe']
   })
-  // Drain the pipes. An unread stdout keeps an active handle open and the test
-  // runner waits on it after every assertion has passed — a hang, not a failure.
+  // Drain the pipes. An unread stdout keeps an active handle open and the runner
+  // waits on it after every assertion has passed — a hang, not a failure.
   let log = ''
-  const collect = (d) => { log = (log + d.toString()).slice(-2000) }
+  const collect = (d) => { log = (log + d.toString()).slice(-4000) }
   proc.stdout.on('data', collect)
   proc.stderr.on('data', collect)
 
   let exited = null
   proc.on('exit', (code) => { exited = code })
-  for (let i = 0; i < 100 && exited === null; i++) {
-    try {
-      const r = await fetch(`${BASE}/api/health`)
-      await r.text()
-      if (r.ok) return
-    } catch { /* not listening yet */ }
+
+  const deadline = Date.now() + 30000
+  while (Date.now() < deadline) {
+    if (exited !== null) throw new Error(`server exited with ${exited} before listening:\n${log}`)
+    const m = log.match(/listening on :(\d+)/)
+    if (m) {
+      BASE = `http://127.0.0.1:${m[1]}`
+      try {
+        const r = await fetch(`${BASE}/api/health`)
+        await r.text()
+        if (r.ok) return
+      } catch { /* bound but not answering yet */ }
+    }
     await new Promise((r) => setTimeout(r, 100))
   }
-  if (exited !== null) throw new Error(`server exited with ${exited} before listening: ${log}`)
-  throw new Error(`server never answered /api/health: ${log}`)
+  throw new Error(`server never answered /api/health within 30s:\n${log}`)
 })
 
-// SIGKILL, not the default SIGTERM. Express holds keep-alive sockets open and
-// ignores SIGTERM until they drain, so the child survives, its piped stdio stays an
-// active handle in this process, and the runner hangs after every assertion has
-// already passed. server.test.js learned this first.
+// SIGKILL, not the default SIGTERM — see above. Plain kill() is how orphans happen.
 after(() => { if (proc && !proc.killed) proc.kill('SIGKILL') })
 
 // `redirect: 'manual'`, or fetch follows the 301 to the real internet.

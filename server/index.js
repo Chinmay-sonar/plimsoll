@@ -280,9 +280,15 @@ app.use((req, res) => {
   )
 })
 
-app.listen(PORT, () => {
+// `server.address().port`, not PORT, because PORT=0 asks the OS for any free port
+// and then the configured value is a lie. Tests rely on this line to find the
+// server they just started: hand-partitioned port ranges collide with orphaned
+// processes from interrupted runs, and a test that reaches someone else's server
+// fails in ways that look like a product bug — a 301 where a 200 was expected, or
+// a 30-second wait for a health check that something else already answered.
+const server = app.listen(PORT, () => {
   startAnalyticsLog()
-  console.log(`plimsoll listening on :${PORT}`)
+  console.log(`plimsoll listening on :${server.address().port}`)
   if (!hasDist) {
     console.error('[FATAL-ISH] dist/index.html is MISSING. The API works; every page ' +
       'request will return 503. Check this service\'s build command — it must run ' +
