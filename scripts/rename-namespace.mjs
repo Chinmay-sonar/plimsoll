@@ -54,7 +54,9 @@ const RULES = [
 // this project's own conventions forbid — and reject any submission a contributor
 // already has in flight, in exchange for nothing. A schema id is a stable handle. It
 // changes when the schema changes, not when the project does.
-const PRESERVE = ['tokencalci/benchmark@1']
+const PRESERVE = [
+  'tokencalci/benchmark@1'
+]
 
 // Files whose historical names are the point, and generated files that should be
 // regenerated rather than edited.
@@ -64,6 +66,15 @@ const SKIP = [
   'CHANGELOG.md',
   'docs/measurement-log.md',
   'scripts/rename-namespace.mjs',
+  // The blueprint. Its service names are HOSTNAMES and deploy identities, not
+  // branding, and one of them is deliberately the old name because that is the
+  // whole point of the forwarder. This pass renamed it, leaving two services called
+  // `plimsoll` and a forwarder aimed at itself — and the same commit handed that
+  // service the forwarder's no-build command, so Render stopped building dist/ on
+  // the service that was still the real site. GET / returned 404 while every API
+  // route answered 200: the page was down and nothing failed. Deploy topology is a
+  // deliberate edit, never a bulk substitution.
+  'render.yaml',
   // Committed measurement artefacts. Their only occurrence is the schema id above,
   // and a measurement record is a dated fact, not a document to keep current.
   'data/benchmarks/2026-11-30-nvidia-rtx-a4000-qwen3-0.6b.json',

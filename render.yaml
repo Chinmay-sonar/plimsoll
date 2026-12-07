@@ -1,33 +1,36 @@
 # Render Blueprint — two Web Services from this one repo.
 #
 #   plimsoll.onrender.com    the application
-#   plimsoll.onrender.com  a forwarder that 301s to it, and nothing else
+#   tokencalci.onrender.com  a forwarder that 301s to it, and nothing else
 #
 # Deploy: in Render, "New > Blueprint" and point it at this repo.
 #
 # WHY THERE ARE TWO. The service name sets the hostname, and
-# plimsoll.onrender.com is printed in a paper that carries a DOI — a document
+# tokencalci.onrender.com is printed in a paper that carries a DOI — a document
 # that cannot be edited after the fact. Renaming the service frees that subdomain
 # and every published link dies quietly. Render has no cross-hostname redirect rule,
 # so the forwarder is a real service: same repo, same code, REDIRECT_TO set, which
 # is the only thing that makes it behave differently (see server/index.js).
 #
-# This file previously said "DO NOT RENAME" about the service below. That was the
-# right instinct and the wrong remedy — it froze the name rather than making the
-# name safe to change. The forwarder is the remedy.
+# ★ THE SECOND SERVICE IS CALLED `tokencalci` ON PURPOSE. ★
+# That string is not a stale brand name, it is the legacy HOSTNAME, and it is the
+# whole reason the service exists. The project-wide rename
+# (scripts/rename-namespace.mjs) rewrote it to `plimsoll`, which left the blueprint
+# with two services of the same name and a forwarder pointed at itself. Anything
+# that rewrites names in bulk has to leave this one alone.
 #
-# DO NOT delete the forwarder. Its entire job is that old links keep working, and
-# the cost of being wrong about that is invisible: a 404 nobody reports.
+# DO NOT delete the forwarder. Its job is that old links keep working, and the cost
+# of being wrong about that is invisible: a 404 nobody reports.
 #
-# ORDER OF OPERATIONS, because getting it wrong takes the site down:
+# ORDER OF OPERATIONS, because getting it wrong takes the site down — and did:
 #   1. land this file with REDIRECT_TO still commented out (it is, below)
 #   2. let Render create `plimsoll`; wait for plimsoll.onrender.com/api/health = 200
-#   3. only then uncomment REDIRECT_TO on the forwarder and push
-# Step 3 before step 2 points every published link at a host that does not answer.
+#   3. only then uncomment REDIRECT_TO **and** switch the forwarder to the no-build
+#      command — together, as one change
 #
-# This file only drives Render if the services are Blueprint-managed. A service
-# created by hand in the dashboard ignores it, and the same changes have to be made
-# there. Check which you have before trusting this file to do anything.
+# This file only drives Render if the services are Blueprint-managed. They are:
+# editing the forwarder's buildCommand here took the live page down within minutes,
+# which is how we found out.
 services:
   # ── The application ────────────────────────────────────────────────────────────
   - type: web
@@ -49,21 +52,20 @@ services:
 
   # ── The forwarder, for every link published under the old name ────────────────
   - type: web
-    name: plimsoll
+    name: tokencalci
     runtime: node
     plan: free
     # STILL BUILDS, and must keep building until REDIRECT_TO below is live.
     #
-    # This was briefly `npm install --omit=dev` on the reasoning that a forwarder
-    # never serves a page. True once it forwards — and it does not forward yet,
-    # because REDIRECT_TO is commented out until the plimsoll service exists. So
-    # Render applied the no-build command to the service that was still the real
-    # site, dist/ stopped existing, and GET / returned 404 while the API kept
-    # answering. The page was down and nothing failed.
+    # This was briefly `npm install --omit=dev`, on the reasoning that a service
+    # which only issues 301s never reads dist/. True once it forwards — and it does
+    # not forward yet, because REDIRECT_TO is commented out until `plimsoll` exists.
+    # So Render applied a no-build command to the service that was still the real
+    # site: dist/ stopped existing, GET / returned 404, and every API route went on
+    # answering 200. The page was down and nothing failed.
     #
-    # The lesson is that the build command and REDIRECT_TO are ONE change, not two:
-    # a service may skip the build only once something else is serving the page.
-    # Uncomment them together in phase 2.
+    # The build command and REDIRECT_TO are ONE change, not two. A service may skip
+    # the build only once something else is serving the page.
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     # Must stay /api/health, which server/index.js exempts from redirecting. If this
@@ -75,12 +77,8 @@ services:
         value: "20"
       # ── PHASE 2. Uncomment only once plimsoll.onrender.com answers 200 ──────────
       #
-      # Landing this before the plimsoll service exists and is healthy would point
-      # the live site at a dead host — a self-inflicted outage on the one hostname
-      # every published link uses. So it waits for a verified target.
+      # And in the same change, set buildCommand above to `npm install --omit=dev`.
+      # They go together; see the note on buildCommand.
       #
       # - key: REDIRECT_TO
       #   value: plimsoll.onrender.com
-      #
-      # When uncommenting the line above, ALSO change buildCommand to
-      # `npm install --omit=dev`. They go together; see the note on buildCommand.
