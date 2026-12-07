@@ -14,9 +14,16 @@ and shows every number's source and confidence.
 [![Content: CC BY 4.0](https://img.shields.io/badge/paper%20%26%20data-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT)
 
 > **Why trust the numbers?** Prices come from dated public feeds, refreshed weekly by
-> CI. Every input carries a confidence grade — `measured`, `derived`, `published` or
-> `estimate` — and [METHODOLOGY.md](METHODOLOGY.md) states each one with its source
-> and its limits. Where the model is weakest, it says so.
+> CI. Every input carries one of five confidence grades — `measured`, `observed`,
+> `derived`, `published`, `estimate` — and [METHODOLOGY.md](METHODOLOGY.md) states
+> each one with its source and its limits. Where the model is weakest, it says so.
+>
+> **Nothing here is graded `measured`, and that is the honest number.** `measured` is
+> reserved for experiments this project ran itself on hardware it rented. Two exist,
+> but they are a 0.6B model on cards outside the catalogue by a single operator, so
+> they are not independently reproduced and the throughput layer stays `published`.
+> The grade is not awarded for fetching something from a feed — that is `observed`,
+> and relabelling it was a correction this project had to make against itself.
 
 <!-- TODO: demo GIF. Record a 15-20s capture of entering a workload and reading the
      verdict, save as docs/figures/demo.gif, and replace this comment with:
@@ -175,19 +182,30 @@ rather than hidden behind a median, and an agent-facing JSON API.
 
 ## Data
 
-**This tool doesn't generate data.** It aggregates public feeds and published
-figures; its contribution is *dimensional* — turning scattered per-token prices,
-GPU rental rates and hardware specs into one comparable question. That's a
-presentation wedge, not a data moat, and the **Sources** tab says so publicly.
+Most of what the calculator reads, it borrows: per-token prices, GPU rental rates
+and hardware specs come from public feeds, and turning them into one comparable
+question is a *dimensional* contribution rather than a data moat. The **Sources**
+tab says so publicly, every layer is dated and graded, and the layers that are our
+own estimates are flagged everywhere they appear, including in the API.
 
-Every layer is sourced, dated and graded by confidence — and the two layers that
-are our own estimates are flagged everywhere they appear, including in the API.
+**But the project now produces data of its own, and that is the part worth citing.**
+An earlier version of this section said "this tool doesn't generate data." That
+stopped being true:
+
+| Asset | What it is | Where |
+|---|---|---|
+| **Price series** | 21 monthly points for a fixed model basket, reconstructed from the price feed's own git history. We have not found this published anywhere else. | [`/api/history`](https://plimsoll.onrender.com/api/history) |
+| **Observation log** | Append-only, committed daily by CI — 117 rows so far across token prices, GPU prices and provider endpoints. Change-only, so the file records what moved rather than what was checked. | [`data/observations/`](data/observations) |
+| **Measurements** | Throughput runs on rented GPUs, published with their cost, their failures and their refusals to generalise. | [`data/benchmarks/`](data/benchmarks), [`docs/measurement-log.md`](docs/measurement-log.md) |
+| **The corrections** | Every figure this project has had to walk back, kept in the text rather than quietly edited. | the paper's §13 and Appendix C |
+
+Datasets get cited. Calculators get bookmarked.
 
 | Layer | Source | Live? |
 |---|---|---|
 | Model API prices | LiteLLM `model_prices_and_context_window.json` | live, 6h cache |
 | GPU rental | Vast.ai public marketplace, min/median/max per card | live, 6h cache |
-| Price history | git history of the LiteLLM price file (19 monthly points) | backfilled, re-runnable |
+| Price history | git history of the LiteLLM price file (21 monthly points, 2025-03 to 2026-11) | backfilled, re-runnable |
 | Serving precision, uptime, jurisdiction | OpenRouter public API | **weekly**, automated |
 | Second-source price check | LiteLLM vs OpenRouter, compared | weekly |
 | GPU purchase price | dated constants — no open feed exists | constant, dated |

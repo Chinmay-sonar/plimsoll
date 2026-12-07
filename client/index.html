@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>plimsoll — what it really costs to serve open models</title>
+    <!-- The load-line mark: a measurement datum, an operating threshold, and the
+         graduations that make it legible. Not a ship, not an anchor, and not the
+         traditional Plimsoll circle — an existing Plimsoll-branded business already
+         uses that exact visual. SVG first, because it is the source of truth and is
+         what modern browsers prefer; the PNGs are for Safari's touch icon and for
+         anything that cannot take an SVG. Regenerate with `node scripts/make-icons.mjs`. -->
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#142333" />
+
     <meta name="description" content="Open weights are not open inference. A calculator for what an open model costs to run yourself versus what a neocloud charges for the identical weights — with the gap decomposed into serving efficiency, facilities, people and idle capacity." />
 
     <!-- Link previews. Without these a shared estimate renders as a bare URL, which

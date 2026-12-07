@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plimsoll — the load-line mark.
+     A vertical measurement datum, a horizontal operating threshold, and graduated
+     marks below it. Measurement, capacity and a limit, with no ship.
+
+     Deliberately NOT the traditional Plimsoll circle-crossed-by-a-line: that is the
+     obvious symbol, and an existing Plimsoll-branded business already uses exactly
+     that visual. Not an anchor or a ship's wheel either — those read as a maritime
+     company rather than a research project.
+
+     The amber line carries the whole meaning: it is the limit, drawn across the
+     scale that makes it legible. Everything else is the instrument.
+
+     DESIGNED AGAINST A 16px RENDER, not for a presentation slide. Three decisions
+     came out of actually looking at it small:
+       - three graduations, not four. Four merged into a blob at favicon size.
+       - the threshold is long and thin rather than short and thick, so it reads as
+         a limit rather than a bar, and so it still spans the mark when it is 2px.
+       - the datum sits left of centre with the graduations running right, which
+         balances the composition instead of leaving dead space on one side.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"
+     role="img" aria-labelledby="t d">
+  <title id="t">Plimsoll load-line mark</title>
+  <desc id="d">A vertical measurement scale with graduated marks, crossed by a single amber horizontal line marking the safe operating limit.</desc>
+
+  <rect width="64" height="64" rx="13" fill="#142333"/>
+
+  <g stroke="#F0F2F4" stroke-linecap="butt">
+    <!-- The datum: the vertical everything is measured against. -->
+    <line x1="21" y1="15" x2="21" y2="50" stroke-width="3.4"/>
+    <!-- Graduations below the limit. Long, short, long — a rhythm that still reads
+         as a scale when the marks are one pixel each. -->
+    <g stroke-width="3">
+      <line x1="21" y1="33" x2="45" y2="33"/>
+      <line x1="21" y1="41" x2="36" y2="41"/>
+      <line x1="21" y1="49" x2="45" y2="49"/>
+    </g>
+  </g>
+
+  <!-- The operating limit: the only amber element, because it is the only thing
+       this mark is about. Spans the full width so it survives downsampling. -->
+  <line x1="9" y1="23" x2="55" y2="23" stroke="#F4A340" stroke-width="4.4" stroke-linecap="butt"/>
+</svg>
