@@ -8,6 +8,19 @@
 # than to re-explain it in a comment that the next run will not see.
 #
 # FORK PULL REQUESTS. Both outside contributions so far came from forks, and
+# SPEND IS DRIVEN BY STRANGERS, deliberately and with one limit.
+#
+# `pull_request` is open to forks on purpose: reviewing a newcomer's first PR is
+# the entire point, and a review they cannot trigger is a review that never runs.
+# That is a bounded cost — one run per PR opened, and the concurrency group stops
+# a push storm stacking runs.
+#
+# `issue_comment` is NOT open, and that is the difference. Without an author check
+# any GitHub account could comment "@claude" on any issue, any number of times, and
+# bill it to this project. Comment triggers are therefore restricted to people who
+# already have write access. A contributor who wants another look asks, and a
+# maintainer re-triggers it.
+#
 # `allow_fork_prs` defaults to false — so without it set, this would skip exactly
 # the pull requests worth reviewing. It is enabled, with the safeguards that makes
 # necessary:
@@ -73,7 +86,8 @@ jobs:
       github.actor != 'dependabot[bot]' &&
       github.event.sender.type != 'Bot' &&
       (github.event_name == 'pull_request' ||
-       contains(github.event.comment.body, '@claude'))
+       (contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
