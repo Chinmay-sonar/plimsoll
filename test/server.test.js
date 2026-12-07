@@ -12,12 +12,22 @@
 import { test, describe, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, renameSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+// PORT RANGES MUST NOT OVERLAP ACROSS TEST FILES. node --test runs files in
+// parallel, so two files that pick the same port talk to each other's server. This
+// already happened: a no-build server on PORT+120 landed inside
+// legacy-redirect.test.js's range and got a 301 from the forwarder instead of its
+// own 200. The allocation, so the next file added here has somewhere to go:
+//   3400-3799  this file's main server
+//   3800-3999  legacy-redirect.test.js
+//   4100-4299  this file's no-build server
 const PORT = 3400 + (process.pid % 400)   // avoid collisions with a dev server
+const NO_BUILD_PORT = 4100 + (process.pid % 200)
 const BASE = `http://127.0.0.1:${PORT}`
 const hasDist = existsSync(join(ROOT, 'dist', 'index.html'))
 
@@ -126,15 +136,18 @@ describe('wildcard routes — the Express 5 breakage', () => {
 // failed build. The only way to find it was requesting / by hand.
 describe('a deployment with no frontend build says so', () => {
   test('/ returns 503 naming the cause, and the API still works', async () => {
-    const p2 = PORT + 120
-    const tmp = join(ROOT, '.dist-moved-by-test')
-    const real = join(ROOT, 'dist')
-    const had = existsSync(real)
-    if (had) renameSync(real, tmp)
+    const p2 = NO_BUILD_PORT
+    // An empty directory via DIST_DIR, rather than moving the real dist/ aside.
+    // That earlier approach raced other test files and failed in the Docker build
+    // with EXDEV, because /app/dist is on a different layer and rename cannot
+    // cross devices. This mutates nothing anybody else reads.
+    const empty = mkdtempSync(join(tmpdir(), 'plimsoll-nodist-'))
     let child
     try {
       child = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
-        cwd: ROOT, env: { ...process.env, PORT: String(p2), NODE_ENV: 'test' }, stdio: 'ignore'
+        cwd: ROOT,
+        env: { ...process.env, PORT: String(p2), NODE_ENV: 'test', DIST_DIR: empty },
+        stdio: 'ignore'
       })
       for (let i = 0; i < 100; i++) {
         try {
@@ -155,9 +168,7 @@ describe('a deployment with no frontend build says so', () => {
       await api.text()
     } finally {
       child?.kill('SIGKILL')
-      // Restore the build whatever happened — leaving it moved would break every
-      // later run on this checkout.
-      if (had && existsSync(tmp)) renameSync(tmp, real)
+      rmSync(empty, { recursive: true, force: true })
     }
   })
 })

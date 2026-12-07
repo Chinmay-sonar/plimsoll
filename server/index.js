@@ -1,7 +1,7 @@
 import express from 'express'
 import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { getPrices } from './prices.js'
 import { historyPayload } from './history.js'
 import { getGpuPrices } from './gpuprices.js'
@@ -244,7 +244,20 @@ app.use('/api', (req, res) => {
 })
 
 // Serve the built frontend in production.
-const dist = join(__dirname, '..', 'dist')
+//
+// DIST_DIR exists so the no-build case below can be tested without touching the
+// real dist/. The test used to rename the directory aside, which raced any other
+// test reading it and failed outright inside the Docker build with EXDEV —
+// /app/dist sits on a different layer, and you cannot rename across devices.
+// Pointing the server at an empty directory tests the same branch and mutates
+// nothing shared.
+// `resolve`, not `join`: join('/app', '/tmp/x') is '/app/tmp/x', so an absolute
+// DIST_DIR would be silently rewritten into a path that does not exist. The test
+// then "passed" for the wrong reason — it got its 503 from a nonsense path rather
+// than from the empty directory it meant to point at.
+const dist = process.env.DIST_DIR
+  ? resolve(process.cwd(), process.env.DIST_DIR)
+  : join(__dirname, '..', 'dist')
 app.use(express.static(dist))
 
 // Final middleware rather than app.get('*'), for the same path-to-regexp reason.
