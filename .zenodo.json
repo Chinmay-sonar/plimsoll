@@ -23,12 +23,12 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/brettleehari/tokencalci",
+      "identifier": "https://github.com/openplimsoll/plimsoll",
       "relation": "isSupplementTo",
       "scheme": "url"
     },
     {
-      "identifier": "https://tokencalci.onrender.com",
+      "identifier": "https://plimsoll.onrender.com",
       "relation": "isIdenticalTo",
       "resource_type": "software",
       "scheme": "url"

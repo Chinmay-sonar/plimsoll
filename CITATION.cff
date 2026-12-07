@@ -13,8 +13,8 @@ identifiers:
   - type: doi
     value: '10.5281/zenodo.24516238'
     description: Archived record — paper, calculator and dataset
-repository-code: 'https://github.com/brettleehari/tokencalci'
-url: 'https://tokencalci.onrender.com'
+repository-code: 'https://github.com/openplimsoll/plimsoll'
+url: 'https://plimsoll.onrender.com'
 abstract: >-
   When a laboratory publishes model weights, the field treats the difficult part
   as complete. A weight file is an artefact; a served token is a system. This work
@@ -46,7 +46,7 @@ keywords:
 license:
   - Apache-2.0
   - CC-BY-4.0
-license-url: 'https://github.com/brettleehari/tokencalci/blob/main/LICENSE-CONTENT'
+license-url: 'https://github.com/openplimsoll/plimsoll/blob/main/LICENSE-CONTENT'
 version: 1.0.0
 date-released: '2026-08-25'
 references:
@@ -60,7 +60,7 @@ references:
     year: 2026
     notes: >-
       Working paper, https://doi.org/10.5281/zenodo.24516238. Full text at docs/from-free-weights-to-reliable-tokens.md and served at
-      https://tokencalci.onrender.com/paper.md
+      https://plimsoll.onrender.com/paper.md
   - type: data
     title: >-
       Per-model LLM API price series, 2025-01 to 2026-07, reconstructed from the

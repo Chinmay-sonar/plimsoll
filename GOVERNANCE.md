@@ -40,7 +40,7 @@ That policy is not currently in force. The workflow meant to enforce it has retu
 `startup_failure` on every run since it was written and has therefore never
 auto-merged anything — every Dependabot PR that landed was merged by hand, including
 one that bumped six actions by a major version at once. Tracked as
-[#42](https://github.com/brettleehari/tokencalci/issues/42). Stated here because a
+[#42](https://github.com/openplimsoll/plimsoll/issues/42). Stated here because a
 governance document describing automation that does not run is worse than one
 describing no automation: a reader relies on it.
 

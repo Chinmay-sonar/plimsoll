@@ -33,7 +33,7 @@ is the only verification this project claims, and it is why `verified` is false 
 default.
 
 **Reproducing one costs about five cents.** It is the single highest-value
-contribution available. [Issue #6](https://github.com/brettleehari/tokencalci/issues/6).
+contribution available. [Issue #6](https://github.com/openplimsoll/plimsoll/issues/6).
 
 ## The real cost of getting here
 
@@ -45,7 +45,7 @@ contribution available. [Issue #6](https://github.com/brettleehari/tokencalci/is
 
 Nine harness defects, each located by spending money. Every run — including the
 failures, which are most of them — is in
-[`docs/measurement-log.md`](https://github.com/brettleehari/tokencalci/blob/main/docs/measurement-log.md)
+[`docs/measurement-log.md`](https://github.com/openplimsoll/plimsoll/blob/main/docs/measurement-log.md)
 with its cost and what it changed.
 
 **Host quality is the binding constraint, not the harness.** Of five machines rented

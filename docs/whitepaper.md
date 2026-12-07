@@ -2,7 +2,7 @@
 
 ### A two-page answer for the person who has to approve the budget
 
-**Hariprasad Sudharshan** · [tokencalci.onrender.com](https://tokencalci.onrender.com) · [full paper](https://doi.org/10.5281/zenodo.24516238)
+**Hariprasad Sudharshan** · [plimsoll.onrender.com](https://plimsoll.onrender.com) · [full paper](https://doi.org/10.5281/zenodo.24516238)
 
 ---
 
@@ -80,7 +80,7 @@ how busy you keep the hardware, not the price of the hardware.
 
 ## What this is
 
-**[tokencalci](https://tokencalci.onrender.com)** is a free, open-source calculator for
+**[plimsoll](https://plimsoll.onrender.com)** is a free, open-source calculator for
 that decision. Enter your workload; it sizes the fleet, prices both sides against live
 public feeds, and shows the break-even.
 
@@ -95,6 +95,6 @@ more than most published break-even numbers allow.
 
 ---
 
-**Try it:** [tokencalci.onrender.com](https://tokencalci.onrender.com) · **The full argument, with every number sourced:** [doi.org/10.5281/zenodo.24516238](https://doi.org/10.5281/zenodo.24516238) · **Code and data:** [github.com/brettleehari/tokencalci](https://github.com/brettleehari/tokencalci)
+**Try it:** [plimsoll.onrender.com](https://plimsoll.onrender.com) · **The full argument, with every number sourced:** [doi.org/10.5281/zenodo.24516238](https://doi.org/10.5281/zenodo.24516238) · **Code and data:** [github.com/openplimsoll/plimsoll](https://github.com/openplimsoll/plimsoll)
 
 *Figures as of the dated feeds behind the calculator. List prices only; negotiated rates and committed-use discounts are excluded, all of which favour the buyer. Serving throughput is fitted to published benchmarks, not measured in-house — a limitation we state rather than bury.*

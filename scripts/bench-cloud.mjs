@@ -91,7 +91,7 @@ const CFG = {
   tp: flag('tp', '1,2,4,8'),
   conc: flag('conc', '1,8,32,64,128,256'),
   ref: flag('ref', 'main'),
-  repo: flag('repo', 'https://github.com/brettleehari/tokencalci'),
+  repo: flag('repo', 'https://github.com/openplimsoll/plimsoll'),
   image: flag('image', 'vllm/vllm-openai:latest'),
   diskGb: Number(flag('disk', 120)),
   // Weights to pull before anything runs. The default model is ~61GB of bf16
@@ -144,7 +144,7 @@ const api = async (path, opts = {}) => {
     ...opts,
     headers: {
       'Content-Type': 'application/json',
-      'User-Agent': 'tokencalci-bench',
+      'User-Agent': 'plimsoll-bench',
       ...(KEY ? { Authorization: `Bearer ${KEY}` } : {}),
       ...(opts.headers || {})
     }

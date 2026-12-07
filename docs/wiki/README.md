@@ -18,12 +18,12 @@ one that hides them cannot be checked.
 GitHub wikis are a separate git repository and have no API, so the first page must be
 created once in the web UI before it exists:
 
-1. Open <https://github.com/brettleehari/tokencalci/wiki> → **Create the first page**
+1. Open <https://github.com/openplimsoll/plimsoll/wiki> → **Create the first page**
    → save anything.
 2. Then push these:
 
 ```bash
-git clone https://github.com/brettleehari/tokencalci.wiki.git /tmp/tcwiki
+git clone https://github.com/openplimsoll/plimsoll.wiki.git /tmp/tcwiki
 cp docs/wiki/*.md /tmp/tcwiki/
 rm -f /tmp/tcwiki/README.md          # this file is not a wiki page
 cd /tmp/tcwiki && git add -A && git commit -m "Wiki from docs/wiki" && git push

@@ -2,7 +2,7 @@
 
 ### The ten layers of open-model inference, and the discipline forming around them
 
-**Hariprasad Sudharshan** · October 2026 · Working paper · [open-model deployment calculator](https://tokencalci.onrender.com) · [source on GitHub](https://github.com/brettleehari/tokencalci)
+**Hariprasad Sudharshan** · October 2026 · Working paper · [open-model deployment calculator](https://plimsoll.onrender.com) · [source on GitHub](https://github.com/openplimsoll/plimsoll)
 
 ---
 
@@ -20,7 +20,7 @@ When a laboratory publishes model weights, the difficult part is treated as comp
 
 This paper contributes a **decomposition of that work into ten layers**, together with an inclusion test, a cost attribution, and an argument about which layers an enterprise can acquire and which it cannot. Exactly one of the ten arrives in the download.
 
-The paper is accompanied by an **open-source deployment calculator** ([tokencalci.onrender.com](https://tokencalci.onrender.com), source at [github.com/brettleehari/tokencalci](https://github.com/brettleehari/tokencalci)) that a team can use to plan the deployment of an open model before committing to it. Given a model and a workload, it sizes the GPU fleet required, prices each layer against live public feeds, and reports whether self-hosting or renting is cheaper at that volume — with the break-even, and with every input graded by provenance.
+The paper is accompanied by an **open-source deployment calculator** ([plimsoll.onrender.com](https://plimsoll.onrender.com), source at [github.com/openplimsoll/plimsoll](https://github.com/openplimsoll/plimsoll)) that a team can use to plan the deployment of an open model before committing to it. Given a model and a workload, it sizes the GPU fleet required, prices each layer against live public feeds, and reports whether self-hosting or renting is cheaper at that volume — with the break-even, and with every input graded by provenance.
 
 The decomposition makes three things visible that a single cost ratio conceals.
 
@@ -522,7 +522,7 @@ Three caveats, each of which prevents this from being folded into the model. The
 ## 11. Reproduction
 
 ```
-git clone https://github.com/brettleehari/tokencalci
+git clone https://github.com/openplimsoll/plimsoll
 npm install
 
 npm run paper:figures             # regenerates every table in this paper
@@ -866,7 +866,7 @@ https://doi.org/10.5281/zenodo.24516238
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.24516238},
   url       = {https://doi.org/10.5281/zenodo.24516238},
-  note      = {Working paper. Calculator: https://tokencalci.onrender.com}
+  note      = {Working paper. Calculator: https://plimsoll.onrender.com}
 }
 ```
 

@@ -53,7 +53,7 @@ line makes a value look new forever — or worse, look unchanged when it moved.
   check — Express 4→5, where the suite did not start the server and so never saw that
   Express 5 rejects the bare `*` routes the app was built on.
 - **`claude-review.yml`** gives pull requests a first pass against
-  [`.github/REVIEW.md`](https://github.com/brettleehari/tokencalci/blob/main/.github/REVIEW.md).
+  [`.github/REVIEW.md`](https://github.com/openplimsoll/plimsoll/blob/main/.github/REVIEW.md).
   Advice, not a gate.
 
 ---
@@ -72,5 +72,5 @@ line makes a value look new forever — or worse, look unchanged when it moved.
    nearly happened once.
 4. **That `startup_failure` has a knowable cause.** One workflow has failed this way
    with no surfaced error, through four disproved hypotheses. Recorded as
-   [issue #42](https://github.com/brettleehari/tokencalci/issues/42) rather than left
+   [issue #42](https://github.com/openplimsoll/plimsoll/issues/42) rather than left
    as folklore.

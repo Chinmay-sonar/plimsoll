@@ -1,14 +1,14 @@
-# tokencalci — open weights are not open inference
+# plimsoll — open weights are not open inference
 
 **What does it actually cost to serve an open-weight model yourself, versus renting
-the identical weights from a neocloud?** tokencalci answers that for your workload,
+the identical weights from a neocloud?** plimsoll answers that for your workload,
 and shows every number's source and confidence.
 
-**[Try it → tokencalci.onrender.com](https://tokencalci.onrender.com)** · **[Read the paper → PDF](https://tokencalci.onrender.com/paper.pdf)** · [DOI](https://doi.org/10.5281/zenodo.24516238)
+**[Try it → plimsoll.onrender.com](https://plimsoll.onrender.com)** · **[Read the paper → PDF](https://plimsoll.onrender.com/paper.pdf)** · [DOI](https://doi.org/10.5281/zenodo.24516238)
 
-[![CI](https://github.com/brettleehari/tokencalci/actions/workflows/ci.yml/badge.svg)](https://github.com/brettleehari/tokencalci/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/brettleehari/tokencalci/actions/workflows/codeql.yml/badge.svg)](https://github.com/brettleehari/tokencalci/actions/workflows/codeql.yml)
-[![Weekly data refresh](https://github.com/brettleehari/tokencalci/actions/workflows/refresh-data.yml/badge.svg)](https://github.com/brettleehari/tokencalci/actions/workflows/refresh-data.yml)
+[![CI](https://github.com/openplimsoll/plimsoll/actions/workflows/ci.yml/badge.svg)](https://github.com/openplimsoll/plimsoll/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/openplimsoll/plimsoll/actions/workflows/codeql.yml/badge.svg)](https://github.com/openplimsoll/plimsoll/actions/workflows/codeql.yml)
+[![Weekly data refresh](https://github.com/openplimsoll/plimsoll/actions/workflows/refresh-data.yml/badge.svg)](https://github.com/openplimsoll/plimsoll/actions/workflows/refresh-data.yml)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24516238-blue)](https://doi.org/10.5281/zenodo.24516238)
 [![License: Apache 2.0](https://img.shields.io/badge/code-Apache%202.0-blue.svg)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/paper%20%26%20data-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT)
@@ -20,7 +20,7 @@ and shows every number's source and confidence.
 
 <!-- TODO: demo GIF. Record a 15-20s capture of entering a workload and reading the
      verdict, save as docs/figures/demo.gif, and replace this comment with:
-     ![tokencalci walking through a workload to a self-host-versus-rent verdict](docs/figures/demo.gif) -->
+     ![plimsoll walking through a workload to a self-host-versus-rent verdict](docs/figures/demo.gif) -->
 
 ## Why this exists
 
@@ -89,7 +89,7 @@ metadata in [`CITATION.cff`](CITATION.cff).
 Contributions are welcome — including ones that prove the numbers wrong.
 
 The most useful thing you can do needs no knowledge of this codebase: **supply the
-KV-cache architecture for a model**. Those four numbers drive fleet sizing, and 38 of
+KV-cache architecture for a model**. Those four numbers drive fleet sizing, and 40 of
 55 catalogue models are still estimated. See
 [`docs/kv-architecture-wanted.md`](docs/kv-architecture-wanted.md) for the list and
 how to read them off a model card.
@@ -102,8 +102,8 @@ contribute, and which keys are free.
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) — particularly the part about the
 golden-transcript test, which is how a change to the model tells you which published
 figures it moves. Questions and arguments belong in
-[Discussions](https://github.com/brettleehari/tokencalci/discussions); specific
-actionable things in [Issues](https://github.com/brettleehari/tokencalci/issues).
+[Discussions](https://github.com/openplimsoll/plimsoll/discussions); specific
+actionable things in [Issues](https://github.com/openplimsoll/plimsoll/issues).
 
 **Who decides, and the risk in that.** One maintainer, which is this project's
 largest structural risk: if that person stops, nothing here has a second pair of
@@ -292,7 +292,7 @@ withdrawn or weakened.
 
 Three ways, in the order most people want them.
 
-**1. Hosted.** [tokencalci.onrender.com](https://tokencalci.onrender.com) — nothing to
+**1. Hosted.** [plimsoll.onrender.com](https://plimsoll.onrender.com) — nothing to
 install. Free tier, so it sleeps after ~15 minutes idle and takes 30–50 seconds to
 wake.
 

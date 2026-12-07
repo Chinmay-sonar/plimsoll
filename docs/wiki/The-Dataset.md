@@ -54,7 +54,7 @@ Three rules, each learned the hard way:
 ## Nothing reads it yet
 
 The log accumulates and no tooling analyses it. That is the gap —
-[issue #30](https://github.com/brettleehari/tokencalci/issues/30) — and it is the most
+[issue #30](https://github.com/openplimsoll/plimsoll/issues/30) — and it is the most
 interesting intermediate task in the repository, because handling those three traps
 correctly *is* the work.
 

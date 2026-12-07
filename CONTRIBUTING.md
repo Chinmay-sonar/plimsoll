@@ -1,4 +1,4 @@
-# Contributing to tokencalci
+# Contributing to plimsoll
 
 This repository holds two things with different rules:
 
@@ -14,8 +14,8 @@ is built the way it is.
 ## Getting set up
 
 ```bash
-git clone https://github.com/brettleehari/tokencalci
-cd tokencalci
+git clone https://github.com/openplimsoll/plimsoll
+cd plimsoll
 npm install
 npm test          # the suite — about half a second
 npm start         # the calculator on http://localhost:3001

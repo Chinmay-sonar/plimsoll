@@ -66,6 +66,6 @@ They answer four questions a single number cannot: **can we keep up, what does s
 
 ---
 
-*From "From Free Weights to Reliable Tokens: the ten layers of open-model inference, and the discipline forming around them" — Sudharshan, 2026. The calculator that computes two of the four keys is at [tokencalci.onrender.com](https://tokencalci.onrender.com). Corrections welcome; the paper has been wrong seven times and says so.*
+*From "From Free Weights to Reliable Tokens: the ten layers of open-model inference, and the discipline forming around them" — Sudharshan, 2026. The calculator that computes two of the four keys is at [plimsoll.onrender.com](https://plimsoll.onrender.com). Corrections welcome; the paper has been wrong seven times and says so.*
 
 *This canvas is CC BY 4.0. Copy it, change it, put your own logo on it.*

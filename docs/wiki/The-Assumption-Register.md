@@ -59,7 +59,7 @@ says so explicitly rather than letting a one-degree sweep look like a confirmati
 
 **Grade:** assumption. **What would settle it:** a sweep across two or more
 tensor-parallel degrees on identical cards, with the interconnect recorded — NVLink
-and PCIe answer different questions. [Issue #35](https://github.com/brettleehari/tokencalci/issues/35), roughly $2–6.
+and PCIe answer different questions. [Issue #35](https://github.com/openplimsoll/plimsoll/issues/35), roughly $2–6.
 
 ## A-3 · Throughput is fitted, not measured
 
@@ -82,7 +82,7 @@ parameters behind it are `published` for **15 of 55** models and estimated for t
 remaining 40. They now drive fleet size directly, so an error there is no longer cosmetic.
 
 **Grade:** `published` for 15, `estimate` for 40. (The `KV_ARCH` table has 17 rows, two of which carry their own `estimate` basis; counting rows instead of grades overstated this as 17/38 for several weeks.) **What would settle it:** one model
-card, four numbers, one citation, per model. [Issue #9](https://github.com/brettleehari/tokencalci/issues/9) — the highest-value contribution requiring no knowledge of the codebase.
+card, four numbers, one citation, per model. [Issue #9](https://github.com/openplimsoll/plimsoll/issues/9) — the highest-value contribution requiring no knowledge of the codebase.
 
 ## A-5 · Facilities and staffing defaults are single global figures
 
@@ -94,7 +94,7 @@ roughly the US average and roughly **half** the German industrial rate, and
 electricity is first-order at high duty.
 
 **Grade:** `estimate`. **What would settle it:** cited regional tariff data.
-[Issue #25](https://github.com/brettleehari/tokencalci/issues/25).
+[Issue #25](https://github.com/openplimsoll/plimsoll/issues/25).
 
 ## A-6 · The capability tier is editorial
 
@@ -105,7 +105,7 @@ table.
 **Grade:** `estimate`. **What would settle it:** a cited public leaderboard, an
 in-house eval suite, or removing the dependency entirely — letting the user state
 which models they consider interchangeable, since in practice they have already
-decided. [Issue #39](https://github.com/brettleehari/tokencalci/issues/39).
+decided. [Issue #39](https://github.com/openplimsoll/plimsoll/issues/39).
 
 ## A-7 · No redundancy is provisioned
 
@@ -138,7 +138,7 @@ achievable frontier rather than merely the accounting.
 regime the model is silent about a technique that would change the answer; outside it,
 omitting it is correct.
 
-**Grade:** stated limitation with a cited bound. [Issue #37](https://github.com/brettleehari/tokencalci/issues/37).
+**Grade:** stated limitation with a cited bound. [Issue #37](https://github.com/openplimsoll/plimsoll/issues/37).
 
 ## A-10 · There is no latency objective
 
@@ -149,7 +149,7 @@ same token rate. Goodput is the measure a modern scheduler optimises.
 The measurements now price the trade-off directly: 11× the throughput cost roughly
 **6× the time to first token**, with p99 degrading faster than the median.
 
-**Grade:** stated gap. [Issue #38](https://github.com/brettleehari/tokencalci/issues/38).
+**Grade:** stated gap. [Issue #38](https://github.com/openplimsoll/plimsoll/issues/38).
 
 ---
 

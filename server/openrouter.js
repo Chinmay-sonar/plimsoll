@@ -125,7 +125,7 @@ async function get(path, { timeout = 25000 } = {}) {
     const res = await fetch(`${BASE}${path}`, {
       signal: c.signal,
       headers: {
-        'User-Agent': 'tokencalci-connector',
+        'User-Agent': 'plimsoll-connector',
         Accept: 'application/json',
         // Throughput and latency are served ONLY to authenticated callers. Measured
         // on one model: anonymous returns the fields null on 0 of 7 endpoints,

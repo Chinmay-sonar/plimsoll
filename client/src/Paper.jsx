@@ -149,12 +149,12 @@ function PaperFront() {
               the name, rather than only in a paragraph further down. */}
           <div className="pf-affil">
             Independent work, unfunded and undirected ·{' '}
-            <a href="https://github.com/brettleehari/tokencalci/blob/main/GOVERNANCE.md#conflict-of-interest"
+            <a href="https://github.com/openplimsoll/plimsoll/blob/main/GOVERNANCE.md#conflict-of-interest"
                target="_blank" rel="noopener noreferrer">conflict-of-interest disclosure</a>
           </div>
           <div className="pf-affil">
-            tokencalci · tokencalci.onrender.com ·{' '}
-            <a href="https://github.com/brettleehari/tokencalci" target="_blank" rel="noopener noreferrer">github.com/brettleehari/tokencalci</a>
+            plimsoll · plimsoll.onrender.com ·{' '}
+            <a href="https://github.com/openplimsoll/plimsoll" target="_blank" rel="noopener noreferrer">github.com/openplimsoll/plimsoll</a>
           </div>
         </div>
       </div>
@@ -236,8 +236,8 @@ export default function Paper() {
           </p>
           <a href="/canvas.md" target="_blank" rel="noopener noreferrer">The one-page canvas →</a>
           <a href="/paper.md" download="from-free-weights-to-reliable-tokens.md">Download markdown</a>
-          <a href="https://github.com/brettleehari/tokencalci/blob/main/docs/from-free-weights-to-reliable-tokens.md" target="_blank" rel="noopener noreferrer">View paper on GitHub</a>
-          <a href="https://github.com/brettleehari/tokencalci" target="_blank" rel="noopener noreferrer">Calculator source on GitHub</a>
+          <a href="https://github.com/openplimsoll/plimsoll/blob/main/docs/from-free-weights-to-reliable-tokens.md" target="_blank" rel="noopener noreferrer">View paper on GitHub</a>
+          <a href="https://github.com/openplimsoll/plimsoll" target="_blank" rel="noopener noreferrer">Calculator source on GitHub</a>
         </div>
       </nav>
       <article className="pp">

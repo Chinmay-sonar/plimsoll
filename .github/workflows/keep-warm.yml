@@ -58,7 +58,7 @@ jobs:
       - name: Wake it if it is asleep
         run: |
           set -u
-          URL="${{ vars.KEEP_WARM_URL || 'https://tokencalci.onrender.com/api/health' }}"
+          URL="${{ vars.KEEP_WARM_URL || 'https://plimsoll.onrender.com/api/health' }}"
 
           # --max-time 90, not the default: a cold start IS the slow case, and a
           # short timeout would abandon exactly the request doing the useful work.

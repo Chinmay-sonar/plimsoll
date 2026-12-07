@@ -146,7 +146,7 @@ reviewable.
 On a multi-GPU box with vLLM installed:
 
 ```bash
-git clone https://github.com/brettleehari/tokencalci && cd tokencalci && npm install
+git clone https://github.com/openplimsoll/plimsoll && cd plimsoll && npm install
 
 npm run bench -- --dry-run                    # validate the plan, no GPUs touched
 npm run bench                                 # the full 24-run sweep

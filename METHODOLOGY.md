@@ -1,6 +1,6 @@
 # Methodology
 
-How every number in tokencalci is produced, where it comes from, and how far it can
+How every number in plimsoll is produced, where it comes from, and how far it can
 be trusted. This is generated from the running model by `npm run docs:methodology`,
 so it cannot drift from the code it describes.
 
@@ -28,7 +28,7 @@ can cite and one you can only consider.
 
 **1 of 14 layers is an `estimate`.** Anything resting on it should be
 read as directional. The live machine-readable form of this table is at
-[`GET /api/sources`](https://tokencalci.onrender.com/api/sources).
+[`GET /api/sources`](https://plimsoll.onrender.com/api/sources).
 
 ---
 

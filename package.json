@@ -1,8 +1,8 @@
 {
-  "name": "tokencalci",
+  "name": "@openplimsoll/plimsoll",
   "version": "0.1.0",
   "private": true,
-  "description": "tokencalci — what it actually costs to serve open-weight models, and the ten layers between a checkpoint and a billable token",
+  "description": "plimsoll — what it actually costs to serve open-weight models, and the ten layers between a checkpoint and a billable token",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -48,9 +48,9 @@
   "author": "Hariprasad Sudharshan",
   "repository": {
     "type": "git",
-    "url": "https://github.com/brettleehari/tokencalci.git"
+    "url": "https://github.com/openplimsoll/plimsoll.git"
   },
-  "homepage": "https://tokencalci.onrender.com",
+  "homepage": "https://plimsoll.onrender.com",
   "keywords": [
     "llm",
     "inference",

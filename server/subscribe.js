@@ -19,7 +19,7 @@
 
 const WEBHOOK = () => process.env.SUBSCRIBE_WEBHOOK_URL || null
 const AUTH = () => process.env.SUBSCRIBE_WEBHOOK_AUTH || null
-const CONTACT = 'https://github.com/brettleehari/tokencalci/discussions'
+const CONTACT = 'https://github.com/openplimsoll/plimsoll/discussions'
 
 // Deliberately permissive. Rejecting unusual but valid addresses is a worse failure
 // than forwarding one that bounces, and the list provider validates properly anyway.
@@ -80,7 +80,7 @@ export async function subscribe(req, res) {
         'Content-Type': 'application/json',
         ...(AUTH() ? { Authorization: AUTH() } : {})
       },
-      body: JSON.stringify({ email, source: 'tokencalci', subscribed_at: new Date().toISOString() })
+      body: JSON.stringify({ email, source: 'plimsoll', subscribed_at: new Date().toISOString() })
     })
     clearTimeout(timer)
 

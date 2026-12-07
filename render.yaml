@@ -1,12 +1,12 @@
 # Render Blueprint — two Web Services from this one repo.
 #
 #   plimsoll.onrender.com    the application
-#   tokencalci.onrender.com  a forwarder that 301s to it, and nothing else
+#   plimsoll.onrender.com  a forwarder that 301s to it, and nothing else
 #
 # Deploy: in Render, "New > Blueprint" and point it at this repo.
 #
 # WHY THERE ARE TWO. The service name sets the hostname, and
-# tokencalci.onrender.com is printed in a paper that carries a DOI — a document
+# plimsoll.onrender.com is printed in a paper that carries a DOI — a document
 # that cannot be edited after the fact. Renaming the service frees that subdomain
 # and every published link dies quietly. Render has no cross-hostname redirect rule,
 # so the forwarder is a real service: same repo, same code, REDIRECT_TO set, which
@@ -49,7 +49,7 @@ services:
 
   # ── The forwarder, for every link published under the old name ────────────────
   - type: web
-    name: tokencalci
+    name: plimsoll
     runtime: node
     plan: free
     # No build step. This service never serves a page — the redirect middleware runs

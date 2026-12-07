@@ -59,7 +59,7 @@ export default function App() {
     <>
       <div className="app-bar">
         <div className="app-brand">
-          <span className="name">tokencalci</span>
+          <span className="name">plimsoll</span>
           <span className="beta">beta</span>
         </div>
         <nav className="app-nav">
@@ -95,7 +95,7 @@ export default function App() {
           <a href="https://brettleehari.github.io/Hari.me/" target="_blank" rel="noopener noreferrer">Hariprasad Sudharshan</a>
           {' · '}<a href="https://x.com/Hari_AiPm" target="_blank" rel="noopener noreferrer">X</a>
           {' · '}<a href="https://www.linkedin.com/in/haripm4ai/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          {' · '}<a href="https://github.com/brettleehari/tokencalci" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+          {' · '}<a href="https://github.com/openplimsoll/plimsoll" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
           {' · '}<a href="/feed.json">Price feed</a>
         </footer>
       </main>
@@ -153,7 +153,7 @@ function Caveats({ history, gpuFeed }) {
           employed by a vendor in an adjacent space; that employer does not fund,
           direct or review this work, and none of it uses anything confidential
           from that role. Stated because the point above cuts both ways —{' '}
-          <a href="https://github.com/brettleehari/tokencalci/blob/main/GOVERNANCE.md#conflict-of-interest"
+          <a href="https://github.com/openplimsoll/plimsoll/blob/main/GOVERNANCE.md#conflict-of-interest"
              target="_blank" rel="noopener noreferrer">the full disclosure</a>, including
           what would have to be true for funding to be accepted.
         </li>

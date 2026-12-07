@@ -56,7 +56,7 @@ Six surfaces, four of which exist.
 
 ### 1. The live application
 
-<https://tokencalci.onrender.com> — the primary surface. Enter a workload, read a
+<https://plimsoll.onrender.com> — the primary surface. Enter a workload, read a
 verdict, see the decomposition.
 
 **State:** live. Cold start is 30–50s on the free tier ([#34](../../issues/34)).

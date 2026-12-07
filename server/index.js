@@ -90,7 +90,7 @@ app.use('/api', (req, res, next) => {
     return res.status(429).json({
       error: 'Too many requests. This is a free-tier research tool; the limit is ' +
         `${API_MAX_PER_WINDOW} requests a minute.`,
-      hint: 'Everything here is also a committed file — clone the repo and read it directly: https://github.com/brettleehari/tokencalci'
+      hint: 'Everything here is also a committed file — clone the repo and read it directly: https://github.com/openplimsoll/plimsoll'
     })
   }
   next()
@@ -216,7 +216,7 @@ app.get('/paper.pdf', (_req, res) => {
 // is worth more than one held back to collect an address.
 app.get('/whitepaper.pdf', (_req, res) => {
   res.type('application/pdf')
-  res.setHeader('Content-Disposition', 'inline; filename="tokencalci-whitepaper.pdf"')
+  res.setHeader('Content-Disposition', 'inline; filename="plimsoll-whitepaper.pdf"')
   res.sendFile(join(__dirname, '..', 'docs', 'whitepaper.pdf'))
 })
 
@@ -250,5 +250,5 @@ app.use((_req, res) => res.sendFile(join(dist, 'index.html')))
 
 app.listen(PORT, () => {
 startAnalyticsLog()
-  console.log(`tokencalci listening on :${PORT}`)
+  console.log(`plimsoll listening on :${PORT}`)
 })

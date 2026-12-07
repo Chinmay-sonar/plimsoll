@@ -75,7 +75,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allow_fork_prs: 'true'
           prompt: |
-            Review this pull request for the tokencalci repository.
+            Review this pull request for the plimsoll repository.
 
             Read `.github/REVIEW.md` first and apply it. It lists ten traps specific
             to this project, each of which has already caused a real failure here —

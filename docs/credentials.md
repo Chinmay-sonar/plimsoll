@@ -1,6 +1,6 @@
 # Getting the keys
 
-**Nothing here is required to use tokencalci.** The calculator, the test suite and
+**Nothing here is required to use plimsoll.** The calculator, the test suite and
 every table in the paper run from committed snapshots with no network and no
 credentials at all. Keys only matter if you want to *improve* the numbers.
 
@@ -139,7 +139,7 @@ Some things are worth more than compute:
 - **Researchers.** Substantive research earns **co-authorship** on the next version
   of the paper, agreed before the work starts — see [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-Open a [Discussion](https://github.com/brettleehari/tokencalci/discussions) or email
+Open a [Discussion](https://github.com/openplimsoll/plimsoll/discussions) or email
 the address in [`CITATION.cff`](../CITATION.cff).
 
 ---

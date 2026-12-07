@@ -1,4 +1,4 @@
-# tokencalci — working notes for anyone, human or agent, changing this repository
+# plimsoll — working notes for anyone, human or agent, changing this repository
 
 **Open weights are not open inference.** A weight file is an artefact; a served token
 is a system. This repository measures the distance between them.

@@ -68,7 +68,7 @@ this a living paper rather than a fixed artefact.
 
 A published version is **never edited in place** — someone may have cited it. New
 version, always. The full ritual is in
-[`docs/releasing.md`](https://github.com/brettleehari/tokencalci/blob/main/docs/releasing.md).
+[`docs/releasing.md`](https://github.com/openplimsoll/plimsoll/blob/main/docs/releasing.md).
 
 ---
 

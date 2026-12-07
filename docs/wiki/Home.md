@@ -1,4 +1,4 @@
-# tokencalci
+# plimsoll
 
 **Open weights are not open inference.** A weight file is an artefact; a served token
 is a system. This project measures the distance between them.
@@ -17,7 +17,7 @@ It is four things that have to agree with each other:
 ## The spine
 
 **There is one source of truth, and it is the paper.**
-[`docs/from-free-weights-to-reliable-tokens.md`](https://github.com/brettleehari/tokencalci/blob/main/docs/from-free-weights-to-reliable-tokens.md)
+[`docs/from-free-weights-to-reliable-tokens.md`](https://github.com/openplimsoll/plimsoll/blob/main/docs/from-free-weights-to-reliable-tokens.md)
 
 Not a convention — an enforced one. The calculator and the paper are computed from
 the same model, so changing `client/src/hwcalc.js` changes what the paper claims.
@@ -64,9 +64,9 @@ paper is more welcome here than one confirming it.
 
 ## For contributors
 
-- **[Contributing](https://github.com/brettleehari/tokencalci/blob/main/CONTRIBUTING.md)** — setup, conventions, and what is most useful
-- **[Good first issues](https://github.com/brettleehari/tokencalci/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** — 15 open
-- **[Review guide](https://github.com/brettleehari/tokencalci/blob/main/.github/REVIEW.md)** — the ten traps specific to this repository, each of which has already cost it something
+- **[Contributing](https://github.com/openplimsoll/plimsoll/blob/main/CONTRIBUTING.md)** — setup, conventions, and what is most useful
+- **[Good first issues](https://github.com/openplimsoll/plimsoll/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** — 15 open
+- **[Review guide](https://github.com/openplimsoll/plimsoll/blob/main/.github/REVIEW.md)** — the ten traps specific to this repository, each of which has already cost it something
 
 The highest-value contribution needs no knowledge of the codebase: **reproduce a
 measurement.** It costs about five cents and it is the only thing that can mark a

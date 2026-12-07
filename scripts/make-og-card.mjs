@@ -92,8 +92,8 @@ const card = `<!doctype html>
   </div>
 
   <footer>
-    <span><b>tokencalci</b> &nbsp;&middot;&nbsp; self-host vs neocloud, with every number graded</span>
-    <span>tokencalci.onrender.com</span>
+    <span><b>plimsoll</b> &nbsp;&middot;&nbsp; self-host vs neocloud, with every number graded</span>
+    <span>plimsoll.onrender.com</span>
   </footer>
 </body></html>`
 

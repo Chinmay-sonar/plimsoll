@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const SITE = 'https://tokencalci.onrender.com'
+const SITE = 'https://plimsoll.onrender.com'
 const TTL_MS = 60 * 60 * 1000
 
 let cache = null
@@ -78,7 +78,7 @@ function itemFor(prev, curr) {
     content_text: lines.join('\n'),
     date_published: new Date(`${curr.date}T00:00:00Z`).toISOString(),
     tags: ['prices', 'open-weights'],
-    _tokencalci: {
+    _plimsoll: {
       observed: curr.date,
       comparedWith: prev.date,
       modelsTracked: Object.keys(curr.models || {}).length,
@@ -105,7 +105,7 @@ export async function priceFeed() {
 
   const body = {
     version: 'https://jsonfeed.org/version/1.1',
-    title: 'tokencalci — open-model price movements',
+    title: 'plimsoll — open-model price movements',
     home_page_url: SITE,
     feed_url: `${SITE}/feed.json`,
     description:
@@ -113,9 +113,9 @@ export async function priceFeed() {
       'commit history of the LiteLLM price file and refreshed on a schedule. No account, ' +
       'no tracking. The dataset and the method are open: ' + SITE + '/paper.pdf',
     language: 'en',
-    authors: [{ name: 'Hariprasad Sudharshan', url: 'https://github.com/brettleehari/tokencalci' }],
+    authors: [{ name: 'Hariprasad Sudharshan', url: 'https://github.com/openplimsoll/plimsoll' }],
     items,
-    _tokencalci: {
+    _plimsoll: {
       seriesGeneratedAt: raw.generatedAt,
       points: raw.points,
       covers: series.length ? `${series[0].date} to ${series[series.length - 1].date}` : null,

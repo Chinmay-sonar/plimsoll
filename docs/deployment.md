@@ -19,7 +19,7 @@ deploying it can spend money — see [what will not run](#what-will-not-run).
 
 ## 1. Hosted
 
-<https://tokencalci.onrender.com>
+<https://plimsoll.onrender.com>
 
 Free tier, so it sleeps after ~15 minutes idle and takes 30–50 seconds to wake. The
 first visit after a quiet period is slow; everything after is not.
@@ -27,8 +27,8 @@ first visit after a quiet period is slow; everything after is not.
 ## 2. Local
 
 ```bash
-git clone https://github.com/brettleehari/tokencalci
-cd tokencalci
+git clone https://github.com/openplimsoll/plimsoll
+cd plimsoll
 npm install
 npm test            # ~0.5s, no network
 npm start           # http://localhost:3001
@@ -72,8 +72,8 @@ Two things that look wrong and are not:
 ### Docker
 
 ```bash
-docker build -t tokencalci .
-docker run -p 3001:3001 tokencalci
+docker build -t plimsoll .
+docker run -p 3001:3001 plimsoll
 ```
 
 The image runs the test suite during build, so a green build also proves the suite

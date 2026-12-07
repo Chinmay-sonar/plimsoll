@@ -45,7 +45,7 @@ const esc = (x) => String(x ?? '').replace(/\|/g, '\\|').replace(/\n+/g, ' ')
 
 const doc = `# Methodology
 
-How every number in tokencalci is produced, where it comes from, and how far it can
+How every number in plimsoll is produced, where it comes from, and how far it can
 be trusted. This is generated from the running model by \`npm run docs:methodology\`,
 so it cannot drift from the code it describes.
 
@@ -68,7 +68,7 @@ ${Object.entries(CONFIDENCE_META).map(([id, m]) => `| \`${id}\` | ${esc(m.note)}
 ${s.rule ? `**The rule enforced throughout.** ${esc(s.rule)}\n` : ''}
 **${counts.estimate ?? 0} of ${layers.length} layers is an \`estimate\`.** Anything resting on it should be
 read as directional. The live machine-readable form of this table is at
-[\`GET /api/sources\`](https://tokencalci.onrender.com/api/sources).
+[\`GET /api/sources\`](https://plimsoll.onrender.com/api/sources).
 
 ---
 

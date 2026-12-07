@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tokencalci.onrender.com/schema/measurement.schema.json",
-  "title": "tokencalci throughput measurement",
+  "$id": "https://plimsoll.onrender.com/schema/measurement.schema.json",
+  "title": "plimsoll throughput measurement",
   "description": "One measured throughput run. A file may hold a single operating point or a sweep across tensor-parallel degrees and concurrency levels; both use the same `rows` array. The contract is deliberately strict about environment: a throughput number whose hardware, interconnect and engine version are unknown cannot be compared with another, which is the central complaint this project makes about published benchmarks.",
   "type": "object",
   "required": ["schema", "measuredAt", "model", "precision", "submitter", "environment", "engine", "shape", "rows"],

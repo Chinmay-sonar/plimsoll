@@ -46,7 +46,7 @@ export default function Subscribe() {
         </p>
         <p className="sub-open">
           Nothing here is behind it. The calculator, the{' '}
-          <a href="https://github.com/brettleehari/tokencalci" target="_blank" rel="noopener noreferrer">data</a>{' '}
+          <a href="https://github.com/openplimsoll/plimsoll" target="_blank" rel="noopener noreferrer">data</a>{' '}
           and the <a href="/paper.pdf">paper</a> are open to everyone, and always will be.
           Prefer no email? The same price movements are on{' '}
           <a href="/feed.json">/feed.json</a>, no account needed.
