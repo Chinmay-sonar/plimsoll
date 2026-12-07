@@ -316,6 +316,10 @@ an explicit `--yes`. The server contains no code path that can rent hardware.
 Every environment variable is optional. The calculator, the tests and every table in
 the paper run from committed snapshots with no network at all.
 
+→ **[`docs/interfaces.md`](docs/interfaces.md)** for what this drives and every
+surface it reaches you through — web app, shareable artefacts, JSON API, agent skill,
+and the research artefacts underneath them all.
+
 → **[`docs/deployment.md`](docs/deployment.md)** for environment variables, scheduled
 jobs, what will and will not run on your copy, the security posture, and how to verify
 a deployment computes what the paper claims.
