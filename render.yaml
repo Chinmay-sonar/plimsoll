@@ -52,10 +52,19 @@ services:
     name: plimsoll
     runtime: node
     plan: free
-    # No build step. This service never serves a page — the redirect middleware runs
-    # before static handling, so dist/ is never read. Skipping vite keeps the deploy
-    # fast and means a frontend build break cannot take the forwarder down with it.
-    buildCommand: npm install --omit=dev
+    # STILL BUILDS, and must keep building until REDIRECT_TO below is live.
+    #
+    # This was briefly `npm install --omit=dev` on the reasoning that a forwarder
+    # never serves a page. True once it forwards — and it does not forward yet,
+    # because REDIRECT_TO is commented out until the plimsoll service exists. So
+    # Render applied the no-build command to the service that was still the real
+    # site, dist/ stopped existing, and GET / returned 404 while the API kept
+    # answering. The page was down and nothing failed.
+    #
+    # The lesson is that the build command and REDIRECT_TO are ONE change, not two:
+    # a service may skip the build only once something else is serving the page.
+    # Uncomment them together in phase 2.
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     # Must stay /api/health, which server/index.js exempts from redirecting. If this
     # path 301'd, Render could mark the service unhealthy and stop it — deleting the
@@ -72,3 +81,6 @@ services:
       #
       # - key: REDIRECT_TO
       #   value: plimsoll.onrender.com
+      #
+      # When uncommenting the line above, ALSO change buildCommand to
+      # `npm install --omit=dev`. They go together; see the note on buildCommand.
