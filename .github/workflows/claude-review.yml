@@ -58,7 +58,18 @@ jobs:
     # everyone to ignore its Actions tab, which this project has already written
     # down as a thing to avoid (see dependabot-auto-merge.yml and keep-warm.yml).
     # A dependency bump does not need a code review; a person reads the major ones.
+    # The secret check is first and it is not an optimisation. With neither token
+    # set the action does not no-op — it ERRORS, so every pull request from every
+    # contributor carries a failing `review` check for a review that was never
+    # configured to run. #67 arrived clean, signed off, passing all eleven other
+    # checks, and still showed red.
+    #
+    # A check that is always red is worse than no check: it trains everyone to
+    # ignore the list, which is the exact failure this repository has already
+    # written down twice (dependabot-auto-merge.yml, keep-warm.yml). Skipped is
+    # honest. Red is a lie about the state of the branch.
     if: |
+      (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') &&
       github.actor != 'dependabot[bot]' &&
       github.event.sender.type != 'Bot' &&
       (github.event_name == 'pull_request' ||
