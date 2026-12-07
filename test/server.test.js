@@ -12,7 +12,7 @@
 import { test, describe, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, renameSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -116,6 +116,49 @@ describe('wildcard routes — the Express 5 breakage', () => {
     const res = await fetch(`${BASE}/`)
     assert.equal(res.status, 200)
     assert.equal(res.headers.get('content-type')?.includes('text/html'), true)
+  })
+})
+
+// A missing frontend build must be loud, because the implicit version was a silent
+// outage: a deploy ran without `npm run build`, sendFile failed into Express's
+// default handler, and the site served `404 Not Found` with an `<title>Error</title>`
+// body while every API route answered 200. Health checks green, nothing red, no
+// failed build. The only way to find it was requesting / by hand.
+describe('a deployment with no frontend build says so', () => {
+  test('/ returns 503 naming the cause, and the API still works', async () => {
+    const p2 = PORT + 120
+    const tmp = join(ROOT, '.dist-moved-by-test')
+    const real = join(ROOT, 'dist')
+    const had = existsSync(real)
+    if (had) renameSync(real, tmp)
+    let child
+    try {
+      child = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
+        cwd: ROOT, env: { ...process.env, PORT: String(p2), NODE_ENV: 'test' }, stdio: 'ignore'
+      })
+      for (let i = 0; i < 100; i++) {
+        try {
+          const r = await fetch(`http://127.0.0.1:${p2}/api/health`)
+          await r.text()
+          if (r.ok) break
+        } catch { /* wait */ }
+        await new Promise((r) => setTimeout(r, 100))
+      }
+      const page = await fetch(`http://127.0.0.1:${p2}/`)
+      const body = await page.text()
+      assert.equal(page.status, 503, 'a missing build must not look like a 404')
+      assert.match(body, /dist\/index\.html is missing/)
+      assert.match(body, /npm run build/, 'the message must name the fix')
+
+      const api = await fetch(`http://127.0.0.1:${p2}/api/health`)
+      assert.equal(api.status, 200, 'the API does not depend on the build')
+      await api.text()
+    } finally {
+      child?.kill('SIGKILL')
+      // Restore the build whatever happened — leaving it moved would break every
+      // later run on this checkout.
+      if (had && existsSync(tmp)) renameSync(tmp, real)
+    }
   })
 })
 

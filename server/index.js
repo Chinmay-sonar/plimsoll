@@ -1,5 +1,6 @@
 import express from 'express'
 import { fileURLToPath } from 'node:url'
+import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { getPrices } from './prices.js'
 import { historyPayload } from './history.js'
@@ -245,10 +246,33 @@ app.use('/api', (req, res) => {
 // Serve the built frontend in production.
 const dist = join(__dirname, '..', 'dist')
 app.use(express.static(dist))
+
 // Final middleware rather than app.get('*'), for the same path-to-regexp reason.
-app.use((_req, res) => res.sendFile(join(dist, 'index.html')))
+//
+// The explicit existsSync check is here because the implicit version was a silent
+// outage. A deploy once ran without `npm run build`, so dist/index.html did not
+// exist; sendFile failed into Express's default error handler and the site served
+// `404 Not Found` with an `<title>Error</title>` body. Every API route answered 200
+// throughout, because the API is code and the page is files — so health checks were
+// green, no build had failed, nothing was red, and the only way to find out was to
+// request / by hand. A missing frontend is now an explicit 503 that names the cause,
+// and it is shouted once at startup where someone reading deploy logs will see it.
+const hasDist = existsSync(join(dist, 'index.html'))
+app.use((req, res) => {
+  if (hasDist) return res.sendFile(join(dist, 'index.html'))
+  res.status(503).type('text/plain').send(
+    'The frontend is not built on this deployment: dist/index.html is missing.\n' +
+    'The API is unaffected — try /api.\n' +
+    'Cause is almost always a build command that skipped `npm run build`.\n'
+  )
+})
 
 app.listen(PORT, () => {
-startAnalyticsLog()
+  startAnalyticsLog()
   console.log(`plimsoll listening on :${PORT}`)
+  if (!hasDist) {
+    console.error('[FATAL-ISH] dist/index.html is MISSING. The API works; every page ' +
+      'request will return 503. Check this service\'s build command — it must run ' +
+      '`npm run build`. See render.yaml.')
+  }
 })
