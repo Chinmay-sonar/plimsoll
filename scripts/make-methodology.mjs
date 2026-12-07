@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path'
 import { readFileSync } from 'node:fs'
 
 import { MODELS, KV_ARCH } from '../client/src/hwdata.js'
+
 import { VRAM_ASSUMPTIONS, PREFILL_SPEEDUP, PER_STREAM_DECODE, WORKLOAD_SHAPES } from '../client/src/hwcalc.js'
 import { PRECISION_SPEEDUP, THROUGHPUT_META, BENCHMARKS, BENCHMARK_SOURCES } from '../client/src/throughput.js'
 import { sources } from '../server/api.js'
@@ -23,6 +24,13 @@ import { CONFIDENCE_META } from '../client/src/sources.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const J = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
+
+// Count GRADES, not table rows. `Object.keys(KV_ARCH).length` was 17 and got
+// reported as "published for 17 of 55" — but two of those rows (DeepSeek V3,
+// DeepSeek R1) carry `basis: 'estimate'`, hand-entered rather than read off a
+// model card. The document asserts it "cannot drift from the code it describes",
+// and this was a drift that overstated the project's own evidence.
+const KV_PUBLISHED = Object.values(KV_ARCH).filter((a) => (a.basis ?? 'published') === 'published').length
 
 const s = sources()
 const layers = s.layers || []
@@ -123,8 +131,8 @@ tool will not.
 
 ### 4.2 KV-cache architecture
 
-Attention parameters are \`published\` for **${Object.keys(KV_ARCH).length} of ${MODELS.length}** catalogue models and
-estimated for the rest. Because KV now drives fleet size directly, an error here is
+Attention parameters are \`published\` for **${KV_PUBLISHED} of ${MODELS.length}** catalogue models and
+estimated for the remaining ${MODELS.length - KV_PUBLISHED}. Because KV now drives fleet size directly, an error here is
 not cosmetic. The list of models still needing them is
 [\`docs/kv-architecture-wanted.md\`](docs/kv-architecture-wanted.md) — the cheapest
 useful contribution anyone can make.
@@ -241,4 +249,4 @@ rather than demonstrates.
 `
 
 writeFileSync(join(ROOT, 'METHODOLOGY.md'), doc)
-console.log(`Wrote METHODOLOGY.md — ${layers.length} layers, ${counts.estimate ?? 0} estimate, ${Object.keys(KV_ARCH).length}/${MODELS.length} KV published`)
+console.log(`Wrote METHODOLOGY.md — ${layers.length} layers, ${counts.estimate ?? 0} estimate, ${KV_PUBLISHED}/${MODELS.length} KV published`)

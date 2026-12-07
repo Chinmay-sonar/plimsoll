@@ -55,7 +55,7 @@ Stated here so nobody mistakes a gap for an oversight. The full list with grades
   single-GPU. (#35)
 - **Throughput** rests on ten of eleven anchors from one third-party run, with no
   batch-size and no GPU-count term. (#6)
-- **KV architecture** is published for 17 of 55 models, estimated for the rest — and
+- **KV architecture** is published for 15 of 55 models, estimated for the other 40 — and
   it drives fleet size directly. (#9)
 - **The capability tier is editorial.** The last `estimate` in the provenance table.
   (#39)

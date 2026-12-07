@@ -14,11 +14,17 @@ import { MODELS, KV_ARCH } from '../client/src/hwdata.js'
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'kv-architecture-wanted.md')
 
-const missing = MODELS.filter((m) => !KV_ARCH[m.id])
-const have = MODELS.filter((m) => KV_ARCH[m.id])
+// A model is "wanted" if it has no entry OR its entry is itself an estimate.
+// Having a row is not the same as having published parameters: two rows (the
+// DeepSeek pair) are hand-entered estimates, and counting rows reported 17
+// published where the truth is 15 — an overstatement of the project's own
+// evidence, repeated in the paper, METHODOLOGY.md and four other files.
+const isPublished = (id) => KV_ARCH[id] && (KV_ARCH[id].basis ?? 'published') === 'published'
+const missing = MODELS.filter((m) => !isPublished(m.id))
+const have = MODELS.filter((m) => isPublished(m.id))
 
 const rows = missing
-  .map((m) => `| ${m.label} | \`${m.id}\` | ${m.params}B total, ${m.active}B active | ${m.org} |`)
+  .map((m) => `| ${m.label} | \`${m.id}\` | ${m.params}B total, ${m.active}B active | ${m.org} | ${KV_ARCH[m.id] ? 'has estimated parameters — needs checking against the model card' : 'no parameters'} |`)
   .join('\n')
 
 const doc = `# Wanted: KV-cache architecture for ${missing.length} models
@@ -61,8 +67,8 @@ another estimate, which is what we already have.
 
 ## Models still needed
 
-| Model | Catalogue id | Size | Organisation |
-|---|---|---|---|
+| Model | Catalogue id | Size | Organisation | What is missing |
+|---|---|---|---|---|
 ${rows}
 
 ---

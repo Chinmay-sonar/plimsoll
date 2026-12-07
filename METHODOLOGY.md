@@ -108,8 +108,8 @@ tool will not.
 
 ### 4.2 KV-cache architecture
 
-Attention parameters are `published` for **17 of 55** catalogue models and
-estimated for the rest. Because KV now drives fleet size directly, an error here is
+Attention parameters are `published` for **15 of 55** catalogue models and
+estimated for the remaining 40. Because KV now drives fleet size directly, an error here is
 not cosmetic. The list of models still needing them is
 [`docs/kv-architecture-wanted.md`](docs/kv-architecture-wanted.md) — the cheapest
 useful contribution anyone can make.

@@ -65,10 +65,10 @@ paper is not the same as earning the grade.
 ## A-4 · KV-cache architecture for 38 of 55 models
 
 KV is computed rather than assumed, which is an improvement — but the attention
-parameters behind it are `published` for **17 of 55** models and estimated for the
-rest. They now drive fleet size directly, so an error there is no longer cosmetic.
+parameters behind it are `published` for **15 of 55** models and estimated for the
+remaining 40. They now drive fleet size directly, so an error there is no longer cosmetic.
 
-**Grade:** `published` for 17, `estimate` for 38. **What would settle it:** one model
+**Grade:** `published` for 15, `estimate` for 40. (The `KV_ARCH` table has 17 rows, two of which carry their own `estimate` basis; counting rows instead of grades overstated this as 17/38 for several weeks.) **What would settle it:** one model
 card, four numbers, one citation, per model. [Issue #9](https://github.com/brettleehari/tokencalci/issues/9) — the highest-value contribution requiring no knowledge of the codebase.
 
 ## A-5 · Facilities and staffing defaults are single global figures

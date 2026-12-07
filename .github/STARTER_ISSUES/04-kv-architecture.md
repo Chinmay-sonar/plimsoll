@@ -11,7 +11,7 @@ KV bytes per token = 2 × layers × kv_heads × head_dim × bytes
 ```
 
 That decides how much memory a replica needs, therefore how many GPUs, therefore the
-cost. We have published parameters for **17 of 55** models; the other 38 are
+cost. We have published parameters for **15 of 55** models; the other 40 are
 estimated from parameter count — which is exactly what the paper argues is wrong, as
 a 671B model with multi-head latent attention holds a *smaller* cache per token than
 a 70B model with grouped-query attention.

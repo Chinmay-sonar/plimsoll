@@ -94,14 +94,14 @@ Several hundred gigabytes of floating-point parameters under a permissive licenc
 **Layer 2 — Precision.** *Quantisation, calibration, conversion.*
 Converting fp16 weights to fp8 or fp4 so they read faster and occupy less memory; calibrating against real data so the reduced numeric range preserves behaviour; converting into the format the serving engine expects.
 *Why it resists:* the throughput gain is a configuration flag; preserving model quality is the skill. Precision also moves a model across the memory boundary that determines how many GPUs are required at all.
-**Evidence, and a dispute.** fp8 approximately 2.0×, fp4 approximately 3.0× throughput on identical hardware [2] — these are the ratios this tool fits, and they come from one published run. A practitioner text puts the realised gain far lower: halving precision doubles the arithmetic available in theory, but "working with quantized data does introduce overhead, so it's not linearly twice as fast to go from 16 to 8 bits. In practice, quantization down a single level of precision generally offers 30 to 50 percent better performance for LLMs" [18, p. 120], with a further deduction for the block scale factors microscaling formats must store [18, p. 124]. If that is right, this tool overstates the fp8 gain by roughly a third and the fp4 gain by more. The two sources are not reconciled here, and §6's unrun experiment would settle it; both figures are reported so a reader can see the spread rather than inherit one of them. Precision changes required fleet size for **18 of 55** catalogue models relative to evaluating everything at fp16 (§8).
+**Evidence, and a dispute.** fp8 approximately 2.0×, fp4 approximately 3.0× throughput on identical hardware [2] — these are the ratios this tool fits, and they come from one published run. A practitioner text puts the realised gain far lower: halving precision doubles the arithmetic available in theory, but "working with quantized data does introduce overhead, so it's not linearly twice as fast to go from 16 to 8 bits. In practice, quantization down a single level of precision generally offers 30 to 50 percent better performance for LLMs" [18, p. 120], with a further deduction for the block scale factors microscaling formats must store [18, p. 124]. If that is right, this tool overstates the fp8 gain by roughly a third and the fp4 gain by more. The two sources are not reconciled here, and §6's unrun experiment would settle it; both figures are reported so a reader can see the spread rather than inherit one of them. Precision changes required fleet size for **17 of 55** catalogue models relative to evaluating everything at fp16 (§8).
 **Rented:** providers select and validate a precision per model. **Owned:** you select, you calibrate, and you own the quality regression.
 
 **Layer 3 — KV cache.** *The memory that determines concurrency.*
 Every token every active user has sent remains resident in GPU memory and grows with each generated token. Paged allocation, block reuse across shared prefixes, eviction policy, and offload to host memory under pressure.
 *Why it resists:* naive allocation wastes most of it. Real requests use 20–30% of what is reserved, leaving 70–80% of the most expensive memory in the building idle.
 *How it is modelled.* KV bytes per token is computed from the attention architecture — `2 × layers × kv_heads × head_dim × bytes` for grouped-query attention, and a compressed per-layer latent for multi-head latent attention. The difference is large enough to reorder a fleet: at fp8, Llama 3.3 70B holds **320 KB per token** while DeepSeek V3.2, ten times its parameter count, holds **69 KB** because MLA caches a latent rather than per-head keys and values.
-**Evidence:** 70–80% waste under naive allocation; correcting it yielded 2–4× throughput at equivalent latency [1]. In this tool's own sizing, KV runs from 2% to 79% of replica VRAM at the benchmark context depending on attention architecture, and becomes the dominant term as context grows.
+**Evidence:** 70–80% waste under naive allocation; correcting it yielded 2–4× throughput at equivalent latency [1]. In this tool's own sizing, KV runs from 2% to 65% of replica VRAM at the benchmark context depending on attention architecture, and becomes the dominant term as context grows.
 **Rented:** solved by someone else, and re-solved as context windows grow. **Owned:** the concurrency ceiling, and therefore cost per token, is set here.
 
 **Layer 4 — Batching and scheduling.** *Where cost per token is decided.*
@@ -237,7 +237,7 @@ At 200,000 requests per day of 2,000 input and 500 output tokens, business-hours
 |---|---|---|---|---|---|
 | Qwen3 30B-A3B | fp8 | 1 | 1 | **0.07×** | 1.7× |
 | gpt-oss-120b | int4 | 2 | 2 | **0.08×** | 1.7× |
-| Gemma 4 31B | int4 | 2 | 2 | **0.13×** | 2.2× |
+| Gemma 4 31B | fp8 | 2 | 2 | **0.19×** | 2.2× |
 | Llama 3.3 70B | fp8 | 3 | 3 | **0.25×** | 2.1× |
 | DeepSeek V3.2 | fp8 | 11 | 11 | **0.48×** | 3.0× |
 
@@ -245,7 +245,7 @@ At 200,000 requests per day of 2,000 input and 500 output tokens, business-hours
 
 **Bare compute** is the GPU line alone at full utilisation, with no personnel, overhead or idle time. **Loaded** is the amount actually payable.
 
-*A caveat on the int4 rows.* Two models above are priced at the integer precision their providers most commonly serve. That is what the feed observes, but it is not a recommendation: integer formats "are not suitable for quality-sensitive workloads due to their lack of dynamic range" [18, p. 124], and the production standard for quantisation is "zero perceptible quality loss" measured against the original precision [18, p. 128]. This tool prices throughput and memory; it does not price the quality a precision costs, and a reader choosing a serving precision from this table alone would be using it for something it does not measure.
+*A caveat on the int4 row.* One model above — gpt-oss-120b — is priced at the integer precision its providers most commonly serve. That is what the feed observes, but it is not a recommendation: integer formats "are not suitable for quality-sensitive workloads due to their lack of dynamic range" [18, p. 124], and the production standard for quantisation is "zero perceptible quality loss" measured against the original precision [18, p. 128]. This tool prices throughput and memory; it does not price the quality a precision costs, and a reader choosing a serving precision from this table alone would be using it for something it does not measure.
 
 ![For each of five models, two points on a scale of multiples of the API price: bare compute, below 1.0 in every case, and fully loaded cost, above 1.0 in every case.](figures/figure-bare-vs-loaded.svg)
 
@@ -393,18 +393,18 @@ with a compressed per-layer latent substituted for multi-head latent attention. 
 | Qwen3 30B-A3B | 30 GB | 26 GB | 5 GB | **60 GB** | 39 GB |
 | gpt-oss-120b | 59 GB | 19 GB | 12 GB | **89 GB** | 76 GB |
 | Llama 3.3 70B | 70 GB | 86 GB | 14 GB | **170 GB** | 91 GB |
-| Gemma 4 31B | 16 GB | 69 GB | 3 GB | **87 GB** | 20 GB |
+| Gemma 4 31B | 31 GB | 69 GB | 6 GB | **106 GB** | 40 GB |
 | DeepSeek V3.2 | 671 GB | 18 GB | 133 GB | **823 GB** | 872 GB |
 
 *At 1,024-token context and 256 concurrent requests — the configuration the throughput anchors were measured at, so sizing and throughput now describe the same machine.*
 
-![Stacked bars showing each model's replica memory split into weights, KV cache and assumed allowances. KV cache ranges from 2% of the footprint for DeepSeek V3.2 to 79% for Gemma 4 31B.](figures/figure-vram-decomposition.svg)
+![Stacked bars showing each model's replica memory split into weights, KV cache and assumed allowances. KV cache ranges from 2% of the footprint for DeepSeek V3.2 to 65% for Gemma 4 31B.](figures/figure-vram-decomposition.svg)
 
-**Figure 7: Where a replica's memory goes.** Each bar is one replica's VRAM scaled to 100%. KV cache is 2% of DeepSeek V3.2's footprint and 79% of Gemma 4 31B's, although the first model has more than twenty times the parameters: the share is set by attention architecture, not by parameter count. Generated from the table above.
+**Figure 7: Where a replica's memory goes.** Each bar is one replica's VRAM scaled to 100%. KV cache is 2% of DeepSeek V3.2's footprint and 65% of Gemma 4 31B's, although the first model has more than twenty times the parameters: the share is set by attention architecture, not by parameter count. Generated from the table above.
 
 **This is where the decomposition earns its keep.** The old model could not distinguish these cases because context and architecture did not enter it. DeepSeek V3.2 carries **69 KB of KV per token** against Llama 3.3 70B's **320 KB**, despite ten times the parameters, because multi-head latent attention caches a compressed latent rather than per-head keys and values. Attention architecture is a first-order lever on serving cost, and a model that treats KV as a fixed fraction of weights is blind to every design decision a laboratory makes about it.
 
-KV architecture is `published` for 17 of 55 catalogue models — parameters read from model cards — and estimated for the rest. Because it now drives fleet size directly, corrections to that table are the single cheapest useful contribution anyone can make to this work.
+KV architecture is `published` for 15 of 55 catalogue models — parameters read from model cards — and estimated for the remaining 40, two of which have hand-entered parameters that are themselves declared estimates. Because it now drives fleet size directly, corrections to that table are the single cheapest useful contribution anyone can make to this work.
 
 ---
 
@@ -439,7 +439,7 @@ Prices fall because cheaper models continue to arrive, not because a chosen mode
 **What matters when a laboratory ships weights**, ranked by effect on enterprise cost:
 
 1. **Whether it fits one device at its served precision.** The largest single lever, and generally absent from launch coverage. **21 of 55 models (38%)** fit a single H100 — down from 49% before the memory model of §6 counted KV cache, which is itself an argument for counting it.
-2. **Whether the laboratory shipped quantisation-aware weights.** Layer 2, pre-solved by the party best placed to validate it. Precision changes fleet size for **18 of 55** models.
+2. **Whether the laboratory shipped quantisation-aware weights.** Layer 2, pre-solved by the party best placed to validate it. Precision changes fleet size for **17 of 55** models.
 
 *A worked example, and a caveat this paper previously stated too confidently.* gpt-oss-120b ships MXFP4 and was engineered to fit a single 80GB card. At its served precision this tool sizes it at 78 GB of weights and KV — comfortably inside — and then adds assumed workspace, collective and fragmentation allowances that carry it past 80 and onto a second card. The model was designed around a boundary that three of our own unsourced constants decide. Two further architectural features it relies on, sliding-window attention and the resulting KV saving, are not represented at all (Appendix B-3). An independent costing reports it served on a single 80 GB A100 at MXFP4 [17] — the configuration the model was designed for, and the one this tool declines to produce. **Read this row as evidence that our assumptions are load-bearing, not as evidence about the model**, and read the single-card deployment as evidence that the three allowances are too generous rather than merely uncertain.
 
@@ -499,13 +499,13 @@ Two observations follow, and both extend the paper's argument rather than qualif
 
 **Concerning the decomposition.** The partition is defensible but not unique; §2.1 identifies where boundaries are arguable. Orthogonality is asserted rather than demonstrated — precision and KV cache interact, and fleet and reliability share personnel. A stronger treatment would establish independence.
 
-**Concerning the evidence.** The throughput data behind the model is second-hand: ten of eleven anchors originate from one published run [2], with five points genuinely held out. The parallelism claim is a modelling assumption. Throughput varies by approximately 100× with batch size and the model carries no batch term. Serving precision is observed for 14 of 55 models; 41 are not observed (3 from model cards, 38 from a release-generation heuristic).
+**Concerning the evidence.** The throughput data behind the model is second-hand: ten of eleven anchors originate from one published run [2], with five points genuinely held out. The parallelism claim is a modelling assumption. Throughput varies by approximately 100× with batch size and the model carries no batch term. Serving precision is observed for 18 of 55 models; 37 are not observed (2 from model cards, 35 from a release-generation heuristic).
 
 *The batch-size gap now has a measurement attached, and it does not close the gap.* Two in-house sweeps of Qwen3-0.6B at fp16 under vLLM 0.34.0, on an RTX A4000 and an RTX 4060 Ti, give **11.0× and 10.6× respectively between concurrency 1 and 32** — and the two curves agree on *shape* to 4.7% while differing on *level* by 26.9%. That distinction is the useful part: the scaling behaves close to a property of the serving stack, the level like a property of the card, and this model represents neither. The cost of the span is also visible — 11× the throughput arrives with roughly 6× the time to first token (17 ms → 101 ms median, p99 332 ms).
 
 Three caveats, each of which prevents this from being folded into the model. The sweeps stop at concurrency 32, so they do **not** test the ~100× figure, which spans a wider range; the curve was already saturating at 32, which makes that figure worth re-examining but leaves it unchallenged here. The model is far smaller than any in the catalogue and both cards are outside it, so the anchors do not transfer. And both runs are by one operator, so neither is `verified` under this project's own rule, which requires independent reproduction. The throughput layer therefore remains graded `published`, not `measured`. The runs are recorded with their costs and failures in the repository's measurement log.
 
-**Concerning the memory model, which is new and therefore least tested.** KV is now computed rather than assumed, but the architecture parameters behind it are `published` for 17 of 55 models and estimated for the rest — and they now drive fleet size directly, so an error there is no longer cosmetic. Workspace, collective buffers and fragmentation remain assumed fractions. Concurrency is derived from arrival rate and an assumed 30 tokens/second per-stream decode rate. Earlier drafts claimed this was partially self-cancelling; **that claim is withdrawn** — concurrency is strictly proportional to 1/P, and halving the assumed rate moves cost by roughly 22% and replica VRAM by a third. It is a load-bearing assumption, not a robust one.
+**Concerning the memory model, which is new and therefore least tested.** KV is now computed rather than assumed, but the architecture parameters behind it are `published` for 15 of 55 models and estimated for the remaining 40 — and they now drive fleet size directly, so an error there is no longer cosmetic. Workspace, collective buffers and fragmentation remain assumed fractions. Concurrency is derived from arrival rate and an assumed 30 tokens/second per-stream decode rate. Earlier drafts claimed this was partially self-cancelling; **that claim is withdrawn** — concurrency is strictly proportional to 1/P, and halving the assumed rate moves cost by roughly 22% and replica VRAM by a third. It is a load-bearing assumption, not a robust one.
 
 **Concerning what is still not modelled.** **Prefill/decode disaggregation** — separately sized pools with independent parallelism, connected by KV transfer — is now standard in vLLM, SGLang and TensorRT-LLM. This tool models the *phase asymmetry* (prefill is cheaper per token, applied as a single assumed scalar) but not the *architecture*, and disaggregation changes the achievable frontier rather than merely the accounting. The omission now has a stated bound rather than being open-ended: a practitioner text advises reaching for disaggregation "only when" traffic reaches roughly a hundred million to a billion tokens a day, the model is at least a hundred billion parameters, and the traffic is prefill-heavy, and warns that below those thresholds "you're likely wasting money on extra hardware for minimal performance gains" [18, p. 149]. Within that regime this model is silent about a technique that would change the answer; outside it, omitting the technique is the right call. No source quantifies the gain. **Goodput** — tokens delivered within a latency objective — is the measure a modern scheduler optimises; this tool measures throughput and has no time-to-first-token or inter-token-latency term at all, so it cannot distinguish a fleet that meets its objectives from one that misses them at the same token rate. Expert and attention-data parallelism are not represented. Speculative decoding is described in layer 5 and appears in no equation.
 
@@ -766,13 +766,23 @@ Six of the eight have provider equivalents to benchmark against. Two do not, and
 
 Served live at `GET /api/sources`, so that this table and the machine-readable contract cannot diverge.
 
+**A correction to the grading vocabulary.** Four rows below (A-1, A-3, A-5, A-14) were graded **measured**, on an earlier definition where the word meant "fetched from a dated feed." That definition was retired as untrue: a reader seeing *Measured* against a GPU marketplace price concluded someone had measured something, when what happened was a price was read. The grade is now reserved for experiments this project ran on hardware it rented, and **no layer earns it** — the two throughput runs that exist are by one operator on a model outside the catalogue, so they are not `verified` and the layer stays `published` (§10). The four rows are therefore **observed**: fetched from a dated feed, pointing at an exact record, measuring nothing. This paragraph exists because the correction landed in the code and the live endpoint before it landed here, which made the claim above — that the two cannot diverge — briefly false.
+
+| Grade | What it means |
+|---|---|
+| `measured` | We ran the experiment ourselves on rented hardware and published the artefact. Nothing earns it by being fetched. |
+| `observed` | Fetched from a dated feed; we can point at the exact record. We read what someone published, we did not measure it. |
+| `derived` | Computed by us from a dated feed; the method is published. |
+| `published` | A real figure from a named third party, not machine-fetched. |
+| `estimate` | Our own judgement. The weakest class, never to be presented as fact. |
+
 | # | Layer | Source | Method | Grade | Refresh | Principal limitation |
 |---|---|---|---|---|---|---|
-| A-1 | Model API prices | LiteLLM price file [5] | Server-side retrieval, ~3,250 keys, median across matching keys | **measured** | 6h | List prices only; excludes negotiated rates, committed-use discounts, free tiers |
+| A-1 | Model API prices | LiteLLM price file [5] | Server-side retrieval, ~3,250 keys, median across matching keys | **observed** | 6h | List prices only; excludes negotiated rates, committed-use discounts, free tiers |
 | A-2 | Provider price spread | Derived from A-1 | Minimum, median and maximum across keys serving a model | **derived** | 6h | Hyperscaler managed offerings excluded; median over keys, not providers |
-| A-3 | GPU rental prices | Vast.ai marketplace [7] | Live per-GPU-hour minimum, median, maximum on rentable offers | **measured** | 6h | Community and spot capacity; below contracted enterprise pricing |
+| A-3 | GPU rental prices | Vast.ai marketplace [7] | Live per-GPU-hour minimum, median, maximum on rentable offers | **observed** | 6h | Community and spot capacity; below contracted enterprise pricing |
 | A-4 | Price history and decline rate | Git history of [5] | 21 dated commits normalised through the live code path | **derived** | monthly | Matchers occasionally span model generations; provider set drifts within the basket |
-| A-5 | Serving precision, uptime, jurisdiction, throughput, latency | OpenRouter API [6] | Weekly committed snapshot of per-provider endpoints | **measured** | weekly | Throughput and latency require an authenticated pull; they are gateway measurements at an unknown batch size and context length, so they are not like-for-like with a self-host estimate |
+| A-5 | Serving precision, uptime, jurisdiction, throughput, latency | OpenRouter API [6] | Weekly committed snapshot of per-provider endpoints | **observed** | weekly | Throughput and latency require an authenticated pull; they are gateway measurements at an unknown batch size and context length, so they are not like-for-like with a self-host estimate |
 | A-6 | Second-source price agreement | A-1 against A-5 | Ratio of medians per model | **derived** | weekly | Sources are not independent; OpenRouter appears within A-1 for 10 models |
 | A-7 | GPU purchase price and node cost | Vendor and reseller street pricing [10] | Manual, dated constant | **published** | manual | Varies by volume, region and vendor relationship; node cost is an allocation |
 | A-8 | Model specifications | Model cards and provider documentation [12] | Hand-maintained catalogue | **published** | per review | Stales between reviews; knowledge cutoffs frequently unpublished |
@@ -781,7 +791,7 @@ Served live at `GET /api/sources`, so that this table and the machine-readable c
 | A-11 | Data-control options | Provider policies and documentation [8][11] | Manual, dated | **published** | manual | Terms differ by provider and between self-serve and negotiated agreements |
 | A-12 | Power, space and staffing | Public energy statistics [14]; colocation market ranges | Manual, dated defaults | **published** | manual | Single global defaults; staffing is a user assumption with no claimed provenance |
 | A-13 | Routing split defaults | Published routing research [15] | Directional defaults | **published** | manual | Not a measurement of a specific workload; reported hard-shares span ~14–40% |
-| A-14 | Cache and batch discounts | Provider published rates [5][16] | Feed rates with provider documentation | **measured** | 6h | Input tokens only; no cache-write premium; no TTL expiry |
+| A-14 | Cache and batch discounts | Provider published rates [5][16] | Feed rates with provider documentation | **observed** | 6h | Input tokens only; no cache-write premium; no TTL expiry |
 
 **Declared gaps** (`/api/sources` → `knownGaps`): measured throughput; a benchmark-backed capability score; enterprise and contracted GPU pricing; actual customer traffic; regional cost variation.
 
@@ -795,7 +805,7 @@ Each quantity below is computed rather than retrieved. Where a constant was chos
 |---|---|---|---|
 | B-1 | Duty cycle from traffic shape | `duty = 1 / peak-to-average ratio` | An exact identity. The ratio itself is a preset selected by the user (1, 2.5 or 4) |
 | B-2 | VRAM footprint | `weights + KV + workspace + collective buffers + fragmentation` | Weights and KV are arithmetic. Workspace (8% of weights), collective buffers (4%) and fragmentation (7%) are **assumed fractions**, not measured. Replaces an earlier flat `×1.3` allowance |
-| B-3 | KV cache | `2 × layers × kv_heads × head_dim × bytes × context × concurrency`; a compressed per-layer latent for MLA | Architecture parameters are `published` for 17 of 55 models and **estimated** for the rest. KV precision is assumed equal to serving precision. Sliding-window and hybrid attention are not yet represented |
+| B-3 | KV cache | `2 × layers × kv_heads × head_dim × bytes × context × concurrency`; a compressed per-layer latent for MLA | Architecture parameters are `published` for 15 of 55 models and **estimated** for the remaining 40. The parameter table has 17 rows, two of which (DeepSeek V3, DeepSeek R1) carry their own `estimate` basis and are counted as estimated here; an earlier version counted table rows and reported 17, which overstated the published share. KV precision is assumed equal to serving precision. Sliding-window and hybrid attention are not yet represented |
 | B-3b | Concurrency | `peak requests/min × residency`, residency = output tokens / per-stream decode rate | Per-stream decode **assumed** at 30 tokens/second, and concurrency is strictly proportional to its inverse. Halving it moves cost ~22% and VRAM ~33%. Not self-cancelling; the earlier claim that it was is withdrawn |
 | B-3c | Prefill discount | Prefill counted at 1/10th of a decode token | **Assumed scalar, and known to be the wrong shape.** The phase asymmetry is well established — prefill is compute-bound, decode memory-bound [18, p. 61] — but no source supports a fixed ratio, and it cannot be constant: prefill attention scales with the square of input length while decode is linear in it [18, p. 67], so the true ratio moves with workload shape. Arithmetic intensity can be computed per kernel (`intensity = work / memory_traffic`, against an ops:byte ratio of about 295 for an H100 at fp16 [18, p. 62]), but that classifies a phase as compute- or memory-bound; it does not yield a cost weight. Full disaggregation is not modelled |
 | B-4 | Fleet size | `replicaGPUs × replicas`, replicas from peak **decode-equivalent** demand | Assumes tensor parallelism adds no throughput (§6) — a modelling assumption |
@@ -805,7 +815,7 @@ Each quantity below is computed rather than retrieved. Where a constant was chos
 | B-8 | Break-even duty cycle | `selfHostMonthly / (apiMonthly / duty)` | Fleet size held fixed; reported as unreachable above 100% rather than extrapolated |
 | B-9 | Break-even tokens per day | `selfHostMonthly / apiPer1M`, capped at fleet capacity | Null beyond what the fleet can physically serve |
 | B-10 | Price index | Mean of price relatives over a fixed basket | **The estimator changes the result** — Carli 0.948, Jevons 0.807, median 1.000 (§7) |
-| B-11 | Serving precision | Modal per-provider quantisation, requiring ≥3 providers and a clear plurality | Observed for 14 of 55 models; the remaining 41 fall back to model card (3), then to a release-generation heuristic (38) |
+| B-11 | Serving precision | Modal per-provider quantisation, requiring ≥3 providers and a clear plurality | Observed for 18 of 55 models; the remaining 37 fall back to model card (2), then to a release-generation heuristic (35) |
 | B-12 | Effective API price | List rates with prompt-cache and batch discounts applied | Cache-read falls back to 10% of the input rate where none is published |
 
 ---
@@ -885,8 +895,8 @@ the same record. Source code is Apache-2.0 licensed; the paper and dataset are C
 14. U.S. Energy Information Administration. *Electric Power Monthly.* https://www.eia.gov/electricity/
 15. Ong et al. *RouteLLM: Learning to Route LLMs with Preference Data.* https://github.com/lm-sys/RouteLLM
 16. OpenAI. *Batch API.* https://platform.openai.com/docs/guides/batch
-18. Kiely, Philip. *Inference Engineering.* Baseten Books (Baseten Labs, Inc.), 2026. ISBN 979-8-9943597-2-3. Practitioner text on serving: parallelism, batching, quantisation, caching, disaggregation and production operation. Published by an inference provider; cited here for mechanism, with page references throughout.
 17. Ornn Data. *The Economics of Open-Weight Inference.* 7 September 2026. Compute-only cost per million output tokens across open-weight models, and the observation that a sparse model reverses the hardware ranking. https://data.ornn.com/publications/the-economics-of-open-weight-inference
+18. Kiely, Philip. *Inference Engineering.* Baseten Books (Baseten Labs, Inc.), 2026. ISBN 979-8-9943597-2-3. Practitioner text on serving: parallelism, batching, quantisation, caching, disaggregation and production operation. Published by an inference provider; cited here for mechanism, with page references throughout.
 
 *Staffing cost bands cited in an early draft originated from two recruitment-firm marketing pages. They have been removed rather than re-cited: a firm selling placements is not a source for the price of placements.*
 
