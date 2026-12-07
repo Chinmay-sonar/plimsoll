@@ -39,6 +39,7 @@ before(async () => {
   let exited = null
   proc.on('exit', (code) => { exited = code })
 
+  let lastErr = 'none recorded'
   const deadline = Date.now() + 30000
   while (Date.now() < deadline) {
     if (exited !== null) {
@@ -47,10 +48,16 @@ before(async () => {
     try {
       const res = await fetch(`${BASE}/api/health`)
       if (res.ok) return
-    } catch { /* not up yet */ }
+      lastErr = `HTTP ${res.status}`
+    } catch (e) {
+      // Kept, because the one time this hook failed in CI the message said only
+      // "did not start" while the log showed the server HAD printed `listening`.
+      // Without the fetch error there was nothing left to diagnose.
+      lastErr = `${e.name}: ${e.message}${e.cause ? ` (${e.cause.code || e.cause.message})` : ''}`
+    }
     await new Promise((r) => setTimeout(r, 250))
   }
-  throw new Error(`server did not start within 30s.\n\n${startupLog}`)
+  throw new Error(`server did not answer /api/health on :${PORT} within 30s.\nlast fetch error: ${lastErr}\n\n${startupLog}`)
 })
 
 after(() => {
@@ -73,6 +80,17 @@ describe('the server starts and routes resolve', () => {
   test('API responses carry the CORS header', async () => {
     const res = await fetch(`${BASE}/api/health`)
     assert.equal(res.headers.get('access-control-allow-origin'), '*')
+  })
+
+  test('this server does not redirect, because REDIRECT_TO is unset', async () => {
+    // The canonical deployment and the legacy forwarder run the SAME code; the only
+    // difference is one environment variable (see legacy-redirect.test.js). If that
+    // gate ever inverted, the live site would forward to itself. Asserted here
+    // rather than by booting a fourth server, because this server is already the
+    // REDIRECT_TO-unset case and spawning more of them is what made CI flake.
+    const res = await fetch(`${BASE}/api`, { redirect: 'manual' })
+    await res.text()
+    assert.equal(res.status, 200)
   })
 })
 

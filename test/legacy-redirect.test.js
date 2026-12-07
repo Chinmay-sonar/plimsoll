@@ -100,29 +100,8 @@ describe('the legacy hostname forwards instead of going dark', () => {
     assert.deepEqual(JSON.parse(res.body), { ok: true })
   })
 
-  test('REDIRECT_TO unset means no redirecting at all', async () => {
-    // The real service runs the same code with the variable absent. If this ever
-    // started redirecting, the site would loop on itself.
-    const p2 = PORT + 1
-    const child = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
-      cwd: ROOT,
-      env: { ...process.env, PORT: String(p2), NODE_ENV: 'test', REDIRECT_TO: '' },
-      stdio: 'ignore'
-    })
-    try {
-      for (let i = 0; i < 100; i++) {
-        try {
-          const r = await fetch(`http://127.0.0.1:${p2}/api/health`)
-          await r.text()
-          if (r.ok) break
-        } catch { /* wait */ }
-        await new Promise((r) => setTimeout(r, 100))
-      }
-      const res = await fetch(`http://127.0.0.1:${p2}/api`, { redirect: 'manual' })
-      await res.text()
-      assert.equal(res.status, 200, 'the canonical service must not redirect')
-    } finally {
-      child.kill('SIGKILL')
-    }
-  })
+  // The REDIRECT_TO-unset case is asserted in server.test.js, which already runs
+  // this same code with the variable absent. It used to boot a second server here,
+  // and three concurrent Express processes across the suite is what made CI flake
+  // on one node version — so the coverage moved rather than the assertion going away.
 })
