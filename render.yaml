@@ -1,19 +1,74 @@
-# Render Blueprint — one Web Service serves both the API and the built frontend.
-# Deploy: push this repo to GitHub, then in Render "New > Blueprint" and point it here.
+# Render Blueprint — two Web Services from this one repo.
+#
+#   plimsoll.onrender.com    the application
+#   tokencalci.onrender.com  a forwarder that 301s to it, and nothing else
+#
+# Deploy: in Render, "New > Blueprint" and point it at this repo.
+#
+# WHY THERE ARE TWO. The service name sets the hostname, and
+# tokencalci.onrender.com is printed in a paper that carries a DOI — a document
+# that cannot be edited after the fact. Renaming the service frees that subdomain
+# and every published link dies quietly. Render has no cross-hostname redirect rule,
+# so the forwarder is a real service: same repo, same code, REDIRECT_TO set, which
+# is the only thing that makes it behave differently (see server/index.js).
+#
+# This file previously said "DO NOT RENAME" about the service below. That was the
+# right instinct and the wrong remedy — it froze the name rather than making the
+# name safe to change. The forwarder is the remedy.
+#
+# DO NOT delete the forwarder. Its entire job is that old links keep working, and
+# the cost of being wrong about that is invisible: a 404 nobody reports.
+#
+# ORDER OF OPERATIONS, because getting it wrong takes the site down:
+#   1. land this file with REDIRECT_TO still commented out (it is, below)
+#   2. let Render create `plimsoll`; wait for plimsoll.onrender.com/api/health = 200
+#   3. only then uncomment REDIRECT_TO on the forwarder and push
+# Step 3 before step 2 points every published link at a host that does not answer.
+#
+# This file only drives Render if the services are Blueprint-managed. A service
+# created by hand in the dashboard ignores it, and the same changes have to be made
+# there. Check which you have before trusting this file to do anything.
 services:
+  # ── The application ────────────────────────────────────────────────────────────
   - type: web
-    # DO NOT RENAME. This service name determines the deploy hostname
-    # (tokencalci.onrender.com), which is printed in a paper that now carries a
-    # DOI. Changing it breaks every published link.
-    name: tokencalci
+    name: plimsoll
     runtime: node
     plan: free
-    # --include=dev is required: vite/react are devDependencies (they are bundled
-    # into dist at build time and not needed at runtime), and Render's Node runtime
-    # defaults NODE_ENV=production, which would otherwise skip them and fail the build.
+    # --include=dev is required: vite/react are devDependencies (bundled into dist
+    # at build time, not needed at runtime), and Render's Node runtime defaults
+    # NODE_ENV=production, which would skip them and fail the build.
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: "20"
+      # Deliberately absent: REDIRECT_TO. If it were ever set here the site would
+      # forward to itself. server/index.js refuses to redirect to its own hostname,
+      # but not setting it is the real guard.
+
+  # ── The forwarder, for every link published under the old name ────────────────
+  - type: web
+    name: tokencalci
+    runtime: node
+    plan: free
+    # No build step. This service never serves a page — the redirect middleware runs
+    # before static handling, so dist/ is never read. Skipping vite keeps the deploy
+    # fast and means a frontend build break cannot take the forwarder down with it.
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    # Must stay /api/health, which server/index.js exempts from redirecting. If this
+    # path 301'd, Render could mark the service unhealthy and stop it — deleting the
+    # only reason it exists.
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # ── PHASE 2. Uncomment only once plimsoll.onrender.com answers 200 ──────────
+      #
+      # Landing this before the plimsoll service exists and is healthy would point
+      # the live site at a dead host — a self-inflicted outage on the one hostname
+      # every published link uses. So it waits for a verified target.
+      #
+      # - key: REDIRECT_TO
+      #   value: plimsoll.onrender.com
