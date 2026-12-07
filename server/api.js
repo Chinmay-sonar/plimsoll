@@ -14,6 +14,106 @@ const BASE = {
 }
 const round = (n) => (isFinite(n) ? Math.round(n * 100) / 100 : null)
 
+// Every query param /api/decide understands, with the range each one is answerable
+// over. Written down rather than inferred, because the failure this prevents is the
+// expensive one: `?requests=200000` used to be accepted, silently ignored, and
+// answered against the 100k tok/min default — a fluent verdict 21x off, under HTTP
+// 200, with nothing in the payload to reveal the substitution. A caller cannot
+// detect that. A 400 naming the right spelling costs one round trip.
+//
+// Bounds are "what the model can answer", not "what is sensible". Above them the
+// arithmetic still runs but stops meaning anything: dutyPct=100000 keeps a 3-GPU
+// fleet and serves 4.3e12 tokens/month on it.
+const NUM = (min, max, note) => ({ kind: 'number', min, max, note })
+const DECIDE_PARAMS = {
+  model: { kind: 'enum' },
+  precision: { kind: 'enum' },
+  gpu: { kind: 'enum' },
+  mode: { kind: 'oneOf', values: ['rent', 'own', 'auto'] },
+  sovereign: { kind: 'bool' },
+  dailyRequests: NUM(0, 1e11),
+  avgTokensIn: NUM(0, 1e7, 'tokens per request'),
+  avgTokensOut: NUM(0, 1e7, 'tokens per request'),
+  peakiness: NUM(1, 100, 'peak-to-average ratio; 1 means perfectly flat'),
+  peakTokPerMin: NUM(0, 1e11),
+  dutyPct: NUM(0, 100, 'percent, 0-100'),
+  outputShare: NUM(0, 1, 'fraction, 0-1 — not a percent'),
+  cacheHitPct: NUM(0, 100, 'percent, 0-100'),
+  batchPct: NUM(0, 100, 'percent, 0-100')
+}
+
+// Cheap closest-match so the 400 can name the param the caller probably meant.
+function closest(name, candidates) {
+  const d = (a, b) => {
+    const prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+    for (let i = 1; i <= a.length; i++) {
+      let last = prev[0]
+      prev[0] = i
+      for (let j = 1; j <= b.length; j++) {
+        const cur = prev[j]
+        prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, last + (a[i - 1] === b[j - 1] ? 0 : 1))
+        last = cur
+      }
+    }
+    return prev[b.length]
+  }
+  const lower = name.toLowerCase()
+  const ranked = candidates
+    .map((c) => {
+      const lc = c.toLowerCase()
+      // Containment beats edit distance, and is the case that actually happens:
+      // `requests` is five edits from `dailyRequests` but obviously means it.
+      // Rank containment matches by how much extra the candidate carries.
+      const contained = lc.includes(lower) || lower.includes(lc)
+      return { c, score: contained ? Math.abs(lc.length - lower.length) / 100 : d(lower, lc) }
+    })
+    .sort((a, b) => a.score - b.score)[0]
+  // Half the name's length is a loose-but-useful threshold for the typo case, and
+  // declines to guess at genuine nonsense.
+  return ranked && ranked.score <= Math.max(3, Math.ceil(name.length / 2)) ? ranked.c : null
+}
+
+// Returns an error object, or null when every param is understood and in range.
+export function validateParams(q, spec) {
+  const names = Object.keys(spec)
+  for (const [k, raw] of Object.entries(q)) {
+    const s = spec[k]
+    if (!s) {
+      const did = closest(k, names)
+      return {
+        error: `unknown query parameter '${k}'`,
+        hint: did
+          ? `Did you mean '${did}'? Unrecognised params are rejected rather than ignored, because a silently-dropped workload param returns a confident answer to a different question.`
+          : 'Unrecognised params are rejected rather than ignored, because a silently-dropped workload param returns a confident answer to a different question.',
+        acceptedParams: names,
+        status: 400
+      }
+    }
+    if (s.kind === 'oneOf' && !s.values.includes(String(raw))) {
+      return { error: `invalid '${k}': '${raw}'`, accepts: s.values, status: 400 }
+    }
+    if (s.kind === 'number') {
+      const v = +raw
+      if (raw === '' || !Number.isFinite(v)) {
+        return {
+          error: `'${k}' must be a finite number, got '${raw}'`,
+          ...(s.note ? { expects: s.note } : {}),
+          status: 400
+        }
+      }
+      if (v < s.min || v > s.max) {
+        return {
+          error: `'${k}' is out of range: ${v} (accepted ${s.min}-${s.max})`,
+          ...(s.note ? { expects: s.note } : {}),
+          hint: 'Outside this range the cost model still computes but stops describing anything physical, so it refuses rather than answering.',
+          status: 400
+        }
+      }
+    }
+  }
+  return null
+}
+
 // Resolve a workload from EITHER the human-facing params (dailyRequests +
 // avgTokensIn/Out + peakiness) or the original peakTokPerMin/dutyPct pair.
 // The original pair keeps working unchanged — this is a published API.
@@ -27,7 +127,9 @@ function resolveWorkload(q) {
     })
     return { ...w, stated: 'requests' }
   }
-  const peakTokPerMin = +q.peakTokPerMin || 100000
+  // `!= null`, not `||`: peakTokPerMin=0 is a real question ("what does idle cost?")
+  // and used to be answered at the 100k default without saying so.
+  const peakTokPerMin = q.peakTokPerMin != null ? +q.peakTokPerMin : 100000
   const dutyPct = q.dutyPct != null ? +q.dutyPct : 30
   const outputShare = q.outputShare != null ? +q.outputShare : 0.25
   return {
@@ -38,7 +140,11 @@ function resolveWorkload(q) {
 }
 
 // One model's full decision at a given workload.
-export function computeDecision(q, feed, gpuFeed, orSnap) {
+export function computeDecision(q, feed, gpuFeed, orSnap, { validate = true } = {}) {
+  if (validate) {
+    const bad = validateParams(q, DECIDE_PARAMS)
+    if (bad) return bad
+  }
   const modelId = q.model || 'llama-70b'
   const w = resolveWorkload(q)
   const { peakTokPerMin, dutyPct, outputShare } = w
@@ -50,16 +156,16 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
 
   const priced = pricedModels(feed)
   const m = priced.find((x) => x.id === modelId)
-  if (!m) return { error: `unknown model '${modelId}'`, availableModels: priced.map((x) => x.id) }
+  if (!m) return { error: `unknown model '${modelId}'`, availableModels: priced.map((x) => x.id), status: 400 }
   // Default to the precision this model's weights were RELEASED in, not fp16.
   // Scoring a model at a precision it never shipped in penalises exactly the
   // quantisation-aware work that gets it under a VRAM boundary — and VRAM fit is
   // the thing this whole API argues decides the answer. Callers can override.
   const nat = servingPrecisionFor(m, servingPrecisionMap(orSnap)[m.id])
   const precision = q.precision || nat.id
-  if (!PRECISIONS.some((p) => p.id === precision)) return { error: `unknown precision '${precision}'`, availablePrecisions: PRECISIONS.map((p) => p.id) }
+  if (!PRECISIONS.some((p) => p.id === precision)) return { error: `unknown precision '${precision}'`, availablePrecisions: PRECISIONS.map((p) => p.id), status: 400 }
   const g = pricedGpus(gpuFeed).find((x) => x.id === gpuId)
-  if (!g) return { error: `unknown gpu '${gpuId}'`, availableGpus: GPUS.map((x) => x.id) }
+  if (!g) return { error: `unknown gpu '${gpuId}'`, availableGpus: GPUS.map((x) => x.id), status: 400 }
 
   const opts = {
     ...BASE, peakTokPerMin, dutyPct, outputShare, cacheHitPct, batchPct,
@@ -72,15 +178,18 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
   const e = basis === 'own' ? eOwn : eRent
 
   let verdict, recommendation
+  // A derived duty cycle is rarely round, and the prose used the raw value:
+  // "at 33.333333333333336% duty" in a sentence meant to be read aloud.
+  const dutyText = round(dutyPct)
   if (sovereign) {
     verdict = 'self-host-required'
     recommendation = `Data must stay in-house, so a neocloud API is off the table. Self-host (${basis}) at roughly ${e.ratio.toFixed(1)}× the neocloud cost — the price of control.`
   } else if (e.winsSelfHost) {
     verdict = 'self-host'
-    recommendation = `Self-host (${basis} the GPUs) — at ${dutyPct}% duty its fixed cost beats pay-per-token; neocloud would cost ~${(1 / e.ratio).toFixed(1)}× more.`
+    recommendation = `Self-host (${basis} the GPUs) — at ${dutyText}% duty its fixed cost beats pay-per-token; neocloud would cost ~${(1 / e.ratio).toFixed(1)}× more.`
   } else {
     verdict = 'neocloud'
-    recommendation = `Use a neocloud API — self-host (${basis}, the cheaper basis) would still cost ~${e.ratio.toFixed(1)}× the neocloud bill at ${dutyPct}% duty.`
+    recommendation = `Use a neocloud API — self-host (${basis}, the cheaper basis) would still cost ~${e.ratio.toFixed(1)}× the neocloud bill at ${dutyText}% duty.`
   }
 
   // What the SAME workload would cost on a frontier closed API — the baseline a
@@ -103,6 +212,9 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
       outputShare: round(outputShare), monthlyTokens: Math.round(e.monthlyTokens),
       dailyTokens: Math.round(w.dailyTokens), statedAs: w.stated,
       cacheHitPct, batchPct, precision, gpu: g.id,
+      // `mode` was the one input with no echo, so a caller could not tell whether
+      // their request was honoured or substituted.
+      mode: modeReq,
       precisionBasis: q.precision ? 'caller-specified' : `${nat.basis} — ${nat.label}`
     },
     gpuPricing: {
@@ -118,7 +230,15 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
     selfHost: {
       basis, gpus: e.numGpus, vramGB: e.vram, capexUSD: round(e.capex),
       monthlyUSD: round(e.selfHostMonthly), per1MUSD: round(e.selfHostPer1M),
+      // `breakEvenDutyPct` is on the SAME 0-100 scale as the dutyPct input, so
+      // `dutyPct > breakEvenDutyPct` is a valid read. `breakEvenDuty` is the old
+      // 0-1 fraction, kept because it is published, and deprecated because it sat
+      // next to a percent under a name that implied the same unit — a reader
+      // comparing duty 33 against break-even 0.47 reached the opposite of the
+      // verdict two keys away.
+      breakEvenDutyPct: e.breakEvenDuty > 1 ? null : round(e.breakEvenDuty * 100),
       breakEvenDuty: e.breakEvenDuty > 1 ? null : round(e.breakEvenDuty),
+      breakEvenDutyDeprecated: 'breakEvenDuty is a 0-1 fraction; use breakEvenDutyPct (0-100), which matches the dutyPct input.',
       breakEvenTokensPerDay: Number.isFinite(e.breakEvenTokensPerDay) ? Math.round(e.breakEvenTokensPerDay) : null,
       // Explains a null above: the crossover exists arithmetically but lies beyond
       // what this fleet can physically serve, so quoting it would be misleading.
@@ -131,6 +251,11 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
       // Same model, served per-token. Priced from real input/output rates.
       source: m.price.source,
       inPer1MUSD: m.price.in, outPer1MUSD: m.price.out,
+      // Machine-readable answer to "was my cacheHitPct actually used?". On a
+      // curated blended price it is not, and until now only a prose caveat said so.
+      cacheApplied: !!e.api.cacheApplied,
+      batchFactor: round(e.api.batchFactor),
+      splitPricing: !!e.api.splitPricing,
       cacheReadPer1MUSD: e.api.cacheReadRate != null ? round(e.api.cacheReadRate) : null,
       listPer1MUSD: round(e.api.listPer1M),
       effectivePer1MUSD: round(e.apiPer1M),
@@ -154,7 +279,11 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
       'Measured from the LiteLLM price history (see /api/history): per-model list prices are STICKY (~0.98x/yr for a fixed basket over 18 months). The fall comes from cheaper NEW models arriving (cheapest available fell ~46%/yr). The widely-quoted ~10x/year is not supported for per-token list prices.',
       'Different models use different tokenizers, so token-based price comparisons across models are approximate.',
       m.price.source === 'curated'
-        ? `${m.label} has no per-token match in the live feed — its price is a curated, directional figure with no input/output split, so cache and batch discounts are not applied to it.`
+        // This read "cache and batch discounts are not applied" and was wrong about
+        // batch: a curated price is blended, so the flat batch factor multiplies it
+        // perfectly well. Only cache needs the input/output split, so only cache is
+        // dropped. Stating it the other way under-reported a real 50% discount.
+        ? `${m.label} has no per-token match in the live feed — its price is a curated, directional blended figure with no input/output split. Cache savings therefore cannot be applied to it (any cacheHitPct you passed is ignored — see neocloud.cacheApplied); the batch discount still applies, since it multiplies the blended rate.`
         : `Price is the MEDIAN across ${m.price.spread.n} live provider listings; the spread is in neocloud.providerSpread.`,
       e.api.cacheApplied && e.api.cacheReadIsEstimate
         ? 'No provider cache-read rate in the feed for this model — cache savings assume 10% of the input rate.'
@@ -179,15 +308,23 @@ export function computeDecision(q, feed, gpuFeed, orSnap) {
 
 // Compare the first N models at one workload (drives the top-10 view).
 export function computeCompare(q, feed, gpuFeed, orSnap) {
-  const limit = Math.min(+q.limit || 10, 50)
+  // `model` is set per row here, so accepting it would be a lie about what happens
+  // to it. `limit` is this endpoint's own.
+  const { model: _ignored, ...rest } = DECIDE_PARAMS
+  const bad = validateParams(q, { ...rest, limit: { kind: 'number', min: 1, max: 50, note: 'rows to return, 1-50' } })
+  if (bad) return bad
+
   const priced = pricedModels(feed)
+  const limit = Math.min(+q.limit || 10, 50)
   const results = priced.slice(0, limit).map((m) => {
-    const d = computeDecision({ ...q, model: m.id }, feed, gpuFeed, orSnap)
+    // Already validated above; re-validating per row would reject `limit`.
+    const d = computeDecision({ ...q, model: m.id }, feed, gpuFeed, orSnap, { validate: false })
     return {
       id: m.id, label: m.label, verdict: d.verdict, selfHostBasis: d.selfHost.basis,
       selfHostPer1MUSD: d.selfHost.per1MUSD,
       neocloudPer1MUSD: d.neocloud.effectivePer1MUSD,
       priceSource: d.neocloud.source,
+      breakEvenDutyPct: d.selfHost.breakEvenDutyPct,
       breakEvenDuty: d.selfHost.breakEvenDuty,
       breakEvenTokensPerDay: d.selfHost.breakEvenTokensPerDay,
       paybackMonths: d.selfHost.paybackMonths
@@ -200,7 +337,24 @@ export function computeCompare(q, feed, gpuFeed, orSnap) {
       outputShare: round(w.outputShare), statedAs: w.stated,
       precision: q.precision || 'per-model serving precision (see each row)'
     },
-    count: results.length, results, pricesAsOf: feed?.asOf || null
+    // `count` is what was returned; `catalogTotal`/`truncated` say whether that is
+    // everything. Without them "compare all models" returns 50 of 55 and reads as
+    // complete.
+    count: results.length,
+    catalogTotal: priced.length,
+    limit,
+    truncated: results.length < priced.length,
+    results,
+    pricesAsOf: feed?.asOf || null,
+    // /api/decide carries its caveats and this endpoint carried none, while
+    // emitting two throughput-derived figures per row.
+    caveats: [
+      'selfHostPer1MUSD and breakEvenTokensPerDay are both throughput-derived. Throughput is graded `published` (fitted to third-party vLLM benchmarks at batch 256, no batch-size or context-length term) — see /api/sources.',
+      'breakEvenDuty is a 0-1 fraction and is deprecated; breakEvenDutyPct is on the same 0-100 scale as the dutyPct input.',
+      results.length < priced.length
+        ? `Showing ${results.length} of ${priced.length} models. This endpoint caps at 50 rows; call /api/decide per model for the rest.`
+        : null
+    ].filter(Boolean)
   }
 }
 
@@ -321,10 +475,20 @@ export const API_INDEX = {
   name: 'should-i-self-host API',
   description: 'Decide whether to self-host an open LLM or use a neocloud API, with live-priced TCO.',
   skill: '/SKILL.md',
+  // Unknown and out-of-range params are rejected, not ignored. Stated here because
+  // a caller cannot discover it any other way, and because the alternative — a
+  // confident answer to a question nobody asked — is undetectable from the payload.
+  errors: {
+    status: 'Validation failures return 400 with { error, hint, and the accepted set }. Only an unreachable upstream returns 5xx.',
+    strictParams: 'Any query param not listed for an endpoint is a 400, with the closest accepted name suggested.',
+    acceptedDecideParams: Object.fromEntries(Object.entries(DECIDE_PARAMS).map(([k, v]) =>
+      [k, v.kind === 'number' ? `number ${v.min}-${v.max}${v.note ? ` (${v.note})` : ''}` : v.kind === 'oneOf' ? v.values.join('|') : v.kind]))
+  },
   endpoints: {
-    'GET /api/decide': 'Verdict + full TCO for one model. Workload EITHER as dailyRequests + avgTokensIn + avgTokensOut + peakiness, OR as peakTokPerMin + dutyPct + outputShare. Also: model, precision, gpu, mode(rent|own|auto), sovereign(bool), cacheHitPct, batchPct.',
-    'GET /api/compare': 'Compare the first N models at a workload. Query: limit, plus any /api/decide workload params.',
-    'GET /api/models': 'The 50-model catalog with dimensions (size, context, license, modality, cutoff) and live input/output pricing with provider spread.',
+    'GET /api/decide': 'Verdict + full TCO for one model. Workload EITHER as dailyRequests + avgTokensIn + avgTokensOut + peakiness, OR as peakTokPerMin + dutyPct + outputShare. Also: model, precision, gpu, mode(rent|own|auto), sovereign(bool), cacheHitPct, batchPct. Break-even comes back as breakEvenDutyPct (0-100, same scale as dutyPct); breakEvenDuty is the deprecated 0-1 form.',
+    'GET /api/compare': 'Compare the first N models at a workload. Query: limit (1-50), plus any /api/decide workload param except model. Caps at 50 rows and says so via truncated + catalogTotal.',
+    'GET /api/models': 'The full model catalog with dimensions (size, context, license, modality, cutoff) and live input/output pricing with provider spread. Count is in the response, not in this description — it changes.',
+    'GET /api/history': 'Price history reconstructed from the price feed\'s own git history: fixedBasket (the same models over time) and cheapestAvailable (includes new entrants). Call this instead of repeating "~10x/year", which the data does not support.',
     'GET /api/openrouter': 'OpenRouter connector: snapshot freshness, provider jurisdictions (HQ + datacenters), and which models are served at more than one precision.',
     'GET /api/sources': 'Full provenance: every data layer with its source, refresh cadence, confidence class and limitations, plus known gaps and upstream credits.',
     'GET /api/frontier': 'Frontier closed-model API prices (GPT / Claude / Gemini) from the live feed — the baseline self-hosting is judged against.',

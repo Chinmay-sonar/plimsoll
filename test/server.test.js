@@ -155,3 +155,116 @@ describe('data endpoints', () => {
     assert.ok(typeof body.live === 'boolean', 'the response must say whether it is live')
   })
 })
+
+// Every case below was found by walking the API as a machine consumer would —
+// no human reading the docs, only the JSON. All of them returned HTTP 200 with a
+// fluent, confidently wrong answer, which is the one failure mode a caller cannot
+// detect. The status code is as much the contract as the body.
+describe('/api/decide refuses inputs it does not understand', () => {
+  const decide = (qs) => fetch(`${BASE}/api/decide?${qs}`)
+
+  test('a misspelled workload param is rejected, not silently defaulted', async () => {
+    // `requests=200000` used to return the 100k tok/min default's answer — 43.2M
+    // tokens/day instead of 500M, a 21x error, under HTTP 200.
+    const res = await decide('requests=200000')
+    assert.equal(res.status, 400)
+    const body = await res.json()
+    assert.match(body.error, /unknown query parameter 'requests'/)
+    assert.match(body.hint, /dailyRequests/, 'should name the param the caller meant')
+    assert.ok(body.acceptedParams.includes('dailyRequests'))
+  })
+
+  test('a non-numeric number does not become Infinity in the prose', async () => {
+    // Previously: "cost ~Infinity× the neocloud bill at NaN% duty", verdict
+    // "neocloud", HTTP 200, no error key.
+    const res = await decide('model=llama-70b&dutyPct=banana')
+    assert.equal(res.status, 400)
+    const body = await res.json()
+    assert.match(body.error, /'dutyPct' must be a finite number/)
+    assert.equal(body.recommendation, undefined)
+  })
+
+  test('a non-numeric peakiness alongside a valid dailyRequests is rejected', async () => {
+    // This one only reproduced with dailyRequests present: deriveWorkload divided
+    // by NaN, giving mult Infinity, gpus null, duty NaN%.
+    const res = await decide('dailyRequests=200000&peakiness=steady')
+    assert.equal(res.status, 400)
+    assert.match((await res.json()).error, /'peakiness' must be a finite number/)
+  })
+
+  test('negative volume does not produce negative money', async () => {
+    const res = await decide('model=llama-70b&dutyPct=-50')
+    assert.equal(res.status, 400)
+    assert.match((await res.json()).error, /out of range/)
+  })
+
+  test('a duty cycle above 100% is rejected rather than served on the same fleet', async () => {
+    // dutyPct=100000 kept the fleet at 3 GPUs and served 4.3e12 tokens/month on
+    // them, flipping the verdict to self-host on impossible throughput.
+    const res = await decide('model=llama-70b&dutyPct=100000')
+    assert.equal(res.status, 400)
+  })
+
+  test('an unknown mode is rejected like an unknown gpu already was', async () => {
+    const res = await decide('model=llama-70b&mode=borrow')
+    assert.equal(res.status, 400)
+    assert.deepEqual((await res.json()).accepts, ['rent', 'own', 'auto'])
+  })
+
+  test('an unknown model errors with 400, not 200', async () => {
+    const res = await decide('model=totally-fake-model-9000')
+    assert.equal(res.status, 400)
+    const body = await res.json()
+    assert.ok(body.availableModels.length > 20, 'the body should still enumerate the valid set')
+    assert.equal(body.status, undefined, 'status belongs in the header, not the payload')
+  })
+
+  test('a valid request still answers 200 with a verdict', async () => {
+    const res = await decide('model=llama-70b&dailyRequests=200000&avgTokensIn=2000&avgTokensOut=500')
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.match(body.verdict, /^(self-host|neocloud|self-host-required)$/)
+    assert.doesNotMatch(body.recommendation, /NaN|Infinity/)
+  })
+
+  test('break-even duty is readable against the duty input without a unit trap', async () => {
+    const res = await decide('model=llama-8b&dutyPct=51&peakTokPerMin=50000000')
+    assert.equal(res.status, 200)
+    const { workload, selfHost } = await res.json()
+    if (selfHost.breakEvenDutyPct != null) {
+      // The whole point: `dutyPct > breakEvenDutyPct` must agree with the verdict.
+      // breakEvenDuty 0.51 sitting beside dutyPct 51 did not.
+      assert.ok(selfHost.breakEvenDutyPct > 1, 'breakEvenDutyPct must be on the 0-100 scale')
+      assert.equal(round2(selfHost.breakEvenDutyPct / 100), round2(selfHost.breakEvenDuty))
+      assert.ok(typeof workload.dutyPct === 'number')
+    }
+  })
+})
+
+const round2 = (n) => Math.round(n * 100) / 100
+
+describe('/api/compare says how much of the catalogue it showed', () => {
+  test('a truncated comparison is labelled as truncated and carries its caveats', async () => {
+    const res = await fetch(`${BASE}/api/compare?limit=3`)
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.count, 3)
+    assert.ok(body.catalogTotal > 3)
+    assert.equal(body.truncated, true)
+    // PRD acceptance criterion 6: no throughput number without its caveat. This
+    // endpoint emitted selfHostPer1MUSD and breakEvenTokensPerDay with none.
+    assert.ok(body.caveats.some((c) => /throughput/i.test(c)), 'throughput figures need their grade')
+    assert.ok(body.caveats.some((c) => /\b3 of \d+\b/.test(c)), 'truncation belongs in the caveats too')
+  })
+
+  test('an out-of-range limit is rejected rather than clamped in silence', async () => {
+    assert.equal((await fetch(`${BASE}/api/compare?limit=-5`)).status, 400)
+    assert.equal((await fetch(`${BASE}/api/compare?limit=9999`)).status, 400)
+  })
+
+  test('model is not an accepted param here, because it is set per row', async () => {
+    const res = await fetch(`${BASE}/api/compare?model=llama-70b`)
+    assert.equal(res.status, 400)
+    assert.match((await res.json()).error, /unknown query parameter 'model'/)
+  })
+})

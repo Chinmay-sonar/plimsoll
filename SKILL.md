@@ -43,6 +43,22 @@ State the workload **either** the human way (`dailyRequests` + token sizes) **or
 | `mode` | `auto` | `rent` \| `own` \| `auto` (auto = cheaper of the two) |
 | `sovereign` | `false` | If `true`, data must stay in-house → self-host is forced; returns the premium |
 
+**The parameter list above is exhaustive, and the API enforces that.** Anything not in
+it is a `400`, not a silent default — `?requests=200000` used to be accepted, ignored,
+and answered at the `peakTokPerMin` default instead: a fluent verdict against 43.2M
+tokens/day when 500M was asked for. Nothing in the response revealed the substitution.
+The error names the closest accepted spelling.
+
+Numbers must be finite and in range (`dutyPct` 0–100, `outputShare` 0–1, `peakiness`
+1–100). Out of range is a `400` rather than an answer, because above those bounds the
+arithmetic still runs and stops meaning anything — `dutyPct=100000` kept a 3-GPU fleet
+and served 4.3e12 tokens/month on it.
+
+So: **check the status code, not just for an `error` key.** `400` bodies carry `error`,
+`hint`, and the accepted set (`acceptedParams` / `availableModels` / `availableGpus` /
+`availablePrecisions` / `accepts`), which is enough to retry without reading this file
+again. Only an unreachable upstream feed returns `5xx`.
+
 **Example**
 ```bash
 curl "https://tokencalci.onrender.com/api/decide?model=llama-70b&dailyRequests=200000&avgTokensIn=2000&avgTokensOut=500&peakiness=3&cacheHitPct=50"
@@ -57,10 +73,11 @@ curl "https://tokencalci.onrender.com/api/decide?model=llama-70b&dailyRequests=2
   "recommendation": "Use a neocloud API — self-host (own, the cheaper basis) would still cost ~32x the neocloud bill at 33% duty.",
   "sovereign": false,
   "selfHost": { "basis": "own", "gpus": 52, "vramGB": 182, "capexUSD": 1924000, "monthlyUSD": 75892, "per1MUSD": 5.06,
-                "breakEvenDuty": null, "breakEvenTokensPerDay": null, "breakEvenBeyondFleetCapacity": true, "paybackMonths": null,
+                "breakEvenDutyPct": null, "breakEvenDuty": null, "breakEvenTokensPerDay": null, "breakEvenBeyondFleetCapacity": true, "paybackMonths": null,
                 "rent": {"monthlyUSD": 208800, "per1MUSD": 13.92, "gpus": 52}, "own": {"monthlyUSD": 75892, "per1MUSD": 5.06, "gpus": 52} },
   "neocloud": {
     "source": "live", "inPer1MUSD": 0.23, "outPer1MUSD": 0.4, "cacheReadPer1MUSD": 0.02,
+    "cacheApplied": true, "batchFactor": 1, "splitPricing": true,
     "listPer1MUSD": 0.26, "effectivePer1MUSD": 0.18, "monthlyUSD": 2718, "livePrice": true,
     "providerSpread": { "providers": 13, "inMin": 0.12, "inMax": 0.9, "outMin": 0.2, "outMax": 1.2,
                         "servedBy": ["deepinfra", "groq", "together_ai", "..."] },
@@ -74,11 +91,17 @@ curl "https://tokencalci.onrender.com/api/decide?model=llama-70b&dailyRequests=2
   "caveats": ["Throughput is a heuristic ...", "Price is the MEDIAN across 13 live provider listings ..."]
 }
 ```
-(At neocloud's low per-token prices, the verdict is usually `neocloud` unless duty is very high or the workload is huge; `breakEvenDuty: null` means self-host never wins within 0–100% at this workload.)
+(At neocloud's low per-token prices, the verdict is usually `neocloud` unless duty is very high or the workload is huge; `breakEvenDutyPct: null` means self-host never wins within 0–100% at this workload.)
+
+**Read break-even off `breakEvenDutyPct`, not `breakEvenDuty`.** `breakEvenDutyPct` is on
+the same 0–100 scale as the `dutyPct` input, so `workload.dutyPct > selfHost.breakEvenDutyPct`
+agrees with `verdict`. `breakEvenDuty` is the original 0–1 fraction; it still ships, and it
+sat beside a percent under a name implying the same unit, which made `duty 33 vs break-even
+0.47` read as the opposite of the verdict two keys away. Treat it as deprecated.
 
 **Three numbers matter most in the response:**
 - `neocloud.providerSpread` — the same open model can cost **5× more** at one provider than another. This spread swamps every other input; quote it, don't hide behind the median.
-- `neocloud.source` — `live` (median of real feed listings) or `curated` (no feed match; directional, no input/output split, so cache/batch discounts don't apply). Never present the two as equivalent.
+- `neocloud.source` — `live` (median of real feed listings) or `curated` (no feed match; a directional blended figure with no input/output split). On a `curated` price, **cache savings are silently dropped** — check `neocloud.cacheApplied` rather than assuming your `cacheHitPct` was used — while the **batch discount still applies**, because it multiplies the blended rate. Never present the two sources as equivalent.
 - `frontierAPI` — what the same workload costs on GPT/Claude/Gemini. Self-hosting an open model is usually being weighed against *this*, not against the same model on a neocloud.
 
 **Interpreting `verdict`:**

@@ -77,11 +77,22 @@ const withFeed = (handler) => async (req, res) => {
 }
 
 // Endpoints whose economics depend on GPU rental prices need both feeds.
+//
+// A rejected input answers with the status that says so. These handlers used to
+// return their (good, enumerating) error bodies under HTTP 200, so any client
+// gated on `res.ok` read the error as a success and then read `undefined` off
+// `.verdict`. The router already 404s an unknown path correctly; only the
+// handlers were lying.
 const withFeeds = (handler) => async (req, res) => {
   try {
     const [feed, gpuFeed, orSnap] = await Promise.all([getPrices(), getGpuPrices(), getSnapshot()])
+    const out = handler(req.query, feed, gpuFeed, orSnap || null)
+    if (out && out.error) {
+      const { status = 400, ...body } = out
+      return res.status(status).json(body)
+    }
     res.set('Cache-Control', 'public, max-age=300')
-    res.json(handler(req.query, feed, gpuFeed, orSnap || null))
+    res.json(out)
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
