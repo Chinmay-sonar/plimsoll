@@ -138,6 +138,13 @@ formatter, deliberately.
 Every number a user sees must trace to an input or a dated feed. A pull request that
 introduces an unsourced constant will be asked where it came from.
 
+## Who you are building for
+
+Five people arrive here for different reasons, and when two of them want different
+things, [`docs/personas.md`](docs/personas.md) says which order to resolve it in.
+Worth two minutes before a UI or docs change — it also lists the path each one walks,
+so you can walk it yourself and see what you broke.
+
 ## Claiming issues
 
 Comment on anything you want and it's yours — we'll assign it. No form, no waiting
