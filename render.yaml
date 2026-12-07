@@ -22,15 +22,36 @@
 # DO NOT delete the forwarder. Its job is that old links keep working, and the cost
 # of being wrong about that is invisible: a 404 nobody reports.
 #
-# ORDER OF OPERATIONS, because getting it wrong takes the site down — and did:
+# ORDER OF OPERATIONS:
 #   1. land this file with REDIRECT_TO still commented out (it is, below)
 #   2. let Render create `plimsoll`; wait for plimsoll.onrender.com/api/health = 200
 #   3. only then uncomment REDIRECT_TO **and** switch the forwarder to the no-build
-#      command — together, as one change
+#      command — together, as one change, because a service may skip the build only
+#      once something else is serving the page
 #
-# This file only drives Render if the services are Blueprint-managed. They are:
-# editing the forwarder's buildCommand here took the live page down within minutes,
-# which is how we found out.
+# WHETHER THIS FILE DRIVES RENDER AT ALL IS UNKNOWN. An earlier version of this
+# comment claimed the services are Blueprint-managed, on the evidence that editing
+# buildCommand here took the live page down. That was wrong, and the correction
+# matters more than the original claim:
+#
+#   tokencalci.onrender.com is serving PRE-RENAME code. Proven by fetching
+#   /SKILL.md, which the server reads straight off the repo: the live copy still
+#   says `tokencalci.onrender.com`, the committed copy says `plimsoll.onrender.com`.
+#   So Render has not deployed since before the rename, and therefore never applied
+#   anything from this file. The buildCommand edit cannot have caused the outage.
+#
+#   What IS true: dist/ is absent on the running instance. Every path backed by the
+#   build 404s (/, /index.html, /og.png, /favicon.ico, /assets/) while every path
+#   read from the repo answers 200 (/api, /feed.json, /stats, /paper.pdf,
+#   /SKILL.md). That is a missing build artefact, not a missing route.
+#
+#   Why it is missing, and why Render stopped deploying, cannot be determined from
+#   outside the dashboard. The likeliest explanation is that the repository transfer
+#   broke Render's GitHub App authorisation, which was flagged in advance as the one
+#   migration step needing a human.
+#
+# So: reconnect the Render service to openplimsoll/plimsoll before trusting this
+# file to do anything.
 services:
   # ── The application ────────────────────────────────────────────────────────────
   - type: web
@@ -58,14 +79,15 @@ services:
     # STILL BUILDS, and must keep building until REDIRECT_TO below is live.
     #
     # This was briefly `npm install --omit=dev`, on the reasoning that a service
-    # which only issues 301s never reads dist/. True once it forwards — and it does
-    # not forward yet, because REDIRECT_TO is commented out until `plimsoll` exists.
-    # So Render applied a no-build command to the service that was still the real
-    # site: dist/ stopped existing, GET / returned 404, and every API route went on
-    # answering 200. The page was down and nothing failed.
+    # which only issues 301s never reads dist/. That is true once it forwards, and
+    # it does not forward yet — REDIRECT_TO stays commented out until `plimsoll`
+    # exists. So while this service is still the real site, it must build.
     #
-    # The build command and REDIRECT_TO are ONE change, not two. A service may skip
-    # the build only once something else is serving the page.
+    # The build command and REDIRECT_TO are ONE change, not two: a service may skip
+    # the build only once something else is serving the page. Flip them together.
+    #
+    # (For the record: this edit was briefly blamed for taking the live page down.
+    # It was not — see the correction in the header. Render never applied it.)
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     # Must stay /api/health, which server/index.js exempts from redirecting. If this
