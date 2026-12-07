@@ -143,6 +143,20 @@ function Caveats({ history, gpuFeed }) {
         <li><b>Some prices are curated.</b> Where a model matches the live feed we use the live blended price; otherwise a directional figure cross-checked against provider pages.</li>
         <li><b>Every number is traceable.</b> <b>Where every number comes from</b>, at the foot of the Estimate page, lists each data layer, where it comes from, how often it refreshes, and what it can’t tell you — including the two layers that are our own estimates.</li>
         <li><b>Vendor break-evens are biased.</b> Many public self-host numbers come from parties selling GPUs or gateways. This tool shows its math so you can check it — every number traces to an input or the dated feed.</li>
+        {/* The point above invites exactly one question back, and the answer used
+            to live only in GOVERNANCE.md. A tool whose argument is "published
+            break-evens come from interested parties" has to answer it on the page
+            where the break-even appears. */}
+        <li>
+          <b>Who pays for this: nobody.</b> No funding, no sponsorship, and no
+          commercial relationship with any provider priced here. The author is
+          employed by a vendor in an adjacent space; that employer does not fund,
+          direct or review this work, and none of it uses anything confidential
+          from that role. Stated because the point above cuts both ways —{' '}
+          <a href="https://github.com/brettleehari/tokencalci/blob/main/GOVERNANCE.md#conflict-of-interest"
+             target="_blank" rel="noopener noreferrer">the full disclosure</a>, including
+          what would have to be true for funding to be accepted.
+        </li>
         <li><b>Tokenizers differ.</b> Different models use different tokenizers, so the same text becomes a different number of tokens per model — direct token-based price comparisons may not be entirely accurate.</li>
       </ul>
     </section>

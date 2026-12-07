@@ -105,6 +105,14 @@ figures it moves. Questions and arguments belong in
 [Discussions](https://github.com/brettleehari/tokencalci/discussions); specific
 actionable things in [Issues](https://github.com/brettleehari/tokencalci/issues).
 
+**Who decides, and the risk in that.** One maintainer, which is this project's
+largest structural risk: if that person stops, nothing here has a second pair of
+hands. [`GOVERNANCE.md`](GOVERNANCE.md) says how decisions are made, what the
+conflict-of-interest disclosures are, and how to become a co-maintainer — a path
+that exists because it is wanted, not tolerated. Two of those statements used to
+say the risk was "named in the README" when the README said nothing of the kind.
+It says it now.
+
 **Licensing.** Source code is Apache 2.0 ([`LICENSE`](LICENSE), with
 [`NOTICE`](NOTICE)). The paper and the reconstructed price series are CC BY 4.0
 ([`LICENSE-CONTENT`](LICENSE-CONTENT)). Released under MIT until December 2026;

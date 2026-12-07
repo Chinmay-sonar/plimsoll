@@ -143,7 +143,15 @@ function PaperFront() {
       <div className="pf-authors">
         <div>
           <div className="pf-name">Hariprasad Sudharshan</div>
-          <div className="pf-affil">Independent</div>
+          {/* "Independent" alone read as "no affiliation", which is not what it
+              meant: the work is unfunded and undirected, and the author is
+              nonetheless employed in an adjacent space. Saying so here, next to
+              the name, rather than only in a paragraph further down. */}
+          <div className="pf-affil">
+            Independent work, unfunded and undirected ·{' '}
+            <a href="https://github.com/brettleehari/tokencalci/blob/main/GOVERNANCE.md#conflict-of-interest"
+               target="_blank" rel="noopener noreferrer">conflict-of-interest disclosure</a>
+          </div>
           <div className="pf-affil">
             tokencalci · tokencalci.onrender.com ·{' '}
             <a href="https://github.com/brettleehari/tokencalci" target="_blank" rel="noopener noreferrer">github.com/brettleehari/tokencalci</a>

@@ -32,9 +32,17 @@ Sudharshan). Currently the only one, which is this project's largest structural
 risk and is stated as such in the README rather than hidden.
 
 Day to day: pull requests to the tool are reviewed on the merits and merged when CI
-is green and the change is explained. Dependency updates of patch and minor severity
-merge themselves; major versions are held for a person, because this repository has
-already been bitten by one that passed every check.
+is green and the change is explained. The *policy* on dependency updates is that
+patch and minor severity merge themselves and major versions are held for a person,
+because this repository has already been bitten by one that passed every check.
+
+That policy is not currently in force. The workflow meant to enforce it has returned
+`startup_failure` on every run since it was written and has therefore never
+auto-merged anything — every Dependabot PR that landed was merged by hand, including
+one that bumped six actions by a major version at once. Tracked as
+[#42](https://github.com/brettleehari/tokencalci/issues/42). Stated here because a
+governance document describing automation that does not run is worse than one
+describing no automation: a reader relies on it.
 
 Disagreements are settled in the open — in the issue or the pull request, not in
 private. Where evidence is available, evidence wins. Where it is not, the change
