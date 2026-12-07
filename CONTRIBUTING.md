@@ -23,6 +23,18 @@ npm start         # the calculator on http://localhost:3001
 
 Node 20 or newer. No build step is needed to run the tests.
 
+**Changing the frontend?** `npm start` serves whatever is in `dist/`, so your edits
+to `client/src` will not appear until you rebuild. Use two terminals instead:
+
+```bash
+npm run dev:server   # the API, on :3001
+npm run dev:web      # Vite with hot reload, on :5173 — open this one
+```
+
+Open `:5173`, not `:3001`. Vite proxies `/api` through to the server, so both halves
+work. This is in here because the first thing a frontend contributor does is edit a
+component, reload `:3001`, see nothing change, and conclude the project is broken.
+
 **No credentials are required** for any of that, or to reproduce every table in the
 paper — it all runs from committed snapshots with no network. Keys only matter if you
 want to improve the numbers, and this project keeps no shared ones: you use your own
