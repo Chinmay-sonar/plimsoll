@@ -35,7 +35,9 @@
     "paper:whitepaper": "python3 scripts/make-paper-pdf.py docs/whitepaper.md --compact"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "@resvg/resvg-js": "^2.6.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",

@@ -1,6 +1,9 @@
 import express from 'express'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { isIP } from 'node:net'
 import { dirname, join, resolve } from 'node:path'
 import { getPrices } from './prices.js'
 import { historyPayload } from './history.js'
@@ -11,6 +14,10 @@ import { analytics, snapshot, startAnalyticsLog } from './analytics.js'
 import { statsPage } from './stats-page.js'
 import { priceFeed } from './feed.js'
 import { subscribe, subscribeConfigured } from './subscribe.js'
+import {
+  OG_CACHE_TTL_SECONDS, OG_STALE_SECONDS, buildEstimateCard, createOgService,
+  queryStringFromUrl, renderEstimateCard, renderOgHtml, requestOrigin
+} from './og.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -258,6 +265,80 @@ app.use('/api', (req, res) => {
 const dist = process.env.DIST_DIR
   ? resolve(process.cwd(), process.env.DIST_DIR)
   : join(__dirname, '..', 'dist')
+const ogService = createOgService({
+  build: async (search) => {
+    const [feed, gpuFeed, orSnap] = await Promise.all([getPrices(), getGpuPrices(), getSnapshot()])
+    const card = buildEstimateCard(search, { feed, gpuFeed, orSnap })
+    return { card, png: renderEstimateCard(card) }
+  }
+})
+
+const dynamicOgRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const forwardedIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim()
+    return ipKeyGenerator(forwardedIp && isIP(forwardedIp) ? forwardedIp : req.ip)
+  },
+  skip: (req) =>
+    req.method !== 'GET' ||
+    (req.path !== '/' && req.path !== '/og.png') ||
+    !queryStringFromUrl(req.originalUrl),
+  handler: (_req, res) => {
+    res.set('Retry-After', '60')
+    return res.status(429).type('text').send('Too many dynamic estimate previews. Try again in 60 seconds.')
+  }
+})
+
+app.use(dynamicOgRateLimit)
+
+app.get('/og.png', async (req, res, next) => {
+  const search = queryStringFromUrl(req.originalUrl)
+  if (!search) return next()
+
+  try {
+    const preview = await ogService.get(search)
+    if (!preview) {
+      console.warn('[og] preview generation timed out; serving the static card')
+      // Recheck soon after a slow feed or cold start has warmed the service.
+      res.set('Cache-Control', 'public, max-age=60')
+      return res.sendFile(join(dist, 'og.png'))
+    }
+    res.type('png')
+    res.set('Cache-Control', `public, max-age=${OG_CACHE_TTL_SECONDS}, stale-while-revalidate=${OG_STALE_SECONDS}`)
+    return res.send(preview.png)
+  } catch (err) {
+    console.warn(`[og] preview generation failed; serving the static card: ${err.message}`)
+    res.set('Cache-Control', 'public, max-age=60')
+    return res.sendFile(join(dist, 'og.png'))
+  }
+})
+
+app.get('/', async (req, res, next) => {
+  const search = queryStringFromUrl(req.originalUrl)
+  if (!search) return next()
+
+  try {
+    const preview = await ogService.get(search)
+    if (!preview) {
+      console.warn('[og] metadata generation timed out; serving the static page')
+      // Recheck soon after a slow feed or cold start has warmed the service.
+      res.set('Cache-Control', 'public, max-age=60')
+      return res.sendFile(join(dist, 'index.html'))
+    }
+    const template = await readFile(join(dist, 'index.html'), 'utf8')
+    const html = renderOgHtml(template, preview.card, requestOrigin(req))
+    res.set('Cache-Control', `public, max-age=${OG_CACHE_TTL_SECONDS}, stale-while-revalidate=${OG_STALE_SECONDS}`)
+    return res.type('html').send(html)
+  } catch (err) {
+    console.warn(`[og] metadata generation failed; serving the static page: ${err.message}`)
+    res.set('Cache-Control', 'public, max-age=60')
+    return res.sendFile(join(dist, 'index.html'))
+  }
+})
+
 app.use(express.static(dist))
 
 // Final middleware rather than app.get('*'), for the same path-to-regexp reason.

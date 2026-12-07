@@ -84,6 +84,13 @@ passes on a clean machine with only the lockfile.
 It is one Node process serving the API and the built static files. `npm run build`
 then `npm start`. Honour `PORT`; default 3001.
 
+Shared estimate URLs receive query-specific Open Graph and Twitter metadata, plus a
+1200×630 PNG at `/og.png`. The image is rendered without a browser and uses a bundled
+Inter font. If live price feeds or rendering exceed the short response deadline, the
+server returns the committed static card instead. The preview cache is in-memory,
+keyed by the canonical estimate query, and expires after six hours to match the feed
+refresh cadence.
+
 ---
 
 ## Environment variables
@@ -94,6 +101,7 @@ them set. `.env.example` documents each one and where to get it.
 | Variable | Needed by | If unset |
 |---|---|---|
 | `PORT` | the host | defaults to 3001 |
+| `PUBLIC_URL` | dynamic share previews behind a proxy | uses the request host and forwarded protocol |
 | `SUBSCRIBE_WEBHOOK_URL` | `POST /api/subscribe` | returns 503 rather than accepting an address it would then drop |
 | `SUBSCRIBE_WEBHOOK_AUTH` | same, if your endpoint needs auth | sent unauthenticated |
 | `OPENROUTER_API_KEY` | `npm run refresh:openrouter` | throughput and latency come back null |
@@ -157,6 +165,9 @@ Deliberate choices, not oversights.
   `/api/subscribe`. Generous: a person sends a handful a minute, a crawler indexing
   every model sends a few hundred, and this stops neither. It stops an unattended
   loop. In-memory and per-instance, so it resets whenever the host sleeps.
+- **Query-driven share previews are limited to 60 requests/minute per IP.** This
+  covers the dynamic root metadata and `/og.png`; requests for the static page and
+  card do not count. The limiter is in-memory and per-instance.
 - **No accounts, no user data, no sessions, no database.** The only write path is the
   mailing-list webhook, which forwards and stores nothing.
 - Behind a proxy the limiter reads `x-forwarded-for`, so set `trust proxy` if your
