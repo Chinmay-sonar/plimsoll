@@ -90,12 +90,32 @@ jobs:
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    # A REVIEW THAT BREAKS IS OUR PROBLEM, NOT THE CONTRIBUTOR'S.
+    #
+    # This job depends on things that have nothing to do with the branch it is
+    # reviewing: an API token we may have let expire, a rate limit we hit, an
+    # upstream outage, a prompt we got wrong. When any of those fail, the old
+    # behaviour was a red X on someone else's pull request — telling them their
+    # work is broken when ours is.
+    #
+    # #67 showed that exactly: one file, signed off, eleven checks green, and a
+    # failing `review` because we had not configured a token.
+    #
+    # So this job never fails the pull request. If the review runs and finds
+    # problems it says so in a comment, which is where review belongs; if the
+    # review itself falls over, that is an annotation on our side and the branch
+    # keeps whatever status its real checks gave it. Reviews are advice. Advice
+    # that cannot be delivered is not a defect in the thing being reviewed.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # the review needs history to see what moved
 
       - name: Review
+        id: review
+        continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
           # Two ways to authenticate, and the cheaper one first. An OAuth token
@@ -133,3 +153,10 @@ jobs:
             say so plainly. That distinction is what made an earlier contributor's
             pull request mergeable instead of abandoned: their code was fine and the
             CI failure was our own reproducibility hole.
+
+      - name: Say plainly if the review could not run
+        if: steps.review.outcome == 'failure'
+        run: |
+          echo "::warning title=Review did not run::The automated review failed for a reason on OUR side — token, rate limit, upstream or prompt. It is NOT a problem with this pull request, and this job has not changed the branch's status. Check the other checks for that."
+          echo "The review step failed. This is a maintainer-side problem."
+          echo "Deliberately not failing the pull request: see the comment on this job."
