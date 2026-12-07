@@ -15,6 +15,36 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
 const PORT = process.env.PORT || 3001
 
+// A deployment that exists only to forward traffic off an old hostname.
+//
+// Renaming a Render service frees the old subdomain and nothing answers there any
+// more, so every link already shared — and link previews, and the DOI'd paper's own
+// URLs — would break silently. Instead: two Render services run this same repo, and
+// the legacy one sets REDIRECT_TO. Only that service redirects; the real one sets
+// nothing and is unaffected, so there is no hostname hardcoded anywhere and the next
+// rename costs one environment variable.
+//
+// 301, not 302, because the move is permanent and crawlers should update.
+//
+// THE QUERY STRING IS THE WHOLE POINT. A shared estimate is a query string (#43) —
+// drop it and a forwarded link lands on the default workload rather than the one
+// somebody meant to send, which is worse than a dead link because it looks like it
+// worked. req.originalUrl carries path and query together; req.path does not.
+//
+// /api/health is exempt. Render health-checks it, and a legacy service that 301s its
+// own health check can be marked unhealthy and taken down — which would remove the
+// very redirect this exists to serve.
+const REDIRECT_TO = (process.env.REDIRECT_TO || '').trim().replace(/^https?:\/\//, '').replace(/\/$/, '')
+if (REDIRECT_TO) {
+  app.use((req, res, next) => {
+    if (req.path === '/api/health') return next()
+    if (req.hostname === REDIRECT_TO) return next()   // never redirect to ourselves
+    res.set('Cache-Control', 'public, max-age=3600')
+    return res.redirect(301, `https://${REDIRECT_TO}${req.originalUrl}`)
+  })
+  console.log(`[redirect] forwarding all traffic to https://${REDIRECT_TO} (301)`)
+}
+
 // Public read-only API — allow any origin so other agents/services can call it.
 // Count every surface, including the markdown and API ones no script tag can see.
 app.use(analytics)
